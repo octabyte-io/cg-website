@@ -208,7 +208,9 @@ are uploaded, and files you deleted are deleted on the server too.
 Turn on your undo button now, before you need it: on the Application's **Rollbacks** tab, turn on
 **Capture a snapshot on every successful Deployment** and press **Save changes**. From then on, if a
 change breaks the app, press **Roll back** on the last version that worked: it comes back without a
-rebuild while you fix the change. See [Deployments and rollbacks](/docs/guide/deployments).
+rebuild while you fix the change. See [Deployments and rollbacks](/docs/guide/deployments), and
+[what to do when your AI breaks your app](/docs/guides/roll-back-a-broken-deploy) for the whole
+recovery: roll back, read the logs, check the fix, ship it.
 
 </Step>
 </Steps>
@@ -313,6 +315,7 @@ free under the Elastic License 2.0. See [Cloudgate pricing](/pricing).
 
 - Add a database and link it into your app: [Databases](/docs/guide/databases).
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
+- When an update breaks the live app: [roll back the deploy, read the logs and fix it](/docs/guides/roll-back-a-broken-deploy).
 - Give your AI agent its own key and limits: [MCP and agents](/docs/mcp).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
 - Coming from Vercel? [Move a Next.js app from Vercel](/docs/guides/move-from-vercel).
