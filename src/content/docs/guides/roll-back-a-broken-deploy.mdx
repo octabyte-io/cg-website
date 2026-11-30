@@ -1,0 +1,350 @@
+---
+title: What to do when your AI breaks your app in production
+seoTitle: AI broke your app? Roll back the deploy, fix it
+description: Your AI's last change broke the live app? Roll the deploy back to the last working version in seconds, read the logs to find why, and check the fix first.
+lede: Press Roll back on the last version that worked and your users get it back in seconds, with no rebuild. Then read the build log or the app's own log, let your AI fix the cause, check the fix away from production and deploy it.
+section: guides
+updated: '2026-11-30'
+order: 0.65
+navTitle: Roll back a broken deploy
+badges: ['Applications on a Server', 'Console, CLI and MCP']
+howto:
+  name: Roll back a broken deploy and ship the fix
+  steps:
+    - { name: 'Keep rollback points', text: 'Before anything breaks, open the Application''s Rollbacks tab, turn on Capture a snapshot on every successful Deployment and press Save changes.' }
+    - { name: 'Roll back', text: 'When a deploy breaks the app, open Rollbacks, press Roll back on the last version that worked, then Roll back to v and its number. The old image runs again in seconds, with no rebuild.' }
+    - { name: 'Read the logs', text: 'Run cloudgate logs --deployment for the build log, or cloudgate logs -n 200 for what the app printed while it ran. The same logs are on the Deployments and Logs tabs.' }
+    - { name: 'Let your AI fix the cause', text: 'Give your AI agent the log lines, or let it read them itself with the CLI or over MCP, and ask for the smallest fix.' }
+    - { name: 'Check the fix away from production', text: 'Deploy the fix to a staging Environment with cloudgate deploy --env staging, or open a preview deployment of its branch if the app is built from GitHub.' }
+    - { name: 'Ship the fix', text: 'Run cloudgate deploy to production. The new version replaces the rolled-back one.' }
+faq:
+  - { q: 'Can I roll back a deploy in Cloudgate?', a: 'Yes, for an Application on a Server. Turn on <strong>Capture a snapshot on every successful Deployment</strong> on its <strong>Rollbacks</strong> tab first; from then on each successful Deployment leaves a rollback point, and <strong>Roll back</strong> puts that image back in seconds without rebuilding it.' }
+  - { q: 'Does a failed build take my app offline?', a: 'No. A Deployment that fails to build swaps nothing in, so the last working version keeps serving. If the new version builds but its containers fail to start, Swarm puts the previous one back and the Deployment ends as an error.' }
+  - { q: 'Can my AI agent roll back for me?', a: 'No. Rolling back is a button a person presses in the console. An AI agent can read the build log, read the runtime log when you allow it, check health, deploy a fix and open a preview, but it cannot roll back, change variables or delete a Service or a database.' }
+  - { q: 'Does rolling back undo changes to my database?', a: 'No. A rollback changes the image your app runs, never its data. If the broken version changed or deleted data, restore a database dump from the database''s <strong>Backups</strong> tab, which only works if backups were set up before.' }
+  - { q: 'Why is there no rollback point for the version I want?', a: 'Rollback points are captured only while the switch is on, one per successful Deployment. A version deployed before you turned it on, or one whose point was deleted, has to be built again: deploy that version of the code.' }
+---
+
+Your AI made a change, you deployed it, and now the app shows an error page, a blank screen or the
+wrong numbers. This guide gets the working version back in front of your users first, then finds out
+what went wrong, fixes it and checks the fix before it goes live again. It is written for people who
+build with Cursor, Claude Code, Lovable or Bolt and deploy with Cloudgate; if your app is not online
+yet, start with [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
+
+## What should I do when my AI breaks my live app?
+
+Undo first, debug second. Put the last working version back, so your users stop seeing the error,
+and only then look for the cause. On Cloudgate that is four moves:
+
+1. **Roll back.** On the Application's **Rollbacks** tab, press **Roll back** on the last version
+   that worked. It runs again in seconds, with no rebuild.
+2. **Read the logs.** `cloudgate logs --deployment` shows how the build went; `cloudgate logs`
+   shows what the app printed while it ran. One of them almost always names the cause.
+3. **Fix it and check it.** Give the log to your AI, let it fix the cause, and deploy the fix to a
+   staging Environment or a preview first.
+4. **Ship the fix.** `cloudgate deploy` to production. The fixed version replaces the rolled-back
+   one.
+
+```bash
+cloudgate logs --deployment     # how the last build went
+cloudgate logs -n 200           # the last 200 lines the running app printed
+cloudgate deploy --env staging  # try the fix away from production
+cloudgate deploy                # ship it
+```
+
+The rollback is a button in the console, not a command: it is the one step that should never wait
+for a terminal, an AI or a fix.
+
+## Why is a broken deploy easier to recover from on Cloudgate?
+
+Because most of the safety is already there, and the rest is one switch. Many hosting guides stop at
+"press Deploy"; this is what happens on Cloudgate when the thing you deployed is wrong.
+
+| When this happens | What Cloudgate does |
+|---|---|
+| The build fails | Nothing is swapped in. The last working version keeps serving, and the failed Deployment shows in red with its log. |
+| It builds, but the new version will not start | Swarm puts the previous version back and the Deployment ends as an error. Your users keep the old one. |
+| It starts, but it is broken | **Roll back** puts an earlier image back in seconds, with no rebuild, while you fix the change. |
+| You do not know why | The build log and the app's runtime log, in the console, in the CLI and over MCP. **Explain this log** asks your AI provider what went wrong. |
+| Nobody noticed | An Uptime check opens an Incident and tells you on Slack, Discord, Telegram, email or another channel. |
+| You want to try the fix first | A staging Environment you deploy to with `--env staging`, or a preview deployment of a branch on its own address. |
+| Your AI is doing the fixing | It reads logs and deploys inside the limits you gave it, every call is in the audit log, and it cannot roll back, change variables or delete your data. |
+
+You pay for your plan and your server, so rolling back, rebuilding and running a staging copy cost
+nothing per deploy. See [Cloudgate pricing](/pricing).
+
+## Turn on rollback points before you need them
+
+A rollback needs a rollback point, and points are captured only while the switch is on. Do this once
+per Application, today, while everything works.
+
+<Steps>
+<Step title="Keep rollback points">
+
+Open the Application, then its **Rollbacks** tab. In **Keep rollback points**, turn on **Capture a
+snapshot on every successful Deployment** and press **Save changes**. From now on every successful
+Deployment keeps a tagged copy of its image on the Server.
+
+</Step>
+<Step title="Add an Uptime check">
+
+On the Application's **Health** tab, press **Add an Uptime check** and point it at your app's
+address. When the app stops answering, an Incident opens. See [Monitoring](/docs/guide/monitoring).
+
+</Step>
+<Step title="Get told when it breaks">
+
+In **Settings** > **Notifications**, add a channel such as Slack, Discord, Telegram or email and turn
+on the events it should get, such as a failed Deployment or an Incident. See
+[Notifications](/docs/guide/notifications).
+
+<Screenshot name="service-health" alt="The Health tab of the web Application with an HTTP Uptime check on shop.northwind.example, its 24-hour strip, the Error rate with per-Domain figures, the Error-rate threshold and an empty Incident history" caption="An Uptime check tells you the app is down before your users do." />
+
+</Step>
+</Steps>
+
+## How do I roll back a deploy?
+
+Open the Application's **Rollbacks** tab and press **Roll back** on the last version that worked.
+
+<Steps>
+<Step title="Find the last version that worked">
+
+**Rollback points** lists every point, newest first, with its **Version**, **Image**, **Built from**
+and **Captured** time. The newest point is usually the broken one; the one below it is usually the
+version from before your AI's change.
+
+<Screenshot name="application-rollbacks" alt="The Rollbacks tab of the web Application: Keep rollback points switched on, and 15 rollback points from v15 down, each with its image, branch, capture time, Roll back and Delete" caption="One point per successful Deployment while the switch is on." />
+
+</Step>
+<Step title="Roll back">
+
+Press **Roll back** on that point. The dialog shows its image, branch, builder and capture time.
+Press **Roll back to v14** (the number of the point you picked). The running service is updated to
+that image in place, in seconds. Nothing is rebuilt.
+
+</Step>
+<Step title="Check the app">
+
+Open your app's address. It is the earlier version again. Your users are fine; now you have time to
+fix the change properly.
+
+</Step>
+</Steps>
+
+### What a rollback changes, and what it does not
+
+| What | After a rollback |
+|---|---|
+| The image and its service spec | Back to the ones from that point. |
+| Variables, secrets, build arguments and settings | As they are now. A snapshot holds no secrets. |
+| Your database, volumes and data | Untouched, including anything the broken version wrote. |
+| The **Deployments** tab | No new row: a rollback is not a Deployment. |
+| The next Deployment | Builds from the source and settings as they are now, and replaces the rolled-back version. |
+
+That last row matters if you deploy with the CLI: the next `cloudgate deploy` uploads your folder as
+it is, broken change included, unless you fix or undo the change first.
+
+<Callout type="warn" title="Do not delete the point you rolled back to">
+  **Delete** on a rollback point deletes its image from the Server. Getting that version back then
+  means building its code again.
+</Callout>
+
+<Callout type="limit" title="Where rollback works">
+  Rollback points are for Applications on a Server. A database and a Compose stack have no
+  **Rollbacks** tab. In a Cloud account only a static site built with **Static files** keeps
+  rollback points; other Services there are fixed by deploying again. See
+  [Deployments and rollbacks](/docs/guide/deployments#roll-back-to-an-earlier-deployment).
+</Callout>
+
+## Which log tells me what broke?
+
+The build log if the Deployment failed; the runtime log if it deployed and then misbehaved.
+
+| What you see | Read this |
+|---|---|
+| The Deployment is red, or `cloudgate deploy` ended with an error | The **build log**: **Open** on its row of the **Deployments** tab, or `cloudgate logs --deployment`. |
+| The app deployed, but pages error, crash or show wrong data | The **runtime log**, what the app prints while it runs: the **Logs** tab, or `cloudgate logs`. |
+| The app is down and you do not know since when | The **Health** tab: Uptime checks and Incidents. |
+
+### Read the build log
+
+A failed build's cause is almost always in its last lines: a type error, a missing package, a
+command that exited with an error.
+
+<Tabs group="read-logs">
+<Tab label="Console">
+
+On the Application's **Deployments** tab, press **Open** on the failed row. The dialog shows when it
+was queued, started and finished, and the whole log. **Dock** keeps it open at the bottom of the
+console while you move around. If your Organization has an [AI provider](/docs/guide/ai-models) set
+up, **Explain this log** sends the finished log to it and shows what it thinks went wrong.
+
+<Screenshot name="deployment-log-failed" alt="A failed Deployment of web, Refactor cart totals hook, its build log ending in a TypeScript error on shippingRate and Nixpacks build failed" caption="The cause is almost always in the last lines of the build log." />
+
+</Tab>
+<Tab label="CLI">
+
+In your app's folder:
+
+```bash
+cloudgate logs --deployment                # the latest Deployment's log
+cloudgate logs --deployment -n 300         # its last 300 lines
+cloudgate logs --deployment <id>           # a particular Deployment
+```
+
+When `cloudgate deploy` fails, it prints the command that shows that Deployment's log. Log lines go
+to standard output and nothing else does, so you can pipe them into `grep` or straight into your AI.
+
+</Tab>
+</Tabs>
+
+Deployment logs are kept for 90 days.
+
+### Read what the app prints while it runs
+
+The runtime log is what your app writes while it serves users: the stack trace behind an error page,
+a failed database query, an API key that is missing. On the Application's **Logs** tab it is followed
+live, every running copy merged by time. From the terminal:
+
+```bash
+cloudgate logs            # the last 100 lines
+cloudgate logs -n 500     # the last 500
+cloudgate logs -f         # keep printing new lines until Ctrl-C
+```
+
+Open the broken page while `cloudgate logs -f` runs, and the error usually appears right then.
+
+<Screenshot name="application-logs" alt="The Logs tab of the web Application on fra-1, following the runtime log of its Swarm service live" caption="Every running copy, followed live and merged by time." />
+
+## Let your AI find and fix the cause
+
+Your AI coding agent can read these logs itself, so you do not have to copy and paste them. Roll
+back first; then hand it the problem.
+
+<Tabs group="ai-deploy">
+<Tab label="It runs the CLI">
+
+An agent that runs terminal commands, such as Claude Code, Cursor's agent or Codex CLI, can use the
+CLI you are logged in to. Ask in plain words:
+
+```text
+The app broke after the last deploy and I rolled it back. Run
+cloudgate logs --deployment and cloudgate logs -n 200, find the cause,
+make the smallest fix, then deploy it with cloudgate deploy --env staging
+and tell me what you changed.
+```
+
+It acts as you, so it can do whatever your account can. Give it a staging Environment to deploy to,
+and keep production deploys for yourself.
+
+</Tab>
+<Tab label="It connects over MCP">
+
+An agent connected to its own Cloudgate **Agent** works inside the grant you gave it. It calls
+`list_deployments` and `read_deployment_log` to see why a build failed, `get_service_health` for
+open Incidents, and `read_runtime_log` for what the app printed, which needs the Agent's **Can read
+runtime logs** switch, off until an Owner or Admin turns it on. Stored secrets are masked as
+`••••••` in everything it reads; anything else your app prints is not, so a log can still hold your
+users' data.
+
+An Operator Agent can then deploy the fix or open a preview of it. It cannot roll back, change
+variables or settings, silence an Uptime check, or delete a Service or a database: none of its tools
+does that, whatever its role. See [MCP workflows](/docs/mcp/workflows) and
+[guard rails](/docs/mcp/guard-rails).
+
+</Tab>
+</Tabs>
+
+## How do I check the fix before it goes live?
+
+Deploy it somewhere that is not production and open it there. There are two ways, and which one fits
+depends on how your code reaches Cloudgate.
+
+| Your app is deployed with | Check the fix with |
+|---|---|
+| `cloudgate deploy` from a folder | A **staging Environment**: a second copy of the app, with its own variables and address, that you deploy to with `--env staging`. |
+| A GitHub repository | A **preview deployment**: a copy built from the fix's branch or pull request, on its own address under a wildcard host. |
+
+### A staging Environment for apps you deploy from a folder
+
+Make it once: in your Project, on the **Environments** tab, press **New Environment**, call it
+`staging`, pick your Server, and add an Application named `web` like the one in production. Set its
+variables with `cloudgate vars set --env staging`, and give it an address on its **Domains** tab.
+Then, every time:
+
+```bash
+cloudgate deploy --env staging   # the same app, into staging
+# open the staging address and check the fix
+cloudgate deploy                 # then production
+```
+
+`--env` deploys to the Service with the same name in another Environment, so the folder stays linked
+to production. Point staging at its own database, so testing a fix never writes to your real data.
+See [Projects and Environments](/docs/guide/projects-and-environments).
+
+### Preview deployments for apps built from GitHub
+
+A preview is a running copy of the Application built from another branch. With pull-request previews
+on, every pull request against the tracked branch gets one, on its own host, and it is torn down when
+the pull request closes. With requested previews allowed, your AI agent can ask for one with
+`create_preview` and send you the address.
+
+They need a wildcard DNS record pointing at your Server and the **Previews** tab filled in once. An
+Application whose source is uploaded files has no previews: use a staging Environment instead. See
+[Preview deployments](/docs/guide/previews).
+
+<Callout type="warn" title="Previews use production's data">
+  A preview mounts the Application's own volumes and, unless you set **Preview variables**, uses
+  production's variables, including its database. A fix that writes data writes to production. Set
+  **Preview variables** to a separate database first.
+</Callout>
+
+## Ship the fix
+
+When the fix works in staging or on the preview, deploy it to production:
+
+```bash
+cloudgate deploy
+```
+
+Or merge the pull request, if the app deploys from GitHub with **Deploy automatically** on. The new
+Deployment builds, its log streams as it goes, and the fixed version replaces the rolled-back one.
+Because rollback points are on, it leaves a new point of its own: if the fix is wrong too, you roll
+back again.
+
+## What if the AI changed my database?
+
+A rollback cannot help with data: it puts back code, never rows. If the broken version ran a
+migration that dropped a column, deleted records or wrote bad data, the old code may not even work
+with the database as it is now.
+
+- **Restore a backup.** On a database's **Backups** tab, **Restore** on a dump puts that copy back.
+  It only helps if scheduled dumps were set up before; set them up now. See
+  [Backups](/docs/guide/backups).
+- **Or fix forward.** When users have written new data since the bad change, restoring an older dump
+  loses it. Then a fix that repairs the data is often better than going back.
+- **Review migrations by hand.** Ask your AI to list every database change before you deploy it, and
+  try it against staging's database first.
+
+## Mistakes to avoid when the app breaks
+
+- **Debugging while users wait.** Roll back first. The cause will still be in the logs afterwards.
+- **Asking the AI to "fix it" with no log.** It will guess. Give it the build log or the runtime log,
+  or let it read them.
+- **Turning on rollback points after the break.** Points are only captured while the switch is on.
+  Turn it on for every Application now.
+- **Deploying the same folder again.** After a rollback, `cloudgate deploy` still uploads the broken
+  change unless you fixed or undid it in the folder.
+- **Testing a fix on production's data.** Give staging and previews their own database.
+- **Pasting secrets into the chat.** If a log shows a key, change the key: set the new value with
+  `cloudgate vars set` and deploy again.
+
+## Where to go next
+
+- Back to the start: [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
+- Every detail of builds, statuses and rollback points: [Deployments and rollbacks](/docs/guide/deployments).
+- Uptime checks, Incidents and error rates: [Monitoring](/docs/guide/monitoring).
+- Every flag of `cloudgate logs` and `cloudgate deploy`: [CLI commands](/docs/cli/commands).
+- What an AI agent may and may not do: [AI agents on Cloudgate](/ai-agents).
+- Why people who build with AI pick Cloudgate: [Cloudgate for vibe coding](/vibe-coding).

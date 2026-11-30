@@ -199,6 +199,10 @@ $ cloudgate deploy
 Services are set on the **Variables** tab in the console. See
 [environment variables](/docs/guide/environment-variables).
 
+Keys meant to stay secret must also stay out of your browser code and out of your AI tool's reach:
+[how to keep API keys safe in a vibe-coded app](/blog/keep-api-keys-safe-in-a-vibe-coded-app) shows
+where each kind of key belongs.
+
 </Step>
 <Step title="Ship the next change">
 
@@ -208,7 +212,9 @@ are uploaded, and files you deleted are deleted on the server too.
 Turn on your undo button now, before you need it: on the Application's **Rollbacks** tab, turn on
 **Capture a snapshot on every successful Deployment** and press **Save changes**. From then on, if a
 change breaks the app, press **Roll back** on the last version that worked: it comes back without a
-rebuild while you fix the change. See [Deployments and rollbacks](/docs/guide/deployments).
+rebuild while you fix the change. See [Deployments and rollbacks](/docs/guide/deployments), and
+[what to do when your AI breaks your app](/docs/guides/roll-back-a-broken-deploy) for the whole
+recovery: roll back, read the logs, check the fix, ship it.
 
 </Step>
 </Steps>
@@ -252,8 +258,8 @@ console's address plus `/mcp`.
 From then on the agent can call tools such as `deploy_service`, `read_deployment_log`,
 `get_service_health` and `create_preview`, and nothing outside its grant. Every call is a row in the
 audit log, stored secrets are replaced with `••••••` in everything it reads, and it can ask for a
-Plan but never apply one. See [Connect an AI client](/docs/mcp/connect) and
-[guard rails](/docs/mcp/guard-rails).
+Plan but never apply one. The full setup, with prompts and safety habits, is in
+[let Claude Code or Cursor deploy your app over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 
 <Screenshot name="agent-connect" alt="The Connect panel for an Agent, with tabs for Claude Code, VS Code, Cursor, Codex CLI and any other client" caption="The configuration reads the key from an environment variable, so it is safe to commit." />
 
@@ -293,8 +299,9 @@ find most of them by reading the build log.
 - **A value is old in the browser.** Next.js and Vite put `NEXT_PUBLIC_` and `VITE_` values into the
   JavaScript at build time, so a changed value needs a new build: deploy again.
 - **The code calls `localhost`.** An API or database address written as `localhost:5432` works on
-  your laptop only. Use a variable such as `DATABASE_URL`, and
-  [link a Cloudgate database](/docs/guide/databases) into it.
+  your laptop only. Use a variable such as `DATABASE_URL`, and link a Cloudgate database into it:
+  [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app) shows how,
+  and what to do about a SQLite file.
 - **There is no start command.** Nixpacks starts the app with your `start` script. Add one to
   `package.json`, or choose **Railpack** for a Vite site with no server: it builds the app and
   serves the result.
@@ -310,13 +317,18 @@ Your plan plus your server, nothing per request. On the Hosted instance the **St
 a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
 counted. A server you buy in the console is billed on top at the price shown before you buy, and a
 VPS you already have costs what your provider charges. Self-hosting Cloudgate on your own machine is
-free under the Elastic License 2.0. See [Cloudgate pricing](/pricing).
+free under the Elastic License 2.0. See [Cloudgate pricing](/pricing), and
+[how much it costs to host a vibe-coded app](/blog/how-much-does-it-cost-to-host-a-vibe-coded-app)
+for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own server.
 
 ## Where to go next
 
-- Add a database and link it into your app: [Databases](/docs/guide/databases).
+- Before you share the address widely, run the [production checklist for vibe-coded apps](/blog/vibe-coded-app-production-checklist).
+- Keep your data through every deploy: [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app).
+- Keep your API keys out of the browser, git and your AI's context: [keep API keys safe](/blog/keep-api-keys-safe-in-a-vibe-coded-app).
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
-- Give your AI agent its own key and limits: [MCP and agents](/docs/mcp).
+- When an update breaks the live app: [roll back the deploy, read the logs and fix it](/docs/guides/roll-back-a-broken-deploy).
+- Give your AI agent its own key and limits: [deploy with Claude Code or Cursor over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 - Built it in Lovable or Bolt? [Deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
 - Coming from Vercel? [Move a Next.js app from Vercel](/docs/guides/move-from-vercel).
