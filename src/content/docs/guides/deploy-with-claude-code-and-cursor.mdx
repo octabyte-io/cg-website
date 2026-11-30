@@ -1,0 +1,345 @@
+---
+title: Let Claude Code or Cursor deploy your app over MCP, safely
+seoTitle: Deploy with Claude Code or Cursor over MCP
+description: Connect Claude Code or Cursor to Cloudgate over MCP so it deploys your app, reads the build log and checks health, with its own key, limits and audit log.
+lede: Give your AI coding agent its own Agent in Cloudgate, add five lines of MCP configuration, and ask it to deploy. It ships, watches the build and checks the app is up, but only for the Services you granted, with every call in the audit log and your secrets masked.
+section: guides
+updated: '2026-11-30'
+order: 0.6
+navTitle: Deploy with Claude Code or Cursor
+badges: ['Hosted and self-hosted', 'Owner or Admin to create Agents']
+howto:
+  name: Let Claude Code or Cursor deploy an app to Cloudgate over MCP
+  steps:
+    - { name: 'Put the app online once', text: 'Deploy the app to an Application in Cloudgate first, ideally with its GitHub repository as the source, so there is a Service for the agent to deploy.' }
+    - { name: 'Create an Agent', text: 'In the console open Settings, then Agents, press Create an Agent, pick the Operator role and tick only the Service it should deploy under Access.' }
+    - { name: 'Copy the agent key', text: 'Choose when the key expires, press Create Agent and copy the key. It is shown once.' }
+    - { name: 'Set CLOUDGATE_AGENT_KEY', text: 'Put the key in the CLOUDGATE_AGENT_KEY environment variable where you start Claude Code or Cursor.' }
+    - { name: 'Add Cloudgate to your AI tool', text: 'Save the configuration from the Connect panel as .mcp.json for Claude Code or ~/.cursor/mcp.json for Cursor, with your console address plus /mcp.' }
+    - { name: 'Check the connection', text: 'Ask the agent to list your Cloudgate Projects. It should answer with the Project you granted.' }
+    - { name: 'Ask it to deploy', text: 'Ask the agent to deploy the Service, follow the build to its end and check health. Read what it did in the audit log.' }
+faq:
+  - { q: 'Can Claude Code deploy my app?', a: 'Yes. Connected to Cloudgate over MCP with an Operator Agent, Claude Code can deploy a granted Application or Compose stack with <code>deploy_service</code>, follow the build, read the build log when it fails and check health afterwards. It can also run <code>cloudgate deploy</code> in its terminal, but then it acts as you, with none of the Agent''s limits.' }
+  - { q: 'How do I connect Cursor to Cloudgate over MCP?', a: 'Create an Agent under Settings, Agents, set <code>CLOUDGATE_AGENT_KEY</code> to its key, and add a <code>cloudgate</code> server to <code>~/.cursor/mcp.json</code> with your console address plus <code>/mcp</code> and the header <code>Authorization: Bearer ${env:CLOUDGATE_AGENT_KEY}</code>. The console''s Connect panel gives you the exact block.' }
+  - { q: 'Can the agent read my API keys or change my environment variables?', a: 'No. No MCP tool changes variables, settings, domains or access, and every answer, logs included, passes through a mask that replaces each stored secret of 6 characters or more with <code>••••••</code>. The mask cannot hide what your app prints that Cloudgate never stored.' }
+  - { q: 'Can the agent create a new app or server for me?', a: 'No. Over MCP an Agent works with Services that already exist and that you granted: it cannot create or delete a Service, add a Server or upload a folder. Create the Application once yourself, in the console or with <code>cloudgate deploy</code>, then let the agent ship it.' }
+  - { q: 'Does an AI agent cost extra on Cloudgate?', a: 'No. Agents and the MCP endpoint are included on every plan, Hosted and self-hosted. You pay for the plan and your server, as without an agent; the AI tool''s own subscription is separate.' }
+---
+
+You build with Claude Code or Cursor, and the agent already writes, runs and fixes your code. This
+guide lets it ship that code too: deploy to your own server, watch the build, fix a failed one and
+check the app is up, without giving it your login. First what it looks like and why it is safe;
+then the setup, step by step, prompts that work, and what to do when something goes wrong. If your
+app is not online yet, start with [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app)
+and come back.
+
+## Can Claude Code or Cursor deploy my app?
+
+Yes. Connect it to Cloudgate's MCP endpoint with an Agent of its own, and it can deploy the
+Services you granted, follow each build to its end, read the log when one fails and check health
+afterwards. You ask in plain words:
+
+```text
+Deploy web to production on Cloudgate. Follow the build to the end.
+If it fails, read the log, tell me why and fix it. When it is done,
+check its health and give me the address.
+```
+
+The agent turns that into Cloudgate tool calls, in this order:
+
+1. `list_projects`, `list_environments` and `get_environment` to find `web` in `production`;
+2. `deploy_service` to queue the build, which answers a Deployment id;
+3. `list_deployments` every few seconds until the Deployment is `done`, `error` or `cancelled`;
+4. on `error`, `read_deployment_log` to read the last lines and explain the cause;
+5. on `done`, `get_service_health` and `list_domains` to report the app is up and where.
+
+Nothing here needs you to paste a log into the chat or open the console. It works the same in
+Claude Code, Cursor, VS Code and Codex CLI, because they all speak
+[MCP](https://modelcontextprotocol.io), the open protocol AI tools use to call outside services.
+
+## Why give the agent its own Agent instead of your login?
+
+Because the agent then has its own key with its own limits, and you can see and stop everything it
+does. The quick way, letting the agent run `cloudgate deploy` in its terminal, works too, but it
+acts as you: your saved login can do anything your account can.
+
+| | Agent runs the CLI with your login | Agent connects over MCP as its own Agent |
+|---|---|---|
+| Who Cloudgate sees | You | The Agent, by name, such as `deploy-bot` |
+| What it can reach | Everything your account can | Only the Projects, Environments or Services you ticked |
+| Change variables, domains or access | Yes | No, whatever its role |
+| Make new Projects and Services | Yes, with `cloudgate deploy --new-project` | No tool for it |
+| Your secrets in what it reads | Whatever the commands print | Every stored secret replaced with `••••••` |
+| A loop that goes wild | Runs as fast as it can | 10 writes and 120 reads a minute, then HTTP 429 |
+| Record of what it did | Mixed in with your own actions | One audit log row per call, allowed or refused |
+| Turning it off | Log out on that computer | **Suspend** the Agent or **Revoke** its key in the console |
+| Key lifetime | Until you log out | 30 days, 90 days or a year; never forever |
+
+Upload from the CLI when you are at the keyboard. Hand the agent its own Agent when it works on its
+own, or when you want to try a bigger task without wondering what else it could touch.
+
+## What can the agent do over MCP, and what can't it?
+
+With the **Operator** role, the agent can deploy, start and stop an Application or Compose stack,
+cancel a Deployment, read Deployment logs, health, domains and container metrics, and ask for a
+preview of a branch it pushed. The full list is the [MCP tool reference](/docs/mcp/tools): 23 tools,
+all scoped to what you granted.
+
+<Callout type="limit" title="Out of reach for every Agent">
+  No tool creates or deletes a Service, adds a Server, uploads a folder, changes environment
+  variables, settings, domains or access, applies a Plan, rolls back, or silences an Uptime check.
+  An agent key is refused on the REST API and on console sign-in; it works only at `/mcp` and the
+  AI model Gateway.
+</Callout>
+
+Two limits matter for a first setup:
+
+- **It deploys what the Service's source holds.** `deploy_service` builds from the source as it is
+  now: the latest commit on the branch of a GitHub or other git source, or the files last uploaded
+  with the CLI. It cannot send the files on your laptop. So the agent ships a change by pushing it
+  to the repository first, with git access you give it, then deploying.
+- **It reads what your app prints only if you let it.** Build logs are always readable. The app's
+  own Runtime log needs the Agent's **Can read runtime logs** switch, which is off until an Owner or
+  Admin turns it on.
+
+## How does a deploy over MCP work?
+
+The code travels through git, and the deploy travels through Cloudgate:
+
+1. The agent commits the change and pushes it to the branch your Application builds from.
+2. If the Application's source is GitHub with **Deploy automatically** on, that push already starts a
+   build. Otherwise the agent calls `deploy_service`. If a Deployment is already queued,
+   `deploy_service` joins it rather than queuing another, so asking twice is safe.
+3. The agent follows the build with `list_deployments`, reads `read_deployment_log` if it fails,
+   fixes the code and pushes again.
+4. When the Deployment is `done`, it checks `get_service_health`, which says `up`, or names the
+   failing Uptime check or Error-rate threshold.
+
+If a release turns out bad, you press **Roll back** on the Application's **Rollbacks** tab. That
+stays a human button: the agent can tell you a rollback is needed, not do it.
+
+## What you need before you start
+
+- **An app already online in Cloudgate**, as an Application. An Agent cannot create one. The
+  [vibe-coded app guide](/docs/guides/deploy-a-vibe-coded-app) gets you there in about 15 minutes.
+  For the agent to ship new code, set the Application's source to your GitHub repository, as the
+  [Next.js guide](/docs/guides/deploy-nextjs) shows.
+- **The owner or admin role** in your Organization, to create the Agent.
+- **Claude Code or Cursor**, or VS Code or Codex CLI. Any MCP client that can send an
+  `Authorization` header over HTTP works.
+- **Git access for the agent.** Cloudgate never gives it any. If it already pushes to your
+  repository from your computer, that is enough.
+
+## Connect Claude Code or Cursor, step by step
+
+The examples use the Application `web` in the Environment `production` of a Project called
+`notes-app`, and the Hosted console at `https://cloudgate.octabyte.app`. On a self-hosted Cloudgate,
+use your own console's address.
+
+<Steps>
+<Step title="Create an Agent for your AI tool">
+
+In the console, open **Settings**, then **Agents**, and press **Create an Agent**.
+
+- **Name**: what it is for, such as `deploy-bot`. The audit log shows this name.
+- **Role**: **Operator**, so it may deploy. Choose **Reader** if you only want it to read logs and
+  health for now; you can change the role later.
+- **Access**: tick only `web` in `production` of `notes-app`. Granting a Service grants its
+  Environment and Project too. Access starts empty, so the agent reaches nothing you did not tick.
+- **Can read runtime logs**: leave it off unless the agent should read what the app prints while it
+  runs.
+
+<Screenshot name="agent-create" alt="The Create an Agent dialog with a name, the Operator role selected, one Project and Environment ticked under Access, and the Can read runtime logs switch below" caption="Tick the smallest scope that does the job. You can widen it later with Manage access." />
+
+</Step>
+<Step title="Choose when the key expires, and copy it">
+
+Under **First key expires**, pick 30 days, 90 days or a year, then press **Create Agent**. Copy the
+key straight away: it is shown once, and Cloudgate keeps only a hash of it.
+
+<Callout type="warn" title="Treat the key as a password">
+  Anyone holding the key acts as the Agent until it expires or you revoke it. Never paste it into a
+  file you commit or into the chat with the agent.
+</Callout>
+
+</Step>
+<Step title="Put the key in your environment">
+
+The configuration below reads the key from `CLOUDGATE_AGENT_KEY`, so the config file never holds it.
+Set it in the terminal you start your AI tool from, or in your shell profile:
+
+```bash
+export CLOUDGATE_AGENT_KEY=<agent key>
+```
+
+</Step>
+<Step title="Add Cloudgate to Claude Code or Cursor">
+
+Under the key, the **Connect** panel has one tab per client with your console's address filled in.
+Copy yours, or use these:
+
+<Tabs group="mcp-client">
+<Tab label="Claude Code">
+
+Save as `.mcp.json` at the root of your project:
+
+```json
+{
+  "mcpServers": {
+    "cloudgate": {
+      "type": "http",
+      "url": "https://cloudgate.octabyte.app/mcp",
+      "headers": { "Authorization": "Bearer ${CLOUDGATE_AGENT_KEY}" }
+    }
+  }
+}
+```
+
+Start `claude` in that folder from the terminal where you set the variable. Claude Code asks once
+before it uses a project's `.mcp.json`; approve `cloudgate`. The `/mcp` command lists it with its
+tools. The file holds no key, so you can commit it.
+
+</Tab>
+<Tab label="Cursor">
+
+Add to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "cloudgate": {
+      "url": "https://cloudgate.octabyte.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:CLOUDGATE_AGENT_KEY}" }
+    }
+  }
+}
+```
+
+Cursor reads the variable from the environment it starts in. If the Cloudgate tools do not show in
+Cursor's MCP settings, quit Cursor and start it from a terminal where `CLOUDGATE_AGENT_KEY` is set.
+
+</Tab>
+</Tabs>
+
+VS Code, Codex CLI and other clients are in [Connect an AI client](/docs/mcp/connect).
+
+<Screenshot name="agent-connect" alt="The Connect panel for an Agent, with tabs for Claude Code, VS Code, Cursor, Codex CLI and Any other client, showing a configuration snippet" caption="The panel never shows the key; it names the CLOUDGATE_AGENT_KEY variable instead." />
+
+</Step>
+<Step title="Check that it is connected">
+
+Ask the agent:
+
+```text
+List my Cloudgate Projects.
+```
+
+It should call `list_projects` and answer with `notes-app`, and nothing else. In the console, the
+Agent's row changes **Last connected** from "No client has connected yet" to a time.
+
+</Step>
+<Step title="Ask it to deploy">
+
+Ask for the whole loop in one go:
+
+```text
+I pushed my changes to main. Deploy web in production of notes-app on
+Cloudgate and follow the build to the end. If it fails, read the log,
+fix the cause, push and deploy again. Then check its health.
+```
+
+Your AI tool may ask before it calls a Cloudgate tool. Read what it wants to do, then allow it. When the build finishes, open the app's address and look for yourself.
+
+</Step>
+<Step title="See what it did">
+
+Open **Settings**, **Audit log**, or follow the link on the Agent's row in **Settings**, **Agents**.
+Each tool call is one row: the tool, the outcome and, for a refusal, the reason. See the
+[audit log](/docs/guide/audit-log).
+
+<Screenshot name="settings-agents" alt="Settings, Agents with two Agents, each showing its role, what it can reach, its runtime-log switch, its keys and when a client last connected" caption="Each row links to that Agent's audit entries, and to its refused ones on their own." />
+
+</Step>
+</Steps>
+
+## Prompts that work well
+
+Give the agent a goal and a stopping point. These match what the tools can do:
+
+| You want | Ask | It uses |
+|---|---|---|
+| Ship the latest push | "Deploy web on Cloudgate, follow the build and check health." | `deploy_service`, `list_deployments`, `get_service_health` |
+| Know why a deploy failed | "The last Cloudgate deploy of web failed. Read the log and tell me why." | `list_deployments`, `read_deployment_log` |
+| Know why the app is down | "web is down on Cloudgate. Check health and metrics and tell me why." | `get_service_health`, `get_service_metrics`, `read_runtime_log` if allowed |
+| Try a fix before it goes live | "Push the fix to a branch and give me a Cloudgate preview of it." | `create_preview`, `get_preview` |
+| Stop a bad build | "Cancel the running Cloudgate build of web." | `list_deployments`, `cancel_deployment` |
+
+A preview of a branch needs **Allow requested previews** turned on for the Application and a
+wildcard DNS record for preview addresses; see [previews](/docs/guide/previews). For longer
+sequences, the [agent workflows](/docs/mcp/workflows) page has each one call by call.
+
+## How do I keep an AI agent safe when it can deploy?
+
+Start narrow and widen only when it has earned it. Cloudgate enforces the limits; these habits make
+them count:
+
+- **Grant one Service, not the Organization.** Tick the Service the agent works on. Anything
+  outside the grant answers "Not found or not permitted.", the same answer as something that does
+  not exist.
+- **Let it deploy staging first.** Grant the Service in a `staging` Environment and keep
+  `production` for yourself until you trust the loop.
+- **Start as Reader.** A Reader can read logs, health and metrics and deploy nothing. Move it to
+  Operator with **Change role** when you are ready.
+- **Pick the shortest key that is not a chore.** 30 days for an experiment. Rotate with **Add key**,
+  then **Revoke** the old one.
+- **Keep runtime logs off unless you need them.** The mask hides secrets Cloudgate stores, not what
+  your app prints, such as a customer's email.
+- **Close the side door.** An agent that runs terminal commands can also run `cloudgate` with your
+  saved login, which skips every limit above. Run `cloudgate logout` on that computer, or, in Claude
+  Code, refuse the command in `.claude/settings.json`:
+
+```json
+{
+  "permissions": { "deny": ["Bash(cloudgate:*)"] }
+}
+```
+
+- **Turn on snapshots.** On the Application's **Rollbacks** tab, turn on **Capture a snapshot on
+  every successful Deployment**, so a bad release is one **Roll back** away.
+
+The [guard rails](/docs/mcp/guard-rails) page lists every limit and what the endpoint answers when
+one is reached. The [security page](/security) covers the rest of Cloudgate.
+
+## What goes wrong, and how to fix it
+
+| What you see | Why | Fix |
+|---|---|---|
+| No Cloudgate tools in Claude Code or Cursor | The variable is not set where the tool started, or you did not approve the server | Set `CLOUDGATE_AGENT_KEY`, restart the tool from that terminal, approve `cloudgate` |
+| 401 "This key is not valid." | Wrong, revoked or unset key | Check `CLOUDGATE_AGENT_KEY`; copy a new key with **Add key** if it is lost |
+| 401 "…this is a personal key." | Your CLI or API key was used | Use the Agent's key |
+| 401 "This agent key expired on …" | The key ran out | **Add key** on the Agent's row |
+| "Not found or not permitted." | The Service is not in the grant | **Manage access** on the Agent's row |
+| "This Agent's role does not include deployment:create." | The Agent is a Reader | **Change role** to Operator |
+| "This Service has no source to deploy from." | The Application has no repository or upload yet | Set its source in the console, or run `cloudgate deploy` once |
+| The deploy built old code | The change was never pushed | Ask the agent to push, then deploy again |
+| HTTP 429 with `Retry-After` | Over 10 writes or 120 reads a minute | Wait the seconds given; a repeat usually means the agent is in a loop |
+| The Deployment stays `pending` | Another build is running on the same Server | Wait; it starts when the other ends |
+
+More refusals are in [Connect an AI client](/docs/mcp/connect#check-that-it-is-connected) and the
+first-deploy mistakes, such as a wrong port or a missing key, in
+[how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app#what-goes-wrong-on-a-first-deploy).
+
+## What does it cost?
+
+Nothing extra. Agents and the MCP endpoint are included on every plan, Hosted and self-hosted, and
+members are not counted. On the Hosted instance you pay the plan, **Starter** at $15 a month after
+a 30-day free trial, plus your server; self-hosting Cloudgate is free. Your Claude or Cursor
+subscription is billed by them, as before. See [Cloudgate pricing](/pricing).
+
+## Where to go next
+
+- The whole picture of agents on Cloudgate: [Cloudgate for AI agents](/ai-agents).
+- Every tool, its parameters and its answers: [MCP tool reference](/docs/mcp/tools).
+- Suspend an Agent, change its role or rotate its keys: [Agents](/docs/guide/agents).
+- Turn on previews so the agent can show you a fix running: [Previews](/docs/guide/previews).
+- New to deploying? Start with [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
