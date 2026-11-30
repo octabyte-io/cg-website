@@ -4,7 +4,7 @@ seoTitle: 'Troubleshoot Cloudgate builds, Servers, domains'
 description: 'Fixes for common Cloudgate problems: failed builds, queued Deployments, Server setup, reboots, certificates, backups and restores, CLI exit codes and 429s.'
 lede: Each problem below is a question you might type into search, with what causes it and how to fix it. Start with the Deployment log or the error text; most answers are in one of them.
 section: help
-updated: '2026-11-28'
+updated: '2026-11-30'
 order: 2
 navTitle: Troubleshooting
 badges: ['Hosted and self-hosted']
@@ -164,6 +164,47 @@ builds it.
 
 A refusal that ends with "Ask an owner of" your Organization "for access" means your role or grant
 does not cover that Service. See the [CLI guide](/docs/cli) and [CI use](/docs/cli/ci).
+
+## Why does `cloudgate deploy --new-project` refuse to run?
+
+It checks everything before it makes anything, so a refusal leaves no Project behind. The error
+line says which case it is:
+
+- **Several places to deploy**: the Organization has more than one ready Server or Cloud account.
+  The error lists them; add `--server <name|id>` to pick one (exit 2).
+- **No Server or Cloud account**, on the Hosted instance: add a Server or connect a Cloud account
+  in the console, then run it again (exit 1). A self-hosted instance deploys onto the machine
+  Cloudgate runs on instead.
+- **A Cloud account with no region**: add `--region`, such as `--region us-east-1` (exit 2).
+- **A Project with that name already exists**: run it again with another name (exit 1).
+- **A `cloudgate.yaml` or `cloudgate.yml` is already in the folder**, or the folder is already
+  linked: deploy without `--new-project`, or move the file away or run `cloudgate unlink` first.
+- **`--project`, `--env` or `--service` beside it**: `--new-project` makes its own, so run it
+  alone (exit 2). `--server` and `--region` work only with `--new-project`.
+- **Your role cannot see the Servers or Cloud accounts, or cannot create a Project**: ask an owner
+  of the Organization for a role that can (exit 1).
+
+It needs CLI 0.1.3; an older CLI does not know the flag. See
+[Deploy a new Project in one command](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
+## Why is a Getting started step not ticked?
+
+Each step ticks from what the Organization really has, never by hand, so the thing it asks for is
+not there yet:
+
+- **Get a Server**: a Server you added that can take Deployments, or a Cloud account. A build Server
+  does not count, and a bought Server counts once it is Ready, not while it is being made.
+- **Deploy your first app**: a Deployment of a Service that succeeded. One that failed, is still
+  building or was cancelled does not count; a successful one ticks the step within seconds.
+- **Add your own domain**: a Domain that is not a generated sslip.io address.
+- **Invite a teammate**: a second person as a member, or a pending invitation. An Agent never counts.
+- **Get alerts when something breaks**: a notification destination under **Notifications**.
+- Self-hosted: **Set the console domain and HTTPS** needs both the domain and HTTPS on, and **Set up
+  email** needs `MAIL_PROVIDER` set and the backend restarted. These two show only to the person
+  who runs the instance.
+
+**Add a second Server** is optional and never counted. See
+[the Getting started checklist](/docs/guide/console-tour#getting-started-checklist).
 
 ## Why does my Agent get "Not found or not permitted"?
 

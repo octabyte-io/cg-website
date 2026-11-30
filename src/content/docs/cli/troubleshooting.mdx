@@ -1,10 +1,10 @@
 ---
 title: Fix Cloudgate CLI errors
 seoTitle: Cloudgate CLI exit codes and common errors, with fixes
-description: What each Cloudgate CLI exit code means, and how to fix common errors such as not logged in, plain http refused, wrong Organization and missing values.
+description: 'What each Cloudgate CLI exit code means, and how to fix common errors: not logged in, wrong Organization, missing values and refused --new-project deploys.'
 lede: Every failure prints one Error line on stderr, at most one hint under it, and exits with a code that says what kind of failure it was. Start with the code, then find the message below.
 section: cli
-updated: '2026-11-13'
+updated: '2026-11-30'
 order: 4
 navTitle: Troubleshooting
 badges: ['Hosted and self-hosted']
@@ -185,7 +185,9 @@ config file in that repository instead, at the path the error names, or move the
 
 ### Error: nothing was applied: applying the plan needs a yes
 
-With no terminal, `config plan` and a Project folder's `deploy` need `--yes` (exit 2). A Plan that
+With no terminal, `config plan` and a Project folder's `deploy` need `--yes` (exit 2). The one
+exception is `deploy --new-project`, which applies the Plan of the Project it has just made, since
+every step only creates something. A Plan that
 destroys a Service or makes a major version upgrade is refused even with `--yes`, naming each: run it
 in a terminal and type each name.
 
@@ -196,9 +198,49 @@ created. Make the folder, or change the entry's source in `cloudgate.yaml`.
 
 ### Error: … has no Server or Cloud account a new Project can deploy to; nothing was created
 
-**Create a new Project** needs somewhere for its apps to run (exit 1). Add a
-[Server](/docs/guide/servers) or connect a [Cloud account](/docs/guide/cloud-accounts), then run
-`cloudgate deploy` again. Without the `project: create` permission it is refused the same way.
+**Create a new Project** and `deploy --new-project` need somewhere for its apps to run (exit 1).
+Add a [Server](/docs/guide/servers) or connect a [Cloud account](/docs/guide/cloud-accounts), then
+run `cloudgate deploy` again. On a self-hosted instance, `--new-project` deploys to the machine
+Cloudgate runs on instead. Without the `project: create` permission, creating a Project is refused
+too (exit 1); ask an Owner for a role that has it.
+
+## Deploying a new Project with --new-project
+
+Each of these is refused before anything is made, so fix the cause and run the same command again.
+The full list is in the [command reference](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
+### Error: … has 2 places a new Project can deploy to: …; nothing was created
+
+The Organization has more than one ready Server or Cloud account, and nothing can ask which (exit 2).
+Pass `--server <name|id>` with one the message lists. A Cloud account also needs `--region`, such as
+`--region us-east-1`.
+
+### Error: a Project named … is already in …; nothing was created
+
+Project names are unique in an Organization (exit 1). Run it again with another name. To deploy to
+the Project that already exists, link the folder with `cloudgate link` and run `cloudgate deploy`.
+
+### Error: cloudgate.yaml is already here, and --new-project writes its own; nothing was created
+
+The folder already holds a `cloudgate.yaml` or `cloudgate.yml` (exit 1). Move it away and run it
+again, or link the folder to its Project with `cloudgate link --whole-project`.
+
+### Error: this folder is already linked to Project …; nothing was created
+
+`--new-project` is for a folder with no link (exit 2). Run `cloudgate deploy` without it to deploy
+to the linked Project, or `cloudgate unlink` first.
+
+### Error: --new-project makes its own Project, so it goes without --project
+
+A target flag or a `CLOUDGATE_PROJECT`, `CLOUDGATE_ENV` or `CLOUDGATE_SERVICE` variable is set beside
+it (exit 2). Unset it, which in CI usually means the job's variables. `--server` and `--region`
+without `--new-project` are refused the same way.
+
+### Error: deploying a new Project needs the server: read statement …
+
+`--new-project` picks where to deploy with nobody to ask, so a role that may not list the
+Organization's Servers or Cloud accounts is refused rather than guessed for (exit 1). Ask an Owner for
+a role that has it; see [members and roles](/docs/guide/members-and-roles).
 
 ## Templates
 
@@ -212,7 +254,8 @@ to start.
 `docker compose up --wait` failed, a Domain never answered with anything but a 5xx, or the time ran
 out. The `ps` and `logs` output above the error says which. Give a slow image pull more time with
 `--timeout <minutes>` (the default is 10). An `ask` input with no value it can use fails the run
-naming it: add it to the folder's `test-values.yaml`.
+naming it: add it to the folder's `test-values.yaml` (or `test-values.yml`; from CLI 0.1.2 the
+hint names the file the folder holds).
 
 ### template try says Docker or Compose is missing
 

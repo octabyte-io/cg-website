@@ -1,3 +1,52 @@
+## 0.3.15: a Getting started checklist on the Organization home, and every Buy form opens on Cheapest (30 November 2026)
+
+A release about the first hour with Cloudgate: a checklist that takes a new Organization from sign-up to its first live app, and a Buy form that is ready to press. Nothing to do on upgrade.
+
+### A Getting started checklist takes a new Organization to its first live app
+
+An Owner or Admin now sees a **Getting started** checklist on top of the Organization home, with a progress bar, `N of M done` and the next step highlighted, until every step is done or they press **Dismiss**. Each step is ticked from what the Organization really has, so a step done anywhere, in the console, the CLI or by an Agent, ticks the same way, and its button opens the screen that does it. Nothing else in the console waits on the checklist. Dismissing it hides it for you in this Organization only, and **Show Getting started** on **Help & support** brings it back.
+
+- **Get a Server**: on the Hosted instance the step opens in place with **Closest** and **Cheapest**, Cheapest picked, and buys that Server right there; Checkout brings you back to the home, and a Server being made shows its stage on the step until it is Ready. **Use my own machine** is the smaller choice beside it, or the main one when no Server can be bought. A connected Cloud account also counts. On a self-hosted instance the machine Cloudgate runs on counts as your Server from the first sign-in, with the Same-machine warning under it.
+- **Deploy your first app**: opens into three tabs, **With your AI agent**, **From a Template** and **From your terminal**. The terminal commands and the prompt to paste into Claude Code, Cursor or Codex name your own console's address, and the agent deploys with `cloudgate deploy --new-project <name> --no-input` (CLI 0.1.3). The step ticks within seconds of a Deployment succeeding anywhere in the Organization.
+- **Then**: **Add your own domain**, **Invite a teammate** and **Get alerts when something breaks**. A self-hosted instance also shows the person who runs it **Set the console domain and HTTPS** and **Set up email** (with the `MAIL_PROVIDER` settings to add while email is off), and offers an optional **Add a second Server**, which is never counted.
+
+More in [the console tour](/docs/guide/console-tour#getting-started-checklist).
+
+### Every Buy form opens on Cheapest
+
+**Buy a Server**, the get-started wizard's buy step and the checklist's Server step now all open with **Cheapest** picked, its place and size already set, beside **Closest**. Every other place and size is still one click away. More in [Buy a Server from Cloudgate](/docs/guide/bought-servers).
+
+## CLI 0.1.3: deploy a new Project in one command (30 November 2026)
+
+### `cloudgate deploy --new-project <name>` makes a Project and deploys, asking nothing
+
+In a folder with no link, `cloudgate deploy --new-project <name>` makes the Project, its `production` Environment and a Project config kept in Cloudgate, links the folder as the Project folder and deploys it, without a single question. It is the one command an AI coding agent needs to put a new app online, and it works with `--no-input`, in CI and with `--detach --json`.
+
+- **Where it deploys**: the Organization's only ready Server or Cloud account, or the one `--server <name|id>` names; a Cloud account also takes `--region`. On a self-hosted instance with neither, it deploys onto the machine Cloudgate runs on. Several and no `--server` is refused with the list (exit 2); none on the Hosted instance is refused, pointing to the console's Servers page (exit 1).
+- **What it deploys**: the `cloudgate.yaml` it writes has one `web` app built from the folder itself, and it applies that plan without `--yes`, because every step only creates something in the Project it has just made. Every other Project folder deploy still needs `--yes` when no terminal can ask.
+- **What it prints**: once the build is done, the app's address: its generated Domain on a Server, or its console page in a Cloud account. With `--detach` it prints the Deployment, its status, the console link and the address, and with `--json` all of that as one object.
+- **Refused with nothing made**: a name the Organization already uses for a Project, a `cloudgate.yaml` already in the folder, a folder that is already linked, and `--project`, `--env` or `--service` beside it.
+
+### `deploy --detach --json` in a Project folder prints only JSON
+
+In a Project folder, `deploy --detach --json` printed the plan before its JSON. The plan now goes to stderr, so stdout holds one JSON value a script can parse.
+
+More in the [CLI command reference](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
+## CLI 0.1.2: cloudgate.yml, .yml template files and the Same-machine warning (28 November 2026)
+
+### `cloudgate.yml` works beside `cloudgate.yaml`
+
+A Project folder's working copy may be named `cloudgate.yml`, as a repository's config may since Cloudgate 0.3.13. `link`, `config pull`, `config plan`, `deploy` and the new-Project path read `cloudgate.yaml`, else `cloudgate.yml`, and write back to the name already there. A folder holding both uses `cloudgate.yaml` and warns once a run that the other is not read.
+
+### Template folders may spell their YAML files `.yml`
+
+`template check`, `template pack` and `template try` find a template's YAML files spelled `.yaml` or `.yml`, as the catalogue reads them. A folder holding both spellings of one file is refused, and every reason names the file as the folder spells it. The check is Cloudgate 0.3.14's, so it takes a template that names `cloudgate: "0.3.14"`.
+
+### The Same-machine warning in the terminal
+
+On a self-hosted instance, `deploy` and `config plan` print `⚠` and the Same-machine warning once for each Service they would create on the machine Cloudgate runs on, as the console has since 0.3.13. It goes to stderr, so stdout stays the plan alone. An older Instance sends no such note.
+
 ## 0.3.14: backups you can restore on a Bought Server, and Agents that read runtime logs (28 November 2026)
 
 A release about getting a Bought Server back and letting an Agent see what a running app says. Nothing to do on upgrade.

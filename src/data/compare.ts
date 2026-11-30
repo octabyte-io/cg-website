@@ -413,7 +413,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'Does Cloudgate have a command line like flyctl?',
-        a: 'Yes. The Cloudgate CLI logs in, deploys a folder, shows status and logs, and sets variables, from a terminal or from CI with a personal key. Read <a href="/cli">how the Cloudgate CLI works</a>.',
+        a: 'Yes. The Cloudgate CLI logs in, deploys a folder, shows status and logs, and sets variables, from a terminal or from CI with a personal key. For a new app, <code>cloudgate deploy --new-project</code> makes the Project and deploys the folder in one command, asking nothing. Read <a href="/cli">how the Cloudgate CLI works</a>.',
       },
       {
         q: 'How does pricing differ?',

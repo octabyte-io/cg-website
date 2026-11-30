@@ -7,7 +7,7 @@ lede: The get-started wizard is the shortest way from "I want this app" to a run
 section: guide
 group: Deploy
 order: 2
-updated: '2026-11-28'
+updated: '2026-11-30'
 badges: ['Owner or Admin', 'Hosted and self-hosted']
 howto:
   name: Deploy an app with the get-started wizard
@@ -30,7 +30,10 @@ The wizard lives at `/get-started` on the console. You normally reach it from a 
 the [template catalogue](https://cgt.octabyte.io/), which opens it as
 `/get-started?template=<app>` with the app chosen. Everything it needs to remember is kept in the
 page address, so you can reload, go through payment or confirm your email and land back where you
-were. A Template setup in the console that has nowhere to deploy opens the wizard too.
+were. A Template setup in the console that has nowhere to deploy opens the wizard too, and so does
+each Template on the **From a Template** tab of the
+[Getting started checklist](/docs/guide/console-tour#getting-started-checklist) on the Organization
+home.
 
 ## What you can do
 
@@ -81,7 +84,8 @@ for you. Nothing technical to do." and the lowest price, billed monthly with you
 <Step title="Choose the server">
 The wizard opens the same choices as the [Buy a Server](/docs/guide/bought-servers) screen: the
 location on a world map, the size, the operating system, backups and extra storage, with a summary
-beside them.
+beside them. **Closest** and **Cheapest** are suggested, and **Cheapest** is picked when the step
+opens, so you can buy without choosing anything.
 </Step>
 <Step title="Pay">
 Buying sends you to Stripe's secure page. If you leave it without paying, the wizard says nothing

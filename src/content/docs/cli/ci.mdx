@@ -4,7 +4,7 @@ seoTitle: Deploy from GitHub Actions or GitLab CI
 description: Run cloudgate deploy in GitHub Actions or GitLab CI with a Personal key in CLOUDGATE_KEY. Copyable jobs, the flags CI needs, and what each exit code means.
 lede: A CI job deploys with the same CLI you run locally. It needs a Personal key in CLOUDGATE_KEY and the target named by flags or variables, because nothing can answer a question there.
 section: cli
-updated: '2026-11-15'
+updated: '2026-11-30'
 order: 3
 navTitle: CI recipes
 badges: ['Hosted and self-hosted', 'Applications only']
@@ -19,6 +19,7 @@ faq:
   - { q: 'Which key does a CI job use?', a: 'A <a href="/docs/guide/personal-keys">Personal key</a> in <code>CLOUDGATE_KEY</code>. It acts as the person who made it, with their role. An agent key does not work with the CLI: it is accepted only at the MCP endpoint and the Gateway.' }
   - { q: 'Does the job wait for the build?', a: 'Yes, by default. <code>cloudgate deploy</code> prints the Deployment log and exits 0 only when the Deployment is done, so a failed build fails the job. Add <code>--detach</code> to exit as soon as it is queued.' }
   - { q: 'Do I need to commit the .cloudgate folder?', a: 'No. The CLI adds <code>.cloudgate/</code> to <code>.gitignore</code>. In CI, name the Project, Environment and Service with flags or <code>CLOUDGATE_*</code> variables instead.' }
+  - { q: 'Can a CI job create a new Project?', a: 'Yes, once: <code>cloudgate deploy --new-project &lt;name&gt;</code> makes the Project and deploys the checkout as one <code>web</code> app, asking nothing. A second run with the same name is refused with exit 1, so run it from a job you start by hand.' }
   - { q: 'Why does the job stop with exit code 2 and mention --switch-source?', a: 'The Service builds from git or an image, and deploying a folder would switch it to uploaded files. With no terminal to ask, the CLI refuses unless you pass <code>--switch-source</code>.' }
 ---
 
@@ -122,6 +123,39 @@ from your terminal.
 
 Each CI run uploads only the files that differ from the Service's last upload, compared by SHA-256,
 so a fresh checkout does not mean a full upload. `--full` sends every file.
+
+## Can a CI job create the Project as well?
+
+Yes, once. `cloudgate deploy --new-project <name>` (CLI 0.1.3 or newer) makes the Project, its
+`production` Environment and one `web` app built from the checkout, applies that Plan without
+`--yes`, and deploys it, asking nothing. Run it from a job you start by hand rather than on every
+push: a second run is refused with exit 1 because a Project of that name already exists, and nothing
+is made.
+
+```yaml
+# .github/workflows/first-deploy.yml
+name: First deploy
+on: workflow_dispatch
+
+jobs:
+  first-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes @octabyte-io/cloudgate deploy --new-project storefront --detach --json > deployment.json
+        env:
+          CLOUDGATE_KEY: ${{ secrets.CLOUDGATE_KEY }}
+```
+
+Leave `CLOUDGATE_PROJECT`, `CLOUDGATE_ENV` and `CLOUDGATE_SERVICE` unset for this job: beside
+`--new-project` they are refused (exit 2). If the Organization has more than one ready Server or
+Cloud account, add `--server <name|id>`, and `--region` for a Cloud account. With `--detach --json`
+it prints one object holding the Deployment and the app's `address`. The Personal key's owner needs a role
+with `project: create` that can read the Organization's Servers and Cloud accounts. The other refusals are in the
+[command reference](/docs/cli/commands#deploy-a-new-project-in-one-command).
 
 ## Deploy to a self-hosted Instance
 

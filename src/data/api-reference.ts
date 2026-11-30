@@ -48,11 +48,11 @@ export const apiGroups: ApiGroup[] = [
     seoTitle: 'Organizations, members and roles API reference',
     description: 'Invite members, change roles and entitlements, manage teams, custom roles and tags, and read the audit log of a Cloudgate Organization through the REST API.',
     title: 'Organizations, members and roles',
-    summary: 'Organizations, members, invitations, teams, custom roles, tags and the audit log.',
-    tags: ['Organizations', 'CustomRole', 'Tags', 'AuditLog'],
+    summary: 'Organizations, members, invitations, teams, custom roles, tags, the audit log and the Getting started checklist.',
+    tags: ['Organizations', 'CustomRole', 'Tags', 'AuditLog', 'GettingStarted'],
     intro:
       'An Organization holds everything else: Projects, Servers, Cloud accounts and the people who use them. These routes invite and remove members, change roles and entitlements, manage custom roles and tags, and read the audit log.',
-    tagTitles: { CustomRole: 'Custom roles', AuditLog: 'Audit log' },
+    tagTitles: { CustomRole: 'Custom roles', AuditLog: 'Audit log', GettingStarted: 'Getting started checklist' },
   },
   {
     slug: 'projects',

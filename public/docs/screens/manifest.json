@@ -3,9 +3,9 @@
     "name": "home",
     "title": "Organization home",
     "route": "/",
-    "description": "Organization home with Servers, Projects, Recents and Starred",
-    "width": 2000,
-    "height": 847
+    "description": "Organization home with the Getting started checklist, then Servers, Projects, Recents and Starred",
+    "width": 2362,
+    "height": 3316
   },
   {
     "name": "get-started-where",
@@ -851,7 +851,7 @@
     "name": "settings-instance",
     "title": "Instance",
     "route": "/settings/instance",
-    "description": "This instance on Settings, Instance: version 0.3.14, Self-hosted mode, version tag latest and Newest published reading Not checked yet.",
+    "description": "This instance on Settings, Instance: version 0.3.15, Self-hosted mode, version tag latest and Newest published reading Not checked yet.",
     "width": 1802,
     "height": 659
   },
@@ -923,9 +923,9 @@
     "name": "servers-buy",
     "title": "Buy a Server",
     "route": "/servers/buy",
-    "description": "Suggestions, the location map with city cards, and the sizes sold in the chosen city.",
-    "width": 1574,
-    "height": 2272
+    "description": "Closest and Cheapest with Cheapest picked, the location map with city cards, and the sizes sold in the chosen city.",
+    "width": 2362,
+    "height": 3324
   },
   {
     "name": "servers-buy-summary",
@@ -990,5 +990,21 @@
     "description": "Add a backup on the plausible stack with The whole stack chosen.",
     "width": 1264,
     "height": 1782
+  },
+  {
+    "name": "getting-started-checklist",
+    "title": "Getting started checklist",
+    "route": "/",
+    "description": "The self-hosted Getting started checklist, Get a Server done with the Same-machine warning, and Deploy your first app opened on With your AI agent.",
+    "width": 2298,
+    "height": 2352
+  },
+  {
+    "name": "getting-started-server",
+    "title": "Getting started: Get a Server (Hosted)",
+    "route": "/",
+    "description": "The Hosted Getting started checklist with Get a Server opened: Closest and Cheapest, Cheapest picked, and Buy this Server.",
+    "width": 2298,
+    "height": 1558
   }
 ]

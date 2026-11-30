@@ -4,7 +4,7 @@ seoTitle: 'Cloudgate quickstart: put your first app online in minutes'
 description: Deploy your first app with Cloudgate in minutes, from an app template in the get-started wizard, your own code in the console, or a folder with the CLI.
 lede: Three ways to a running app, from the quickest to the most hands-on. Pick the tab that matches what you have, a ready-made app, your own code in git, or a folder on your computer.
 section: start
-updated: '2026-11-20'
+updated: '2026-11-30'
 order: 1
 navTitle: Quickstart
 badges: ['Hosted and self-hosted', 'Owner or Admin']
@@ -18,13 +18,15 @@ howto:
     - { name: Open the app, text: 'Press Open to visit the app at its free sslip.io address, served over HTTPS when the Server''s address is public.' }
 faq:
   - { q: Do I need a domain name to start?, a: 'No. A free sslip.io address works straight away. On a Server with a public address it is served over HTTPS with a Let''s Encrypt certificate; on a private address it is plain HTTP. Add your own domain whenever you want a name people remember.' }
-  - { q: Do I need my own server?, a: 'You need a Server or a Cloud account before anything can deploy. On the Hosted instance the wizard can buy one for you; otherwise bring any Ubuntu machine you can reach over SSH as root or a user with passwordless sudo.' }
+  - { q: Do I need my own server?, a: 'On the Hosted instance, yes: a Server or a Cloud account, before anything can deploy. The wizard can buy one for you, or bring any Ubuntu machine you can reach over SSH as root or a user with passwordless sudo. A self-hosted instance can also deploy onto the machine Cloudgate runs on, with a warning that losing it loses both.' }
   - { q: Can a member who is not an owner or admin use the wizard?, a: 'Only with a Server that already exists. Adding or buying a Server needs an owner or admin, and the wizard tells a member to ask one.' }
   - { q: How long does it take?, a: 'Buying a server and setting it up usually takes a few minutes, and you can leave the page while it carries on. Connecting your own server takes as long as its setup run: installing Docker, a Swarm and Traefik.' }
 ---
 
 Cloudgate deploys onto a Server (a machine it reaches over SSH) or into your AWS or Google Cloud
-account. Before your first app runs, you need one of those, a Project with an Environment, and the
+account. After sign-up, the **Getting started** checklist on the Organization home walks an owner or
+admin through these same steps, one button each; see
+[the Getting started checklist](/docs/guide/console-tour#getting-started-checklist). Before your first app runs, you need one of those, a Project with an Environment, and the
 app itself. Each path below does those three things for you, in a different amount of detail. If
 the words are new, [How it fits together](/docs/concepts) explains the model in two minutes.
 
@@ -51,7 +53,7 @@ It opens the console at `/get-started` with that app chosen. If you are not sign
 press **Create an account**; you come back to the wizard afterwards. On the Hosted instance, the
 link in the confirmation email signs you in and returns you here.
 
-<Screenshot name="get-started-where" alt="The get-started wizard asking where the app should run, with the options Get a server from Cloudgate, marked Recommended, and Use my own server." caption="The first question is where the app runs. A Ready Server you already have is offered first." />
+<Screenshot name="get-started-where" alt="The get-started wizard asking where Ghost should run, with Your servers nyc-edge and fra-1, the button Use nyc-edge, and the option Use my own server." caption="The first question is where the app runs. A Ready Server you already have is offered first." />
 
 </Step>
 <Step title="Choose where it runs">
@@ -65,24 +67,24 @@ The wizard asks **Where should** the app **run?**
 - **Use my own server**: for a machine you already rent, such as a VPS. Fill in **Your server**
   (address, SSH port, SSH user, name). If the Organization has no SSH key yet, press **Make a key**,
   then copy the one-line command the wizard shows and run it on the server. It adds the key to
-  `~/.ssh/authorized_keys`. Press **Save and continue**, then **Connect my server**. Progress reads
-  **Signed in to your server**, **Installing what apps need**, then **Ready**.
+  `~/.ssh/authorized_keys`. Press **Save and continue**, then **Connect my server**, and confirm the
+  setup. The wizard names each setup step as it runs, until it says the server is ready.
 
 </Step>
 <Step title="Fill in the details">
 
-Answer the values the app asks for. Passwords and keys it needs are made for you. The summary,
-**What Deploy makes**, lists the Server, a **New Project** named after the app, and a web address
-marked **Made for you**.
+Answer the values the app asks for. Passwords and keys it needs are made for you. **Web address**
+holds a free sslip.io host, and **Where it goes** says in one sentence what Deploy makes: a new
+Project named after the app, on your Server.
 
-<Screenshot name="get-started-details" alt="The details step of the get-started wizard: the app's settings, and a What Deploy makes summary listing the Server, a New Project and a Web address made for you." caption="Everything the wizard is about to create is listed before you press Deploy." />
+<Screenshot name="get-started-details" alt="The details step of the get-started wizard with Ghost's email settings filled in, the Web address with a generated sslip.io host, and Where it goes naming a new Project, Ghost, on fra-1" caption="What the wizard is about to create is said before you press Deploy." />
 
 </Step>
 <Step title="Deploy and open it">
 
 Press **Deploy** followed by the app's name. Cloudgate creates the Project with a `production`
 Environment on that Server and, once the Server is ready, applies the setup as you. When it is
-running, press **Open** to visit it, or **Open the Project** to see what was made.
+running, press **Open** to visit it, or **See** the app **in your Project** to see what was made.
 
 </Step>
 </Steps>
@@ -167,13 +169,20 @@ instance.
 </Step>
 <Step title="Deploy the folder">
 
-In your project folder:
+For a new app, give the Project a name and the CLI does the rest:
 
 ```bash
-cloudgate deploy
+cloudgate deploy --new-project my-app
 ```
 
-The first time, it asks which Project the folder belongs to, or offers **Create a new Project**,
+It makes the Project with a `production` Environment on your only ready Server or Cloud account
+(name one with `--server` when there are several, and add `--region` for a Cloud account), deploys
+the folder as one `web` app and prints its address. On a self-hosted instance whose Organization has
+neither, it deploys onto the machine Cloudgate runs on, and prints the Same-machine warning.
+It asks nothing, so it also works for an AI agent or in CI. See
+[Deploy a new Project in one command](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
+To deploy into a Project you already have, run plain `cloudgate deploy`. The first time, it asks which Project the folder belongs to, or offers **Create a new Project**,
 then whether it is one app or the whole Project, and remembers the answer. It leaves out what
 `.gitignore` lists and your `.env` files, uploads the rest (later deploys send only what changed),
 and prints the Deployment log until the Deployment ends. Then `cloudgate status` shows the Service
@@ -198,14 +207,16 @@ has a Deployment with its log, and an address. From here:
 ## What you cannot do yet
 
 <Callout type="limit" title="Before your first app">
-  - Nothing deploys until the Organization has a Server or a Cloud account. On the Hosted instance
-    an Environment cannot even be made before that.
+  - On the Hosted instance nothing deploys until the Organization has a Server or a Cloud account,
+    and an Environment cannot even be made before that. A self-hosted instance can also deploy onto
+    the machine Cloudgate runs on, with the Same-machine warning.
   - On a Server with a private address, the sslip.io address is plain HTTP, since no certificate
     authority can reach it.
   - The wizard starts from an app template only. Your own code goes through the console, a git
     push or the CLI.
-  - The CLI deploys Applications only. It creates a Project only from **Create a new Project**, and
-    Services only by applying the Plan of a Project folder's `cloudgate.yaml`.
+  - The CLI deploys Applications only. It creates a Project only from **Create a new Project** or
+    `deploy --new-project`, and Services only by applying the Plan of a Project folder's
+    `cloudgate.yaml`.
 </Callout>
 
 For a list of everything Cloudgate does and does not do, see

@@ -124,8 +124,8 @@ Your plan plus your server, and nothing per request:
 - **An Add-on is $5 a month** for one more Server and one more Cloud Environment.
 - **The server** is billed by whoever provides it. A VPS you already rent costs what your provider
   charges; a 2 GiB machine is $12 a month at [DigitalOcean](https://www.digitalocean.com/pricing/droplets), for example. Or
-  [buy a Server in the console](/docs/guide/bought-servers): you pick a size and a place on the map,
-  see the monthly price before you press **Buy**, and it is set up for you and billed on the same
+  [buy a Server in the console](/docs/guide/bought-servers): it opens on the cheapest place and size that fits,
+  or you pick another on the map, and you see the monthly price before you press **Buy**, and it is set up for you and billed on the same
   invoice.
 - **Self-hosting Cloudgate is free** under the Elastic License 2.0. It needs its own Ubuntu server
   with at least 2 vCPU and 4 GB of memory, so it pays off once you run several apps or servers.

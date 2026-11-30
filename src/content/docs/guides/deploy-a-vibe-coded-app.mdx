@@ -120,6 +120,12 @@ Open **Projects**, press **New Project** and call it `notes-app`. On its **Envir
 In that Environment, on **Services**, press **Add an Application**, name it `web` and pick the
 Server. You do not set a source: the CLI uploads your folder as the source in the next steps.
 
+Rather skip this step? Once the CLI is installed and logged in (next step), run
+`cloudgate deploy --new-project notes-app` in your app's folder instead of plain `cloudgate deploy`.
+It makes the Project, its `production` Environment on your only ready Server and a `web`
+Application built from the folder, deploys it and prints its address, asking nothing. See
+[Deploy a new Project in one command](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
 <Screenshot name="environment-services" alt="The Services of the production Environment, with an Add an Application button" caption="One Application per app you want online." />
 
 </Step>
@@ -243,6 +249,12 @@ like you do. Log in yourself once with `cloudgate login`, then ask in plain word
 Deploy this app with cloudgate deploy. If the build fails, read the log,
 fix the cause and deploy again. Then tell me the address.
 ```
+
+For an app not on Cloudgate yet, ask it to run `cloudgate deploy --new-project notes-app --no-input`
+instead: that makes the Project and its `web` Application and deploys the folder without a single
+question. An owner or admin finds a ready prompt for it on the **With your AI agent** tab of the
+[Getting started checklist](/docs/guide/console-tour#getting-started-checklist) on the
+Organization home.
 
 The agent sees the same build log you would, so it can fix a failed build without you pasting
 anything. It acts as you: the key `cloudgate login` saved can do whatever your account can.

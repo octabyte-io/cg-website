@@ -4,7 +4,7 @@ seoTitle: 'Cloudgate MCP endpoint for AI coding agents'
 description: How AI agents use Cloudgate's MCP endpoint as members of your Organization, with their own role, grant and agent key, and how to connect one in a few minutes.
 lede: Cloudgate serves an MCP endpoint at your console's address plus /mcp. A coding agent connects with an agent key and acts as an Agent, a member of your Organization with its own role, its own grant and an audit trail.
 section: mcp
-updated: '2026-11-28'
+updated: '2026-11-30'
 order: 1
 navTitle: Overview
 badges: ['Hosted and self-hosted', 'Owner or Admin to create Agents']
@@ -113,6 +113,13 @@ Then ask the agent something it can check, such as "list my Cloudgate Projects".
 
 An Agent's grant reaches Cloudgate only. To push a fix and preview it, the AI tool needs its own
 write access to your git repository, which you arrange with your git provider.
+
+No tool creates a Project or a Service either. To ship an app that is not in Cloudgate yet, an AI
+coding agent runs the [Cloudgate CLI](/docs/cli#deploy-a-new-app-in-one-command) instead:
+`cloudgate deploy --new-project <name> --no-input` makes the Project, deploys the folder and prints
+its address. It acts as you, through the `cloudgate login` you approve in your browser, not as an
+Agent. The console's [Getting started checklist](/docs/guide/console-tour#getting-started-checklist)
+has the prompt to paste.
 
 ## Where to go next
 

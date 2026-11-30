@@ -112,8 +112,8 @@ export const tour: TourStop[] = [
     label: 'Buy a Server',
     question: 'Can I get a server without leaving the console?',
     caption:
-      'On the Hosted instance, pick a location on the map and a size, add backups or extra storage, and Cloudgate sets the Server up for you.',
-    alt: 'The Buy a Server page: a world map with locations in Europe, the United States and Singapore, the closest location marked, and the Size and Extras steps below, with a Summary beside them.',
+      'On the Hosted instance the form opens on the cheapest Server that fits, with the closest one beside it. Change the location or size, add backups or extra storage, and Cloudgate sets the Server up for you.',
+    alt: 'The Buy a Server page: Closest and Cheapest suggestions with Cheapest, Nuremberg at $9 a month, picked, a world map with locations in Europe, the United States and Singapore, and the Size, Server image and Extras steps below, with a Summary beside them.',
     route: `${host}/servers/buy`,
     docs: { href: '/docs/guide/bought-servers', label: 'Bought Servers' },
     dark: buyDark,

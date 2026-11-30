@@ -40,7 +40,8 @@ account. A Deployment is one attempt to build and release a Service.
   - A Template setup for a new Project with nowhere to deploy opens Get started (0.3.11).
   - **Show** on the How to sign in rows widens them to the card and wraps a long password whole
     (0.3.12).
-- **CLI** `@octabyte-io/cloudgate` on npm (Node 22+). **0.1.1** is the current release (0.1.0 was
+- **CLI** `@octabyte-io/cloudgate` on npm (Node 22+). **0.1.3** is the current release (0.1.2 on
+  28 November 2026, 0.1.3 on 30 November 2026) (0.1.0 was
   the first stable one), on npm's `latest` tag, so every install line on the site is `npm install -g @octabyte-io/cloudgate`
   (no `@next`, no "beta"). It holds everything from the 0.0.2 betas. Source in the repo's
   `cli/`. Commands: `login` (approve a code in the console), `whoami`, `instance list|use`,
@@ -65,9 +66,41 @@ account. A Deployment is one attempt to build and release a Service.
     A first `deploy` in an unlinked folder asks which Project (or "Create a new Project": name,
     a `production` Environment on a ready Server or a Cloud account and region, a starter
     `cloudgate.yaml`), then "One app or the whole Project?".
+  - **`deploy --new-project <name>`** (CLI 0.1.3, spec #205/#207, ADR-0080 amended): in an unlinked
+    folder, asks nothing: makes the Project, Environment `production`, a Cloudgate-kept config, links
+    the folder as the Project folder, writes `cloudgate.yaml` with one `web` (`source: { folder: . }`),
+    applies that plan without `--yes`, deploys, prints the address (generated Domain on a Server; the
+    Service's console page in a Cloud account). Target: the only ready deploy Server or Cloud account,
+    or `--server <name|id>`; Cloud account also `--region`. Self-hosted with neither: the platform
+    host. Refused, nothing made: several and no `--server` (exit 2, listed); none on Hosted (exit 1,
+    points to Servers page); taken name (1); `cloudgate.yaml`/`.yml` already here (1); folder already
+    linked, `--project`/`--env`/`--service` (or vars) beside it (2); `--server`/`--region` without
+    `--new-project` (2). Works with `--no-input`, `CI`, `--detach --json` (`service`, `deploymentId`,
+    `status`, `consoleUrl`, `address`). A root `deploy --detach --json` now prints the plan on stderr.
+  - **CLI 0.1.2**: reads a Project folder's `cloudgate.yml` beside `cloudgate.yaml` (writes back to the
+    name there; both: uses `.yaml`, warns); template commands take `.yml` files (both spellings of one
+    file refused; check is 0.3.14's in CLI 0.1.2, 0.3.15's in CLI 0.1.3); `deploy`/`config plan` print `⚠` and the Same-machine warning
+    per create on the platform host, on stderr.
   - **`template try <folder>`**: runs a template's compose part on local Docker (Compose
     2.1.1+), checks each Domain answers, removes everything; values from the folder's
     `test-values.yaml`. No Instance or login needed.
+- **Getting started checklist** (0.3.15, spec #205): a card on top of the Organization home, for an
+  Owner or Admin only (others refused), until every required step is done or dismissed. `N of M
+  done`, progress bar, next step highlighted and opened in place. Steps ticked from data, never
+  stored: Hosted `server` (a deploy Server, a Bought Server once Ready/changing, or a Cloud account),
+  `deploy` (any Deployment done), `domain` (a Domain not of the generated sslip.io shape), `invite`
+  (a second human member or a pending invitation; Agents never count), `alerts` (a notification
+  destination). Self-hosted adds `console-domain` (console host + HTTPS) and `email` (`MAIL_PROVIDER`
+  set; shows the mail settings for `/etc/default/cloudgate-backend`), both only to the Instance's
+  authority, and optional `second-server` (never counted); its `server` is done from the start, with
+  the Same-machine warning. Hosted Server step: Closest and Cheapest, Cheapest picked, **Buy this
+  Server** in place, Checkout returns to `/`, a Server being made shows its stage; **Other places
+  and sizes**, **Use my own machine** (primary when nothing can be bought). Deploy step tabs: **With
+  your AI agent** (prompt for Claude Code, Cursor or Codex, `--new-project … --no-input`), **From a
+  Template** (up to three, opening the wizard; Browse every Template), **From your terminal**; all
+  name the console's own origin. **Dismiss** is per person per Organization; **Show Getting
+  started** on Help & support brings it back. API: `GET /getting-started`, `POST
+  /getting-started/dismiss`, `POST /getting-started/show`.
 - **Git**: GitHub, GitLab, Bitbucket, Gitea, or any git URL; push-to-deploy via webhook for GitHub only; GitLab, Bitbucket, Gitea and a git URL deploy when you press Deploy.
   Also a Docker image, or uploaded files.
 - **Project config** `cloudgate.yaml`: one file describing a Project's services, kept in the
@@ -103,7 +136,9 @@ or a ready-made Docker image.
   site unless asked.
   - 0.3.10: an **Operating system** select (filtered to the size's architecture, opens on Ubuntu
     24.04, named in the summary); families Standard, Performance, Arm, Dedicated; suggestions
-    **Closest** and **Cheapest**; the summary stays in view. The first setup run waits up to ten
+    **Closest** and **Cheapest**; the summary stays in view. From 0.3.15 every Buy form (Buy screen,
+    Get started wizard, Getting started checklist) opens with **Cheapest** picked (before: the Buy
+    screen opened with nothing picked, the wizard on Closest). The first setup run waits up to ten
     minutes for SSH. A Server **Powered off by an operator** (reason, support link) is refused as a
     deploy target: deploy, rollback, Start/restart, Run now, upload, preview get a 409 naming it; a
     Template setup waits; pickers leave it out.
@@ -154,7 +189,7 @@ or a ready-made Docker image.
 - **`cloudgate.yml`** (0.3.13): a repository's Project config may be `cloudgate.yml`; a branch with
   both uses `cloudgate.yaml` and the move preview says `cloudgate.yml` is not read. A Template
   folder may spell its YAML files `.yaml` or `.yml`, not both (server-side check; the CLI's own
-  support is not released yet as of CLI 0.1.1).
+  support arrived in CLI 0.1.2).
 - **Compose file found at each deploy** (0.3.13): a Compose stack with no file named finds
   `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml`; the box may be left
   empty; a config entry may leave out `file`.
@@ -316,7 +351,7 @@ or a ready-made Docker image.
   never offered by the install or the update notice, never on the Hosted instance;
   `CLOUDGATE_VERSION=v0.3.14-rc.1` installs one on a test box; ordered before the version it
   becomes; promoted to `vX.Y.Z` on the same commit.
-- The latest Instance (server) version is **0.3.14** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026). 0.3.1 was the first version with a published
+- The latest Instance (server) version is **0.3.15** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026, 0.3.15 on 30 November 2026). 0.3.1 was the first version with a published
   tarball (0.3.0 has none); 0.3.3, 0.3.4 and 0.3.7 were tagged but never published.
 
 ## Source, contributing and security reports

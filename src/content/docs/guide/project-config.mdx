@@ -5,7 +5,7 @@ seoTitle: Describe a Project in cloudgate.yaml with Plans
 description: Describe a Project's Services in one cloudgate.yaml, kept in Cloudgate or your repository, and review each Plan of creates, changes and destroys before Apply.
 lede: The Project config is one YAML file that says what a Project runs. You change the file; Cloudgate shows a Plan for each Environment, and nothing happens until you Apply it.
 section: guide
-updated: '2026-11-28'
+updated: '2026-11-30'
 group: Deploy
 order: 8
 badges: ['Members can read and plan', 'Applying needs permission on each Service']
@@ -212,7 +212,9 @@ On a self-hosted instance, each create in an Environment whose Deploy target is 
 Cloudgate itself runs on (**This Cloudgate host**, or a Server whose address is that machine) gets
 the Same-machine warning in the Plan's **Notes**: if that machine is lost, the Service and all of
 Cloudgate's records go with it. It is a warning, not a refusal, and it cannot be hidden. A Service
-the Environment already runs is not noted again. The Hosted instance never deploys to its own
+the Environment already runs is not noted again. From CLI 0.1.2, `cloudgate config plan` and
+`cloudgate deploy` print the same warning after a `⚠`, once per such create, on stderr, so the
+printed Plan on stdout stays unchanged. The Hosted instance never deploys to its own
 machine, so its Plans never carry the note. See
 [Projects and Environments](/docs/guide/projects-and-environments) for the Deploy target.
 
@@ -284,12 +286,22 @@ A config kept in Cloudgate can also be edited as a file on your computer, with t
 [CLI](/docs/cli#deploy-a-whole-project-from-one-folder). `cloudgate link --whole-project` makes the
 folder a **Project folder** and downloads the config into it as `cloudgate.yaml`: a working copy.
 Cloudgate keeps the config, never reads the working copy on its own, and the console still edits
-it. The CLI adds `/cloudgate.yaml` to `.gitignore`, so the copy is never committed.
+it. The CLI adds `/cloudgate.yaml` and `/cloudgate.yml` to `.gitignore`, so the copy is never
+committed.
 
 - `cloudgate config plan` sends the working copy as a Plan for each Environment, prints it and
   applies it on a yes. `cloudgate deploy` there does the same, then builds each app whose `source`
   is a `folder`.
 - `cloudgate config pull` replaces the working copy with the current config.
+- `cloudgate deploy --new-project <name>`, in a folder not yet linked, makes a new Project with a
+  `production` Environment and a Cloudgate-kept config, links the folder as its Project folder,
+  writes a `cloudgate.yaml` with one `web` built from the folder itself (`source: { folder: . }`),
+  applies that Plan without asking and deploys it. See
+  [Deploy a new Project in one command](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
+From CLI 0.1.2 the working copy may be named `cloudgate.yml` instead. The CLI reads
+`cloudgate.yaml`, else `cloudgate.yml`, and writes back to the name already in the folder. A folder
+holding both uses `cloudgate.yaml` and warns that `cloudgate.yml` is not read.
 
 An entry with `source: { folder: apps/web }` is built from that subfolder after the whole folder is
 uploaded. Applying the Plan that creates such an app queues no Deployment: it waits for its first
