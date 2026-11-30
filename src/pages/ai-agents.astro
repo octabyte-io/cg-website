@@ -111,6 +111,10 @@ const faq = [
     a: 'Each Agent has two budgets: 120 reads a minute and 10 writes a minute. A call over budget is answered with HTTP 429 and a Retry-After header, and writes a refused row in the audit log. Calling <code>deploy_service</code> twice while a build is queued joins that build instead of queuing another.',
   },
   {
+    q: 'Can an AI coding agent deploy a new app that is not in Cloudgate yet?',
+    a: 'Yes, with the CLI rather than MCP, since no MCP tool creates a Project. In the app\'s folder, the agent runs <code>cloudgate deploy --new-project &lt;name&gt; --no-input</code>: it makes the Project, deploys the folder as one web app and prints its address, asking nothing. It acts as you, through a <code>cloudgate login</code> you approve in your browser. The console\'s Getting started checklist has the prompt to paste into Claude Code, Cursor or Codex. See <a href="/docs/cli#deploy-a-new-app-in-one-command">deploy a new app in one command</a>.',
+  },
+  {
     q: 'Can I use an agent key with the REST API or the CLI?',
     a: 'No. An agent key works only at the MCP endpoint and the Gateway. The REST API and the console\'s sign-in routes refuse it. Scripts and the CLI use a personal key instead.',
   },
@@ -484,7 +488,7 @@ const faq = [
         </div>
         <div>
           <dt><a href="/cli">Deploy from your terminal with the CLI</a></dt>
-          <dd>For scripts and CI, the <code>cloudgate</code> command uses a personal key, kept apart from your agents' keys.</dd>
+          <dd>For scripts, CI and your AI agent's first deploy of a new app, the <code>cloudgate</code> command uses your own login or a personal key, kept apart from your agents' keys.</dd>
         </div>
         <div>
           <dt><a href="/pricing">Plans and prices</a></dt>

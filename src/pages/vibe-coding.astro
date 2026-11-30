@@ -11,7 +11,7 @@ const trail = [{ name: 'Vibe coding', path: '/vibe-coding' }];
 
 const title = 'Put your AI-built app online in three steps | Cloudgate';
 const description =
-  'Built an app with Lovable, Bolt, Cursor or Claude? Put it online without learning servers: sign up, get a server, press Deploy and share the address you get.';
+  'Built an app with Lovable, Bolt, Cursor or Claude? Put it online without learning servers: sign up, get a server, deploy in one step and share the address.';
 
 const starter = plans.find((p) => p.id === 'starter')!;
 
@@ -22,11 +22,11 @@ const steps = [
   },
   {
     h: 'Get a server',
-    p: 'Buy one from us in the console: pick a place on the map and a size, and see the price before you pay. Or use a server you already have: Cloudgate makes a key and gives you one command to paste into it.',
+    p: 'Buy one from us in the console: Cloudgate suggests the closest and the cheapest place and size for your app, with the cheapest picked, and shows the price before you pay. Or use a server you already have: Cloudgate makes a key and gives you one command to paste into it.',
   },
   {
-    h: 'Press Deploy',
-    p: 'Cloudgate sets the server up by itself once it is ready, then builds your app and starts it. You watch it happen; there is nothing to type.',
+    h: 'Deploy your app',
+    p: 'Press Deploy on a ready-made app, or paste the prompt Cloudgate gives you into your AI coding agent in your app\'s folder. Cloudgate sets the server up by itself, builds your app, starts it and gives you its address.',
   },
 ];
 
@@ -80,14 +80,14 @@ const faq = [
   },
   {
     q: 'Can my AI tool deploy for me?',
-    a: 'Yes. Give it its own Agent in Cloudgate and connect it over MCP. It can deploy, read the build logs and check your app is up, and read your app’s own log once you switch that on. The secrets you store in Cloudgate are masked in everything it reads. See <a href="/ai-agents">Cloudgate for AI agents</a>.',
+    a: 'Yes. For the first deploy, the Getting started checklist in the console has a prompt to paste into Claude Code, Cursor or Codex: the agent runs <code>cloudgate deploy --new-project</code> in your app\'s folder, which makes a Project, deploys it and prints the address. For later changes, give it its own Agent in Cloudgate and connect it over MCP. It can deploy, read the build logs and check your app is up, and read your app’s own log once you switch that on. The secrets you store in Cloudgate are masked in everything it reads. See <a href="/ai-agents">Cloudgate for AI agents</a>.',
   },
 ];
 ---
 <Base title={title} description={description} schema={[
   howToSchema({
     name: 'Put an app you built with AI online with Cloudgate',
-    description: 'Three steps in the Cloudgate console: sign up, get a server, press Deploy.',
+    description: 'Three steps with Cloudgate: sign up, get a server, then deploy with one click, one command or a prompt for your AI coding agent.',
     steps: steps.map((s) => ({ name: s.h, text: s.p, url: `${site.url}/vibe-coding#how` })),
   }),
   faqSchema(faq),
@@ -215,8 +215,11 @@ const faq = [
           <div class="way">
             <p>
               <strong>From a folder on your computer.</strong> If you have the project folder,
-              three commands in a terminal send it up. Cloudgate skips your <code>.env</code> file
-              and anything in <code>.gitignore</code>.
+              three commands in a terminal send it up. The last one makes a Project for your app,
+              deploys it and prints its address, without asking anything. Cloudgate skips your
+              <code>.env</code> file and anything in <code>.gitignore</code>. Or paste the prompt from
+              the console's Getting started checklist into your AI coding agent, and it runs these
+              for you.
             </p>
             <div class="window term">
               <div class="window-bar">Terminal, in your app's folder</div>
@@ -224,7 +227,7 @@ const faq = [
 <span class="ln" style="--i:1">npm install -g @octabyte-io/cloudgate</span>
 <span class="ln" style="--i:2">cloudgate login</span>
 <span class="ln" style="--i:3"><span class="d"># from your app's folder</span></span>
-<span class="ln" style="--i:4">cloudgate deploy</span></pre>
+<span class="ln" style="--i:4">cloudgate deploy --new-project notes-app</span></pre>
             </div>
           </div>
           <p class="small">
@@ -308,9 +311,15 @@ const faq = [
         <h2 id="ai">Can my AI do the deploying too?</h2>
         <div class="prose">
           <p>
-            Yes. If you build with Claude Code, Cursor or another tool that speaks MCP, give it its
-            own Agent in Cloudgate. Then you can ask it to ship a fix, and it deploys, reads the log
-            and checks that your app is up before it tells you it is done.
+            Yes. For the first deploy, once you have a server, the Getting started checklist in the
+            console gives you a prompt to paste into Claude Code, Cursor or Codex in your app's
+            folder. The agent installs the Cloudgate CLI, waits while you approve its sign-in in your
+            browser, deploys the folder as a new Project with one command and tells you the address.
+          </p>
+          <p>
+            After that, if your tool speaks MCP, give it its own Agent in Cloudgate. Then you can ask
+            it to ship a fix, and it deploys, reads the log and checks that your app is up before it
+            tells you it is done.
           </p>
           <p>
             It only reaches the apps you allow, the passwords you store in Cloudgate are masked from
@@ -318,6 +327,7 @@ const faq = [
             is written down for you to read later.
           </p>
           <p><a class="text-link" href="/ai-agents">Let your AI tool deploy with Cloudgate</a></p>
+          <p><a class="text-link" href="/docs/cli/commands#deploy-a-new-project-in-one-command">Deploy a new Project in one command</a></p>
         </div>
       </div>
       <div class="panel chat" aria-hidden="true" data-reveal data-reveal-delay="120" data-play style="--type-step:450ms">

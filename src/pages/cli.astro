@@ -27,6 +27,7 @@ const commandGroups = [
     name: 'This folder',
     commands: [
       { cmd: 'cloudgate deploy', text: 'Upload what changed in this folder and deploy it, then follow the Deployment log until it ends. --full uploads every file.' },
+      { cmd: 'cloudgate deploy --new-project <name>', text: 'Make a new Project from this folder and deploy it as one web app, asking nothing, then print its address. Made for AI coding agents and CI.' },
       { cmd: 'cloudgate status', text: 'Show the Service, whether it is running, its Domains and its latest Deployment.' },
       { cmd: 'cloudgate logs', text: "Show the Service's last 100 log lines; -f keeps following, --deployment shows a build log." },
       { cmd: 'cloudgate vars list | set | unset', text: "List, set and unset the Service's variables. Values are never printed." },
@@ -85,7 +86,7 @@ const faq = [
   },
   {
     q: 'Does the CLI create the app for me?',
-    a: 'It can create the Project. A first <code>cloudgate deploy</code> in a folder with no link offers Create a new Project: it asks the name and where its apps run (a ready Server, or a Cloud account and region), makes the Project with a <code>production</code> Environment, and saves a starter <code>cloudgate.yaml</code> in the folder. Add your apps there and run <code>cloudgate deploy</code> again. To deploy one app into an existing Project, make the Application in the console first.',
+    a: 'Yes, in one command: <code>cloudgate deploy --new-project my-app</code> makes the Project with a <code>production</code> Environment on your only ready Server or Cloud account (on a self-hosted instance with neither, the machine Cloudgate runs on), writes a <code>cloudgate.yaml</code> with one <code>web</code> app built from the folder, deploys it and prints its address, asking nothing (CLI 0.1.3). Without the flag, a first <code>cloudgate deploy</code> in a folder with no link offers Create a new Project: it asks the name and where its apps run (a ready Server, or a Cloud account and region), makes the Project with a <code>production</code> Environment, and saves a starter <code>cloudgate.yaml</code> in the folder. Add your apps there and run <code>cloudgate deploy</code> again. To add an app to an existing Project, add it to the Project folder\'s <code>cloudgate.yaml</code> and run <code>cloudgate deploy</code>, or make the Application in the console.',
   },
   {
     q: 'Does cloudgate deploy upload the whole folder every time?',
@@ -159,7 +160,7 @@ const description =
   <section class="early-strip" aria-label="Release status">
     <div class="wrap">
       <p class="note early">
-        <strong>CLI 0.1.1 is the current stable release.</strong> It is on npm's
+        <strong>CLI 0.1.3 is the current stable release.</strong> It is on npm's
         {" "}<code>latest</code> tag, so a plain <code>npm install -g @octabyte-io/cloudgate</code>
         {" "}installs it, and it works with any Instance from 0.1.0. Each release is listed in the
         {" "}<a href="/changelog">Cloudgate changelog</a>, and the CLI's source is in
