@@ -291,8 +291,9 @@ find most of them by reading the build log.
 - **A value is old in the browser.** Next.js and Vite put `NEXT_PUBLIC_` and `VITE_` values into the
   JavaScript at build time, so a changed value needs a new build: deploy again.
 - **The code calls `localhost`.** An API or database address written as `localhost:5432` works on
-  your laptop only. Use a variable such as `DATABASE_URL`, and
-  [link a Cloudgate database](/docs/guide/databases) into it.
+  your laptop only. Use a variable such as `DATABASE_URL`, and link a Cloudgate database into it:
+  [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app) shows how,
+  and what to do about a SQLite file.
 - **There is no start command.** Nixpacks starts the app with your `start` script. Add one to
   `package.json`, or use **Static files** for a site with no server.
 - **The upload is huge.** The CLI warns above 100 MB and names the biggest folders. Add
@@ -313,7 +314,7 @@ for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own
 
 ## Where to go next
 
-- Add a database and link it into your app: [Databases](/docs/guide/databases).
+- Keep your data through every deploy: [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app).
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
 - Give your AI agent its own key and limits: [deploy with Claude Code or Cursor over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
