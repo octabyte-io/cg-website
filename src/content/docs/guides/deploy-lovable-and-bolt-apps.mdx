@@ -1,0 +1,337 @@
+---
+title: Deploy a Lovable or Bolt app to your own server
+seoTitle: Deploy a Lovable or Bolt app to your own server
+description: Self-host a Lovable or Bolt app. Sync it to GitHub, connect the repository to Cloudgate and every change you prompt builds on your own server with HTTPS.
+lede: Sync the project to GitHub, connect that repository to an Application in Cloudgate, choose the Railpack builder and set PORT to 3000. From then on every change you make in Lovable or Bolt builds and goes live on a server that is yours, with HTTPS, rollbacks and a flat price.
+section: guides
+updated: '2026-11-30'
+order: 0.6
+navTitle: Lovable and Bolt apps
+badges: ['Hosted and self-hosted', 'Console and CLI']
+howto:
+  name: Deploy a Lovable or Bolt app to your own server with Cloudgate
+  steps:
+    - { name: 'Sync the project to GitHub', text: 'In Lovable, connect the project to GitHub (Git sync works on every plan). In Bolt, connect the GitHub integration. Both create a repository and push each change to it.' }
+    - { name: 'Get a Server', text: 'In Cloudgate, open Servers and press Buy a Server (Hosted only), or Add a Server to connect an Ubuntu machine you already rent over SSH. Wait for Ready.' }
+    - { name: 'Connect GitHub to Cloudgate', text: 'Open Settings, Git providers, press Create the app on GitHub, then install the GitHub App on the account that owns the repository.' }
+    - { name: 'Add an Application from the repository', text: 'In a Project''s production Environment press Add an Application, name it web, then press Change source, pick GitHub, the repository and the main branch, and keep Deploy automatically on.' }
+    - { name: 'Choose Railpack', text: 'On the Build card press Edit, choose Railpack and press Save build settings. Railpack runs npm run build and serves the result.' }
+    - { name: 'Set the variables', text: 'On the Variables tab add PORT=3000 and any VITE_ values your app needs, such as VITE_SUPABASE_URL, one KEY=value per line, then press Save variables.' }
+    - { name: 'Deploy and add an address', text: 'Press Deploy. On the Domains tab press Add a domain, then Generate one for me, for a free sslip.io address with HTTPS.' }
+    - { name: 'Allow the new address in your backend', text: 'Add the new address to the allowed redirect URLs of your Lovable Cloud, Bolt Database or Supabase authentication settings, so sign-in returns to your server.' }
+faq:
+  - { q: 'Can I self-host an app I built with Lovable?', a: 'Yes. Lovable says the apps you build can be hosted anywhere; only the Lovable editor and agent cannot be self-hosted. Sync the project to GitHub, connect the repository to Cloudgate and build it with Railpack. The Lovable Cloud backend can stay where it is while the app itself runs on your server.' }
+  - { q: 'Can I keep building in Lovable or Bolt after I move hosting?', a: 'Yes, and it is the best part of the GitHub route. Lovable and Bolt keep pushing every change to the repository, and with <strong>Deploy automatically</strong> on, each push builds and deploys a new version on your server.' }
+  - { q: 'Why does my Lovable app show a blank page on my own server?', a: 'Usually because the build did not have its <code>VITE_</code> values. Vite writes them into the JavaScript when it builds, so <code>VITE_SUPABASE_URL</code> and the publishable key must be on the Variables tab, or in a committed <code>.env</code>, before the build runs. Add them and deploy again.' }
+  - { q: 'Why do links in my app return 404 when I refresh the page?', a: 'A single-page app has one real file, <code>index.html</code>, and every other path must fall back to it. Railpack serves a Vite app with that fallback. If you serve already-built files with the <strong>Static files</strong> builder, turn on <strong>Single-page app</strong>.' }
+  - { q: 'Does my Supabase or Bolt database move to my server?', a: 'No, not by moving the app. The app on your server keeps calling the same backend with the same keys. Moving the database itself is a separate step: Lovable supports moving its built-in backend to your own Supabase project, and Bolt lets you claim its database into your Supabase account.' }
+  - { q: 'How much does it cost to host a Lovable or Bolt app with Cloudgate?', a: 'Your plan plus your server. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial and covers 3 Servers. A server bought in the console is billed on top at the price shown before you buy, and a VPS you already rent costs what your provider charges. Self-hosting Cloudgate is free.' }
+---
+
+Lovable and Bolt get an idea to a working app faster than anything else, and both host it for you
+on their own address. This guide moves that app to a server that is yours, without giving up the
+builder: you keep prompting in Lovable or Bolt, and every change goes live on your server by itself.
+It is written for [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app) readers who
+started in a browser builder rather than in Cursor or Claude Code.
+
+## How easy is it to deploy a Lovable or Bolt app to your own server?
+
+It is four settings, made once, and no code changes. Both builders push your project to GitHub, and
+Cloudgate builds from GitHub:
+
+| Setting | Where in Cloudgate | Value |
+|---|---|---|
+| Source | The Application's **Source** card | GitHub, your repository, branch `main`, **Deploy automatically** on |
+| Builder | The **Build** card | **Railpack** |
+| Variables | The **Variables** tab | `PORT=3000`, plus your `VITE_` values if `.env` is not in the repository |
+| Address | The **Domains** tab | **Generate one for me**, or your own domain |
+
+Press **Deploy**, and a few minutes later the app answers on an HTTPS address. After that you do
+nothing at all: each change Lovable or Bolt pushes to GitHub builds a new version and swaps it in.
+
+If you would rather not use GitHub, download the project instead and run one command in its folder,
+`cloudgate deploy`. [Deploy a downloaded project with the CLI](#deploy-a-downloaded-project-with-the-cli)
+shows how.
+
+## Why move a Lovable or Bolt app to your own server?
+
+Lovable hosting and Bolt hosting are the quickest way to show an app. Your own server is where you
+keep one running: the code, the server and the bill are yours, and nothing about the app depends on
+staying with one builder.
+
+| What you want | On your own server with Cloudgate |
+|---|---|
+| To keep building with AI | Lovable and Bolt still push to GitHub, and each push deploys. Nothing about how you build changes. |
+| A server that is yours | One you buy in the console, a VPS you already rent, or your AWS or Google Cloud account. The app runs in a container on it. |
+| A price that does not grow with traffic | You pay for the plan and the server. Requests and bandwidth are not counted. |
+| Your own domain with HTTPS | A free `sslip.io` address in one click, or your domain with a Let's Encrypt certificate that renews by itself. |
+| An undo button | **Roll back** to the last version that worked, without a rebuild, when a prompt breaks something. |
+| To see what went wrong | The build log, your app's own log, uptime checks and alerts on Slack, Discord, Telegram or email. |
+| Room to grow | Add a PostgreSQL, MySQL or Redis database, a worker or a cron job next to the app, on the same server. |
+| No lock-in | The app is a normal Vite or Node project in your repository. Lovable says leaving is "a deployment change rather than a rewrite". |
+
+## Which kind of Lovable or Bolt app do you have?
+
+There are two kinds, and they deploy almost the same way. Open `package.json` in your repository to
+see which one you have.
+
+| Your app | How to tell | What runs on your server |
+|---|---|---|
+| **A Vite single-page app**: Lovable projects made before 13 May 2026, and most Bolt projects (React or Svelte) | `vite build` in the `build` script, no `@tanstack/react-start` | Railpack runs `npm run build` and serves the `dist` folder, sending every unknown path to `index.html`. |
+| **A TanStack Start app**: Lovable projects made from 13 May 2026 | `@tanstack/react-start` in `package.json` | A Node server that renders pages and runs server functions. It needs two extra settings, shown in [the TanStack Start step](#if-your-lovable-app-uses-tanstack-start). |
+| **Something else from Bolt**: Next.js, Astro or SvelteKit | `next`, `astro` or `@sveltejs/kit` in `package.json` | Railpack builds these too. For Next.js, follow the [Next.js guide](/docs/guides/deploy-nextjs). |
+
+## What stays with Lovable or Bolt, and what moves?
+
+Only the app moves. Its backend stays where it is and keeps working, because the app calls it with
+the same address and keys as before.
+
+| Part | After the move |
+|---|---|
+| The app (pages, components, server functions) | Runs on your Cloudgate Server. |
+| Lovable Cloud backend: database, sign-in, file storage, Edge Functions | Stays with Lovable. Lovable says it "can stay in place while you move the frontend to another provider". AI features and connectors keep working while the project uses it. |
+| Bolt Database and server functions | Stay in Bolt Cloud. Bolt notes that publishing with Bolt hosting keeps a Bolt Database from being paused for inactivity, so keep publishing there too, or claim the database into your own Supabase account. |
+| Your `lovable.app` or `bolt.host` address | Stays with the builder. Your app gets a new address on your server. |
+| Sign-in redirects | Must list the new address, a short step in [the steps below](#deploy-a-lovable-or-bolt-app-step-by-step). |
+
+Moving the database itself is a separate job you can do later. Lovable supports moving its built-in
+backend to your own Supabase project, and Bolt lets you claim its database into your Supabase
+account. Cloudgate can also run [PostgreSQL next to your app](/docs/guide/databases) when you are
+ready to bring the data in-house.
+
+## What you need before you start
+
+- **Your project on GitHub.** In Lovable, connect the project to GitHub; Lovable says Git sync is
+  available on all plans and works both ways. In Bolt, connect the project with the GitHub
+  integration; Bolt creates a private repository and commits your changes to it.
+- **A Cloudgate account.** The Hosted instance at `https://cloudgate.octabyte.app` has a 30-day free
+  trial (a card is needed to start it), or [self-host Cloudgate](/self-hosted) for free.
+- **The owner or admin role** in your Cloudgate Organization, to add a Server, connect GitHub and
+  create the Application.
+- **About 20 minutes**, most of it waiting while a new server is set up for you.
+
+## Deploy a Lovable or Bolt app, step by step
+
+The examples use a project called `habit-tracker`, synced to the GitHub repository
+`sam/habit-tracker`, with an Environment `production` and an Application `web`. Use your own names.
+
+<Steps>
+<Step title="Get a Server">
+
+A Server is the machine your app runs on. In Cloudgate open **Servers** and either press **Buy a
+Server** (Hosted only: pick a place, a size, see the price, press **Buy**) or **Add a Server** to
+connect an Ubuntu machine you already rent over SSH. Setup installs Docker, a Swarm and Traefik by
+itself. Wait for the Server to show **Ready**. The
+[vibe-coded app guide](/docs/guides/deploy-a-vibe-coded-app#deploy-your-vibe-coded-app-step-by-step)
+walks through both ways in detail.
+
+<Screenshot name="servers-buy" alt="The Buy a Server form with a map of locations, server sizes and the monthly price" caption="The price is shown before you buy." />
+
+</Step>
+<Step title="Connect GitHub to Cloudgate">
+
+Open **Settings** > **Git providers**. On the **Create the GitHub App for me** card, name the
+connection, press **Create the app on GitHub** and create the App GitHub shows you. Then install it
+on the account that owns `habit-tracker` and grant it that repository.
+
+You do this once per Organization. Every later app picks its repository from a list. More in
+[Git providers](/docs/guide/git-providers).
+
+<Screenshot name="git-providers" alt="Settings, Git providers: the GitHub list with one connection and the GitHub App it reaches" caption="Once connected, its repositories can be picked as an Application's source." />
+
+</Step>
+<Step title="Add an Application from the repository">
+
+Open **Projects**, press **New Project** and call it `habit-tracker`. On its **Environments** tab
+press **New Environment**, call it `production` and choose your Server as the **Deploy target**.
+
+In `production`, on **Services**, press **Add an Application**, name it `web`, pick the Server and
+press **Create Application**. On its Overview, press **Change source**, pick **GitHub**, then:
+
+- **Repository**: `sam/habit-tracker`.
+- **Branch**: `main`, the branch Lovable and Bolt push to.
+- **Deploy automatically**: on, so each push from the builder deploys.
+
+Press **Save source**.
+
+<Screenshot name="application-source-picker" alt="The Source card in edit mode, with source cards for GitHub, GitLab, Bitbucket, Gitea, Docker image, Any git URL and Uploaded files, GitHub chosen" caption="Pick GitHub, then the repository and branch the builder pushes to." />
+
+</Step>
+<Step title="Choose the Railpack builder">
+
+On the **Build** card press **Edit**, choose **Railpack** and press **Save build settings**.
+
+Railpack reads `package.json`, installs the packages, runs `npm run build` and, for a Vite app,
+serves the built `dist` folder with a small web server that sends every path it does not know to
+`index.html`. That is what makes a link such as `/dashboard` work when someone opens or refreshes it.
+
+<Callout type="warn" title="Not Static files">
+  The **Static files** builder serves files that are already built; it does not run
+  `npm run build`. Lovable and Bolt do not put the built `dist` folder in the repository, so a Static
+  files build would have nothing to serve. Use **Railpack**, which builds on your server.
+</Callout>
+
+<Screenshot name="application-build-card" alt="The Build card in edit mode with the six builders Nixpacks, Railpack, Dockerfile, Static files, Heroku buildpacks and Paketo buildpacks" caption="Railpack builds the app on your server and serves it." />
+
+</Step>
+<Step title="Set PORT and your VITE_ values">
+
+Open the **Variables** tab, press **Add variables** and write one `KEY=value` per line:
+
+```bash
+PORT=3000
+VITE_SUPABASE_URL=https://abcdefghijklmnop.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+VITE_SUPABASE_PROJECT_ID=abcdefghijklmnop
+```
+
+Press **Save variables**.
+
+- **`PORT=3000`** makes the app listen on 3000, the **Container port** Cloudgate sends traffic to
+  by default. Cloudgate does not set `PORT` for an app on a Server, and without it Railpack's web
+  server listens on 80.
+- **`VITE_` values** are written into the JavaScript when the app is built, so they must be set
+  before the build. Copy them from the `.env` file in your project. If that `.env` is already in the
+  repository, the build reads it from there and you can leave them out. Railpack passes the
+  Service's variables to the build, so a value set here is used by the next build.
+
+The Supabase URL and publishable (anon) key are meant to be seen by the browser; what protects your
+data is the row-level security on your tables. Keys that must stay secret, such as an OpenAI or
+Stripe secret key, belong in Supabase Edge Function secrets or your server code, never in a `VITE_`
+variable. See [environment variables](/docs/guide/environment-variables).
+
+</Step>
+<Step title="Deploy and give it an address">
+
+Press **Deploy** on the Overview. The build log shows Railpack installing, building and finishing;
+a first build takes a few minutes.
+
+Then on the **Domains** tab press **Add a domain**, then **Generate one for me**. You get a free
+address ending in `sslip.io`, served over HTTPS with a Let's Encrypt certificate when the Server has
+a public address. Open it: that is your Lovable or Bolt app, on your server.
+
+For your own name, type your domain instead, create the `A` record the console shows at your DNS
+provider and press **Check DNS**. If the domain is still attached to Lovable or Bolt hosting, remove
+it there first, then point it at your server. See [Domains and HTTPS](/docs/guide/domains).
+
+<Screenshot name="application-add-domain-dialog" alt="The Add a domain dialog with a Generate one for me button and a field for your own host" caption="Generate one for me gives a working HTTPS address straight away." />
+
+</Step>
+<Step title="Allow the new address in your backend">
+
+If your app has sign-in, tell the backend about the new address, or sign-in links and OAuth will
+send people back to the old `lovable.app` or `bolt.host` page. In the authentication settings of
+Lovable Cloud, Bolt Database or your Supabase project (**Authentication** > **URL
+Configuration**), add the new address to the allowed redirect URLs and, once you switch for good,
+make it the site URL.
+
+</Step>
+<Step title="Keep building, and keep an undo button">
+
+Go back to Lovable or Bolt and carry on. Each change it pushes to `main` starts a new Deployment on
+your server, and the **Deployments** tab lists them with their logs.
+
+Turn on rollbacks now, before a prompt breaks something: on the Application's **Rollbacks** tab,
+turn on **Capture a snapshot on every successful Deployment** and press **Save changes**. When a
+change goes wrong, press **Roll back** on the last version that worked; it comes back without a
+rebuild while you fix the prompt. See [Deployments and rollbacks](/docs/guide/deployments).
+
+</Step>
+</Steps>
+
+### If your Lovable app uses TanStack Start
+
+Lovable projects made from 13 May 2026 are TanStack Start apps: a Node server, not a folder of
+files. Lovable's own instructions build them with Nitro's Node preset and start them with
+`node .output/server/index.mjs`, which listens on port 3000. In Cloudgate that is two more settings
+on top of the steps above:
+
+1. On the **Variables** tab add `NITRO_PRESET=node-server` next to `PORT=3000`. The server reads its
+   backend values as `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_PROJECT_ID`, so set
+   those names too if they are not in the repository's `.env`.
+2. On **Advanced** > **Runtime**, in the **Run command** card, set **Command** to `node` and
+   **Arguments** to `.output/server/index.mjs`. See
+   [Set the run command](/docs/guide/application-settings#set-the-run-command).
+
+Deploy again. The page is now rendered by your server, and TanStack server functions run there too.
+
+## Deploy a downloaded project with the CLI
+
+No GitHub? Download the project and upload the folder from your computer. In Bolt, open the
+project's title menu and choose **Download**. In Lovable, use **Download codebase** in the code
+editor (Lovable offers it on paid plans). Unzip it, then follow the first three steps above but skip
+the source: the CLI uploads the folder as the source.
+
+Set the **Builder** to **Railpack** and the variables on the **Variables** tab *before* the first
+upload. `cloudgate deploy` never uploads `.env` files, so your `VITE_` values have to come from
+Cloudgate. Then, on Node 22 or newer:
+
+```bash
+npm install -g @octabyte-io/cloudgate
+cloudgate login
+cd habit-tracker
+cloudgate deploy
+```
+
+The first `cloudgate deploy` asks for the Project, **One app**, the Environment and `web`, then
+uploads the folder and prints the build log. `node_modules` and `dist` are in the project's
+`.gitignore`, so they are built on the server rather than uploaded. Each later `cloudgate deploy`
+sends only the files that changed. The [CLI guide](/docs/cli) has every flag.
+
+## Let your AI tool keep it deployed
+
+Once the app is on your server, an AI coding agent can deploy it, read the build log and fix a
+failed build. Give it its own **Agent** in Cloudgate with access to `web` only, connect it over MCP,
+and every call it makes is in the audit log with your stored secrets masked. The
+[vibe-coded app guide](/docs/guides/deploy-a-vibe-coded-app#let-your-ai-tool-deploy-it) shows both
+ways, and [MCP and agents](/docs/mcp) has the details.
+
+## What goes wrong when you move a Lovable or Bolt app?
+
+Most failed moves come down to one of these. Each shows in the build log or the browser, and each
+has a short fix.
+
+- **A blank page.** The build ran without its `VITE_` values, so the app cannot reach its backend.
+  Open the browser console: an error about a missing Supabase URL confirms it. Set the values on the
+  **Variables** tab and deploy again.
+- **`Bad Gateway`.** The app is not listening on the **Container port**. Check that `PORT=3000` is
+  set, and deploy again after adding it.
+- **A 404 when you refresh a page.** The paths are not falling back to `index.html`. Railpack does
+  this for a Vite app. If you switched to **Static files** for a folder you built yourself, turn on
+  **Single-page app** on the **Build** card.
+- **The build serves nothing with Static files.** That builder does not run `npm run build`. Choose
+  **Railpack**.
+- **Sign-in sends people back to the old site.** Add the new address to the redirect URLs in your
+  backend's authentication settings.
+- **Data loads in Lovable but not on your server.** Both call the same backend, so compare the
+  `VITE_SUPABASE_URL` you set with the one in `.env`: a value from another project points the app at
+  an empty database.
+- **The Bolt app stops loading data after some quiet days.** The Bolt Database may have been paused
+  for inactivity. Keep publishing to Bolt hosting as well, or claim the database into your own
+  Supabase account.
+
+A failed build shows in red on the **Deployments** tab, and the last good version keeps serving
+until a new one succeeds. See [troubleshooting](/docs/help/troubleshooting) for more.
+
+## What does it cost to host a Lovable or Bolt app?
+
+Your plan plus your server, nothing per request. On the Hosted instance the **Starter** plan is $15
+a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
+counted. A server you buy in the console is billed on top at the price shown before you buy, and a
+VPS you already rent costs what your provider charges. One small server runs several apps like
+this side by side. Self-hosting Cloudgate on your own machine is free under the Elastic License 2.0.
+See [Cloudgate pricing](/pricing). Your Lovable or Bolt plan, and your backend's, are billed by them
+as before.
+
+## Where to go next
+
+- Start from the beginning: [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
+- Add a database next to your app: [Databases](/docs/guide/databases).
+- Get told when the app stops answering: [Monitoring](/docs/guide/monitoring).
+- See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
+- Weighing a static host instead? [Cloudgate compared with Netlify](/compare/netlify).
+
+The facts about Lovable and Bolt on this page come from their own documentation:
+[Lovable: deploy and host outside Lovable](https://docs.lovable.dev/tips-tricks/external-deployment-hosting),
+[Lovable: deployment, hosting and ownership](https://docs.lovable.dev/tips-tricks/deployment-hosting-ownership)
+and [Bolt: hosting and deploying](https://support.bolt.new/building/deploy).

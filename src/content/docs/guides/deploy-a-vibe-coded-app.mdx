@@ -22,7 +22,7 @@ faq:
   - { q: 'Do I need to know Docker or servers to deploy a vibe-coded app?', a: 'No. Cloudgate builds your app with Nixpacks by default, which reads files such as <code>package.json</code> and works out how to install, build and start it. On a new Server, Cloudgate installs Docker, a Swarm and Traefik by itself. You can still pick a Dockerfile if your project has one.' }
   - { q: 'Can Claude Code or Cursor deploy my app for me?', a: 'Yes, in two ways. The agent can run <code>cloudgate deploy</code> in its terminal once you have logged in. Or you give it its own Agent in Cloudgate and connect it over MCP: it can deploy a Service, read the build log, check health and open previews, only for what you granted it, with stored secrets masked in everything it reads.' }
   - { q: 'Will my .env file or API keys be uploaded?', a: 'No. <code>cloudgate deploy</code> leaves out <code>.env</code> and <code>.env.*</code> (except <code>.env.example</code>), <code>.git/</code> and anything your <code>.gitignore</code> lists. Put each key in with <code>cloudgate vars set</code>, which asks for the value without showing it. Cloudgate encrypts it at rest.' }
-  - { q: 'My app was made with Lovable or Bolt. Can I deploy it?', a: 'Yes, once its code is in a folder or a git repository. Push it to GitHub from the builder, then clone it or connect the repository in the console. Most of these apps are Vite single-page apps: choose the <strong>Static files</strong> builder with <code>dist</code> as the <strong>Publish directory</strong> and turn on <strong>Single-page app</strong>.' }
+  - { q: 'My app was made with Lovable or Bolt. Can I deploy it?', a: 'Yes, once its code is in a folder or a git repository. Sync it to GitHub from the builder and connect the repository in the console, then choose the <strong>Railpack</strong> builder and set <code>PORT=3000</code>: Railpack runs <code>npm run build</code> and serves the app. <a href="/docs/guides/deploy-lovable-and-bolt-apps">Deploy a Lovable or Bolt app</a> has every step.' }
   - { q: 'How much does it cost to host a vibe-coded app on Cloudgate?', a: 'Your plan plus your server. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial, and covers 3 Servers. A server bought from Cloudgate is billed on top at the price shown before you buy; your own server costs what your provider charges. Self-hosting Cloudgate is free.' }
 ---
 
@@ -61,7 +61,7 @@ app, or the bill grows with your users.
 | What you need | What Cloudgate does |
 |---|---|
 | A place to run it | Your own **Server**: one you buy in the console, a VPS you already rent, or your AWS or Google Cloud account. Your app and data stay on it. |
-| A build that works | **Nixpacks** works out how to build most apps from `package.json`, `requirements.txt` and similar files. A Dockerfile, **Static files** and buildpacks are there when you need them. |
+| A build that works | **Nixpacks** works out how to build most apps from `package.json`, `requirements.txt` and similar files. A Dockerfile, Railpack, **Static files** and buildpacks are there when you need them. |
 | An address with the padlock | A free `sslip.io` address with HTTPS in one click, and your own domain with a Let's Encrypt certificate that renews by itself. |
 | Somewhere safe for API keys | Your `.env` is never uploaded. Keys are set with `cloudgate vars set`, encrypted at rest, and never shown again. |
 | An undo button | **Roll back** to an earlier version that worked, without rebuilding, while you or your AI fix the change. |
@@ -279,10 +279,12 @@ code out first, then follow the steps above.
 | Replit | Download the project, or connect it to GitHub. | `cloudgate deploy`, or the repository as the source. |
 
 Many apps from Lovable and Bolt are Vite single-page apps: `npm run build` writes plain files to
-`dist` and there is no server to start. For those, open the Application's **Build** card, choose
-**Static files**, set **Publish directory** to `dist` and turn on **Single-page app**, so every page
-of the app opens from its own link. If the app keeps its data in Supabase or Firebase, it keeps
-using them from the new address: set their keys as variables.
+`dist` and there is no server to start. For those, choose **Railpack** on the Application's
+**Build** card and set `PORT=3000` on the **Variables** tab: Railpack builds the app on your server
+and serves `dist`, so every page of the app opens from its own link. If the app keeps its data in
+Supabase or Firebase, it keeps using them from the new address: set their `VITE_` keys as variables
+before the build. [Deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps)
+covers both kinds of Lovable app, sign-in redirects and keeping the builder's GitHub sync deploying.
 
 ## What goes wrong on a first deploy?
 
@@ -301,7 +303,8 @@ find most of them by reading the build log.
   [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app) shows how,
   and what to do about a SQLite file.
 - **There is no start command.** Nixpacks starts the app with your `start` script. Add one to
-  `package.json`, or use **Static files** for a site with no server.
+  `package.json`, or choose **Railpack** for a Vite site with no server: it builds the app and
+  serves the result.
 - **The upload is huge.** The CLI warns above 100 MB and names the biggest folders. Add
   `node_modules` and build output to `.gitignore` or a `.cloudgateignore`.
 
@@ -326,5 +329,6 @@ for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
 - When an update breaks the live app: [roll back the deploy, read the logs and fix it](/docs/guides/roll-back-a-broken-deploy).
 - Give your AI agent its own key and limits: [deploy with Claude Code or Cursor over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
+- Built it in Lovable or Bolt? [Deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
 - Coming from Vercel? [Move a Next.js app from Vercel](/docs/guides/move-from-vercel).
