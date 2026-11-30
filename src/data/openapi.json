@@ -1531,6 +1531,51 @@
     ]
    }
   },
+  "/getting-started": {
+   "get": {
+    "operationId": "GettingStartedController_findOne",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "GettingStarted"
+    ],
+    "summary": "Get the Getting started checklist"
+   }
+  },
+  "/getting-started/dismiss": {
+   "post": {
+    "operationId": "GettingStartedController_dismiss",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "GettingStarted"
+    ],
+    "summary": "Dismiss the Getting started checklist"
+   }
+  },
+  "/getting-started/show": {
+   "post": {
+    "operationId": "GettingStartedController_show",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "GettingStarted"
+    ],
+    "summary": "Show the Getting started checklist again"
+   }
+  },
   "/license/status": {
    "get": {
     "operationId": "LicenseController_status",

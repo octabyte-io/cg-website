@@ -90,7 +90,7 @@ OVERRIDE = {
  'SettingsController_getUpdateData': 'Check for a newer version', 'SettingsController_updateServer': 'Update Cloudgate', 'SettingsController_assignDomain': "Set the console's domain",
  'SettingsController_haveTraefikDashboardPortEnabled': 'Check the Traefik dashboard port', 'SettingsController_toggleDashboard': 'Turn the Traefik dashboard on or off',
  'SettingsController_cleanAllDeploymentQueue': 'Clear the deployment queue', 'SettingsController_cleanDockerPrune': 'Prune Docker system', 'SettingsController_cleanAll': 'Run every cleanup',
- 'SettingsController_cleanMonitoring': 'Clear stored metrics', 'SettingsController_setupGpu': 'Set up GPU support', 'SettingsController_getIp': 'Get the server IP',
+ 'SettingsController_cleanMonitoring': 'Clear stored metrics', 'GettingStartedController_findOne': 'Get the Getting started checklist', 'GettingStartedController_dismiss': 'Dismiss the Getting started checklist', 'GettingStartedController_show': 'Show the Getting started checklist again', 'SettingsController_setupGpu': 'Set up GPU support', 'SettingsController_getIp': 'Get the server IP',
 }
 def words(name):
     w = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', name).split()
