@@ -2,12 +2,12 @@
 title: A tour of the Cloudgate console
 navTitle: Console tour
 seoTitle: 'Cloudgate console tour: rail, search, settings'
-description: How the Cloudgate console is laid out, from the rail, masthead and Organization switcher to quick search, the Dock, theme, Help and the Settings index.
+description: How the Cloudgate console is laid out, from the rail, masthead and quick search to the Getting started checklist on the home, the Dock, Help and Settings.
 lede: The console is one frame around every screen. The rail on the left takes you anywhere in the Organization, the masthead says where you are, and quick search with Ctrl+K or ⌘K jumps straight to a Project, Environment, Server or page.
 section: guide
 group: Deploy
 order: 1
-updated: '2026-11-28'
+updated: '2026-11-30'
 badges: ['Every member', 'Hosted and self-hosted']
 faq:
   - { q: 'How do I search the Cloudgate console?', a: 'Press Ctrl+K (⌘K on a Mac), or press Quick search at the top of the rail. Type to search Projects, Environments, Servers and pages, or start with proj:, env:, srv: or go: to search one kind. A Service is found inside its Environment.' }
@@ -15,6 +15,7 @@ faq:
   - { q: 'How do I switch between light and dark mode?', a: 'Open your avatar menu at the top right and choose Light, Dark or System under Appearance. The console opens light on a first visit and remembers your choice in this browser.' }
   - { q: 'What does the page "That page is not here" mean?', a: 'The address names nothing this Organization has: it is mistyped, or the Project, Server or tab it points at is gone or was never there. Press Go to Organization home, or pick a screen from the rail.' }
   - { q: 'Why does a long line in the Compose file editor not wrap?', a: 'Editable files scroll sideways in their own box by default, so YAML indentation and line numbers stay exact. Turn on Wrap lines under the editor; this browser remembers it for every editor. Read-only views always wrap.' }
+  - { q: 'How do I bring back the Getting started checklist?', a: 'Open Help & support at the foot of the rail and press Show Getting started. Dismiss hides the checklist only for you, in one Organization, and only Owners and Admins see it.' }
   - { q: 'Why do I not see the Platform settings?', a: 'Traefik, Instance, Maintenance and Branding are about the machine Cloudgate runs on. A self-hosted instance lists them; on the Hosted instance only its operators see them.' }
 ---
 
@@ -22,7 +23,7 @@ The console is the web app you sign in to, on the Hosted instance at
 `https://cloudgate.octabyte.app` or on your own instance's address. Every screen sits in the same
 frame: the **masthead** across the top, the **rail** down the left, the page in the middle, and the
 **Dock** along the bottom when you open a shell or a log there. This page walks through each part,
-then the Organization home, Help and the Settings index.
+then the Organization home with its Getting started checklist, Help and the Settings index.
 
 ## What you can do
 
@@ -216,7 +217,8 @@ Some account states show a banner across the top of every page until they are re
 ## Organization home
 
 Organization home, at `/`, is where the console opens after sign-in. Under the heading **Time to
-deploy something.** is a search box that opens quick search, then four cards:
+deploy something.** is a search box that opens quick search. An Owner or Admin then sees the
+[Getting started checklist](#getting-started-checklist) while it has steps left. Under it are four cards:
 
 | Card | What it shows | When it is empty |
 |---|---|---|
@@ -225,10 +227,93 @@ deploy something.** is a search box that opens quick search, then four cards:
 | **Recents** | Where you were last, newest first | "Open a Server, a Project or an Environment and it shows up here." |
 | **Starred** | What you starred in a masthead | "Star a Server, a Project or an Environment beside its name to keep it here." |
 
-<Screenshot name="home" alt="Organization home for Northwind Labs with the search box under Time to deploy something, and cards for the Servers nyc-edge, build-1 and fra-1, the Projects ai-lab, analytics and storefront, and empty Recents and Starred" caption="The Servers card counts how many Servers are reachable." />
+<Screenshot name="home" alt="Organization home for Northwind Labs: the search box under Time to deploy something, the Getting started checklist at 1 of 7 done, then cards for the Servers web-1, build-1, nyc-edge and fra-1, the Projects storefront, analytics and ai-lab, and empty Recents and Starred" caption="The checklist sits above the cards until it is done or dismissed. The Servers card counts how many Servers are reachable." />
 
 If your role cannot add a Server or create a Project, the button on an empty card is off and says
 why when you hover it: ask an owner or an admin. See [Members and roles](/docs/guide/members-and-roles).
+
+## Getting started checklist
+
+The **Getting started** checklist is the short list of first steps on top of the Organization home:
+get a Server, deploy a first app, then the few steps that make it production-ready. Only an Owner or
+Admin sees it, and it stays until every required step is done or they press **Dismiss**. It is the console's
+only onboarding: nothing else waits on it, and you can skip any step.
+
+The card shows `N of M done` with a progress bar, and one row per step. The next step is highlighted
+and holds the main button; a done step is ticked and struck through. Each button opens the screen that
+does the step.
+
+<Screenshot name="getting-started-checklist" alt="The Getting started checklist on a self-hosted instance at 1 of 7 done: Get a Server ticked with the Same-machine warning under it, Deploy your first app opened on the With your AI agent tab with a five-line prompt to paste, Set up email with the mail settings to add, and the remaining steps with their buttons, the optional Add a second Server ticked" caption="The next step opens in place. The prompt and commands name the address you opened the console on." />
+
+| Step | What its button opens | Ticked when |
+|---|---|---|
+| **Get a Server** | On the Hosted instance, an offer in place (below). Self-hosted: done from the start | The Organization has a Server it can deploy onto (a Bought Server once it is Ready), or a Cloud account |
+| **Deploy your first app** | Three tabs in place (below) once it is the next step; before that, **Deploy an app**, which opens Templates | Any Service in the Organization has a Deployment that succeeded, within seconds of it |
+| **Set the console domain and HTTPS** | Self-hosted only: **Open Instance settings** | The console has a domain of its own and serves it over HTTPS |
+| **Set up email** | Self-hosted only: the mail settings to add | The instance can send email |
+| **Add your own domain** | **Add a domain**, which opens Projects | A Service has a Domain that is not a generated sslip.io host |
+| **Invite a teammate** | **Invite**, which opens Members | A second person is a member, or an invitation is waiting and has not expired. An Agent does not count |
+| **Get alerts when something breaks** | **Set up alerts**, which opens Notifications | The Organization has a [notification channel](/docs/guide/notifications), even one with no events turned on yet |
+| **Add a second Server** | Self-hosted only, marked **Optional**: **Add a Server** | A Server that is not the machine Cloudgate runs on. Never counted in `N of M` |
+
+Every tick is read from what the Organization really has, never saved by hand, so a step done
+anywhere ticks the same way: a Server added in the console, a Deployment started by the
+[CLI](/docs/cli), or one started by an [Agent](/docs/guide/agents).
+
+### Get a Server on the Hosted instance
+
+On the Hosted instance the **Get a Server** step opens in place with two suggestions,
+**Closest** and **Cheapest**, and **Cheapest** already picked. Tick the terms and press **Buy this
+Server**: it is the same purchase as [Buy a Server](/docs/guide/bought-servers), with today's charge
+shown first. With no plan yet, Buy goes on to Stripe Checkout, which starts the Starter plan, and
+Checkout brings you back to the home. While the Server is made, the step shows its name and stage,
+such as **Being started; this usually takes a minute or two.**, and ticks once it is Ready.
+
+<Screenshot name="getting-started-server" alt="The Hosted Getting started checklist at 0 of 5 done with Get a Server opened: a Closest card for Ashburn, VA at $14 a month and a picked Cheapest card for Nuremberg at $9 a month, today's charge, the terms box, Buy this Server, and the links Other places and sizes and Use my own machine" caption="Cheapest is picked when the step opens; Buy this Server stays off until the terms are ticked." />
+
+**Other places and sizes** opens the full Buy screen, and **Use my own machine** opens **Add a Server**
+for a machine you already have. When no Server can be bought, **Use my own machine** is the step's
+main button. Connecting a [Cloud account](/docs/guide/cloud-accounts) also completes the step.
+
+### Deploy your first app: three ways
+
+The **Deploy your first app** step opens into three tabs:
+
+- **With your AI agent** (open first): a prompt to paste into Claude Code, Cursor or Codex, in your
+  app's folder. It tells the agent to install the CLI, log in to this console, run
+  `cloudgate deploy --new-project <this folder's name> --no-input` and report the address it prints.
+- **From a Template**: up to three Templates from the catalogue, each opening the
+  [get-started wizard](/docs/guide/get-started), and **Browse every Template**.
+- **From your terminal**: the four commands to install the CLI, log in, and deploy your app's folder
+  as a new Project.
+
+The commands and the prompt name the address you opened the console on. The terminal way is:
+
+```bash
+npm install -g @octabyte-io/cloudgate
+cloudgate login --instance https://cloudgate.octabyte.app
+cd my-app
+cloudgate deploy --new-project my-app
+```
+
+See [Deploy a new Project in one command](/docs/cli/commands#deploy-a-new-project-in-one-command) for
+what that command makes and when it refuses.
+
+### On a self-hosted instance
+
+The machine Cloudgate runs on counts as your Server from the first sign-in, so **Get a Server** is
+done, with the Same-machine warning under it: if that machine is lost, the Services on it and all of
+Cloudgate's records go with it. Two steps about the instance itself, **Set the console domain and
+HTTPS** and **Set up email**, show only to the person who runs the instance. While email is off, the
+email step shows the settings to add to `/etc/default/cloudgate-backend`, starting with
+`MAIL_PROVIDER`, and the command to restart the backend. See
+[Instance settings](/docs/self-host/instance-settings).
+
+### Dismiss it, or bring it back
+
+**Dismiss** hides the checklist for you, in this Organization only; other Owners and Admins still see
+it. To bring it back, open **Help & support** and press **Show Getting started**, which puts it back on
+the home.
 
 ## Help & support
 
@@ -243,6 +328,8 @@ tab.
 - **Contact support**: `support@octabyte.io`, with a copy button and **Email support**. Include your
   Organization's name and what you were doing.
 - **All docs** at the top right opens the docs home.
+- **Show Getting started**, shown only after you dismissed the
+  [Getting started checklist](#getting-started-checklist), puts it back on the Organization home.
 
 ## The Settings index
 

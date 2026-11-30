@@ -4,7 +4,7 @@ seoTitle: 'Cloudgate CLI guide: install, link, deploy a folder'
 description: Install the Cloudgate CLI, log in with a code, link a folder or a whole Project, deploy only the changed files, follow logs, set variables, and run it in CI.
 lede: The CLI uploads a folder to an Application and follows its Deployment to the end. Use it when your code is on your machine or in a CI job rather than in a connected git repository.
 section: cli
-updated: '2026-11-20'
+updated: '2026-11-30'
 order: 1
 navTitle: CLI guide
 badges: ['Hosted and self-hosted', 'Applications only']
@@ -18,7 +18,7 @@ howto:
     - { name: 'Check the result', text: 'Run cloudgate status for the Service and its latest Deployment, and cloudgate logs for what it prints while it runs.' }
 faq:
   - { q: 'Does cloudgate deploy upload my .env file?', a: 'No. <code>.env</code> and <code>.env.*</code> are left out, except <code>.env.example</code>, and the CLI says so. Put secrets in with <code>cloudgate vars set</code>. A <code>!.env</code> line in <code>.cloudgateignore</code> brings one back if you really mean it.' }
-  - { q: 'Can the CLI create a Project or a Service?', a: 'A first <code>cloudgate deploy</code> can create a Project, with one <code>production</code> Environment, from <strong>Create a new Project</strong>. Services come from the Project config: add them to the Project folder''s <code>cloudgate.yaml</code> and <code>deploy</code> or <code>config plan</code> applies the Plan that creates them. <code>link</code> never creates anything.' }
+  - { q: 'Can the CLI create a Project or a Service?', a: 'Yes. <code>cloudgate deploy --new-project &lt;name&gt;</code> creates a Project, with one <code>production</code> Environment and a <code>web</code> app built from the folder, and deploys it without asking anything. A first <code>cloudgate deploy</code> can also create a Project from <strong>Create a new Project</strong>. Services come from the Project config: add them to the Project folder''s <code>cloudgate.yaml</code> and <code>deploy</code> or <code>config plan</code> applies the Plan that creates them. <code>link</code> never creates anything.' }
   - { q: 'Does every deploy upload the whole folder?', a: 'No. Against an Instance of version 0.2.0 or newer it uploads only the files that changed since the last upload, and deletes the ones you deleted. <code>--full</code> sends every file.' }
   - { q: 'Does it ask before deploying to production?', a: 'No. There is no confirmation for any Environment. It does say where it is going, on one line, before it uploads anything.' }
   - { q: 'Can I deploy a Compose stack or a database with it?', a: 'No. <code>cloudgate deploy</code>, <code>logs</code> and <code>vars</code> work on Applications only. <code>cloudgate status</code> reads any kind of Service, and <code>cloudgate logs --deployment</code> also reads a Compose stack''s Deployment logs.' }
@@ -33,7 +33,7 @@ root deploys every app in it with one command. For the short tour, see the [CLI 
 
 ## Install the CLI
 
-Install it from npm on Node 22 or newer. These pages match CLI 0.1.1, the current stable release,
+Install it from npm on Node 22 or newer. These pages match CLI 0.1.3, the current stable release,
 on npm's `latest` tag:
 
 ```bash
@@ -145,6 +145,24 @@ A value is tried as an id first, then as a name ignoring case. If two share that
 refuses and lists their ids. The link's Service Config name always applies, so
 `cloudgate deploy --env staging` deploys the Service with the same Config name in `staging`.
 
+## Deploy a new app in one command
+
+For a folder that is not in Cloudgate yet, name the new Project and deploy it in one go:
+
+```bash
+cloudgate deploy --new-project my-app
+```
+
+It asks nothing. It makes the Project with a `production` Environment on your Organization's only
+ready Server or Cloud account (pass `--server <name>` when there are several; on a self-hosted
+instance with neither, the machine Cloudgate runs on), writes a `cloudgate.yaml`
+with one `web` app built from this folder, links the folder as the Project folder, deploys it and
+prints the app's address. Because it never waits on a question, it is the command to give an AI
+coding agent such as Claude Code, Cursor or Codex, with `--no-input`; the console's
+[Getting started checklist](/docs/guide/console-tour#getting-started-checklist) has a prompt ready to
+paste. It needs CLI 0.1.3 or newer. Refusals and the JSON output are in
+[the command reference](/docs/cli/commands#deploy-a-new-project-in-one-command).
+
 ## Deploy the folder
 
 Run `cloudgate deploy`. It uploads the files that changed in the linked folder, starts a Deployment
@@ -201,7 +219,8 @@ minutes.
 
 A **Project folder** is a folder linked to a whole Project rather than one Service, usually a
 monorepo's root. It holds a working copy of the [Project config](/docs/guide/project-config) as
-`cloudgate.yaml`, and one `cloudgate deploy` there builds every app the config builds from a
+`cloudgate.yaml` (or `cloudgate.yml`, which CLI 0.1.2 and newer read and write back under the same
+name), and one `cloudgate deploy` there builds every app the config builds from a
 subfolder of it.
 
 <Steps>
@@ -212,7 +231,7 @@ cloudgate link --whole-project
 ```
 
 It asks for the Organization, Project and Environment, never a Service, and downloads the Project
-config as `cloudgate.yaml`. Both `.cloudgate/` and `/cloudgate.yaml` go into `.gitignore`: the
+config as `cloudgate.yaml`. `.cloudgate/`, `/cloudgate.yaml` and `/cloudgate.yml` go into `.gitignore`: the
 working copy is yours, and Cloudgate keeps the config. Only a Project whose config is kept in
 Cloudgate can have a Project folder.
 
@@ -252,10 +271,15 @@ the current config again. If someone changed the config in the console or from a
 folder since your download, the Plan is refused and nothing is sent: pull, then make your edits
 again. In a Project folder, `status`, `logs` and `vars` ask which Service, or take `--service`.
 
+On a self-hosted instance, `deploy` and `config plan` print `⚠` and the
+[Same-machine warning](/docs/guide/servers#what-is-the-same-machine-warning) once for each Service the
+Plan would create on the machine Cloudgate runs on. It goes to stderr, so stdout stays the plan alone.
+
 A first `cloudgate deploy` in a folder with no link offers the same: pick a Project and answer
 **The whole Project**, or pick **Create a new Project**, which makes the Project, a `production`
 Environment on a Server or Cloud account you choose, and a starter `cloudgate.yaml` to add your apps
-to. See [the command reference](/docs/cli/commands#deploy-in-a-project-folder).
+to. `cloudgate deploy --new-project <name>` does the same without a question and deploys a first
+`web` app from the folder. See [the command reference](/docs/cli/commands#deploy-in-a-project-folder).
 
 ## Check the Service and follow its logs
 

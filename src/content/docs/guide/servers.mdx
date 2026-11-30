@@ -6,7 +6,7 @@ lede: A Server is a machine Cloudgate reaches over SSH and deploys Services onto
 section: guide
 group: Where it runs
 order: 1
-updated: '2026-11-28'
+updated: '2026-11-30'
 badges: ['Owner or Admin', 'Hosted and self-hosted']
 howto:
   name: Add a Server over SSH
@@ -185,6 +185,11 @@ apart.
   and in a Plan's Notes for a create there. It never refuses, and it cannot be hidden.
 - Create forms and a new Environment open on the Organization's first Ready Server rather than on
   **This Cloudgate host**, when there is one.
+- The [Getting started checklist](/docs/guide/console-tour#getting-started-checklist) counts the
+  machine Cloudgate runs on as the Organization's Server from the first sign-in, with the warning
+  under that step, and offers adding a second Server as an optional step.
+- From CLI 0.1.2, `cloudgate deploy` and `cloudgate config plan` print `⚠` and the warning once
+  for each create on that machine.
 - The Hosted instance shows no warning: it refuses such an address outright.
 
 ## The Infrastructure tab

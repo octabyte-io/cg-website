@@ -7,13 +7,13 @@ lede: On the Hosted instance you can buy a Server straight from the console. Pic
 section: guide
 group: Where it runs
 order: 3
-updated: '2026-11-28'
+updated: '2026-11-30'
 badges: ['Hosted only', 'Owner or Admin']
 howto:
   name: Buy a Server
   steps:
     - { name: 'Open Buy a Server', text: 'In Servers or Bought Servers, press Buy a Server.' }
-    - { name: 'Pick a location', text: 'Choose a suggestion, a pin on the map or a city card.' }
+    - { name: 'Pick a location', text: 'Cheapest is picked when the screen opens. Keep it, press Closest, or choose a pin on the map or a city card.' }
     - { name: 'Pick a size and image', text: 'Choose a family and a size sold in that location, and the Server image. Ubuntu 24.04 is chosen unless you pick another.' }
     - { name: 'Add extras', text: 'Optionally turn on Backups and enter Extra storage in GB.' }
     - { name: 'Buy', text: 'Check the Summary and Today''s charge, tick the terms and press Buy.' }
@@ -57,11 +57,15 @@ creates the machine and runs its setup for you:
 <Steps>
 <Step title="Open Buy a Server">
 In **Servers** or **Bought Servers**, press **Buy a Server**. The
-[get-started wizard](/docs/guide/get-started) offers the same choices in its first step.
+[get-started wizard](/docs/guide/get-started) offers the same choices in its first step, and the
+[Getting started checklist](/docs/guide/console-tour#getting-started-checklist) on the Organization
+home offers Closest and Cheapest with a **Buy this Server** button of its own.
 </Step>
 <Step title="Pick a location">
 **Suggested** offers **Closest** and **Cheapest**: the least a Server with at least 4 GB of memory costs
-near you, and anywhere. Or pick under **1. Location**: a pin on the map or a city card, nearest first,
+near you, and anywhere, never counting Arm sizes. When both are the same Server, one card carries
+both names. The screen opens with **Cheapest** picked, its city and size already set, so you can go
+straight to the Summary. Press **Closest** to switch, or pick under **1. Location**: a pin on the map or a city card, nearest first,
 each with its distance. Your position is first guessed from your browser's time zone; **Show where I
 am** asks your browser for its location, and it stays on the page.
 </Step>
@@ -76,7 +80,7 @@ and the price per month. A size not sold there right now is greyed out.
 | **Arm** | Shared Arm cores, the cheapest per core. Your images must run on Arm. |
 | **Dedicated** | Cores reserved for this Server alone, for steady heavy load. |
 
-<Screenshot name="servers-buy" alt="Buy a Server with Suggested cards for Closest, Ashburn, VA at $14 a month, and Cheapest, Nuremberg at $9 a month, a world map with pins for six cities, city cards with distances from near New York and Ashburn, VA selected, and the Performance sizes in Ashburn from 2 vCPU, 4 GB RAM, 80 GB disk at $14 to 16 vCPU, 32 GB RAM, 360 GB disk at $83 a month" caption="Your position is guessed from the browser's time zone; city cards are ordered nearest first." />
+<Screenshot name="servers-buy" alt="Buy a Server with Suggested cards for Closest, Ashburn, VA at $14 a month, and Cheapest, Nuremberg at $9 a month, picked; a world map and city cards with distances from near New York, Nuremberg selected; the Standard sizes in Nuremberg with 2 vCPU, 4 GB RAM, 40 GB disk at $9 chosen; Ubuntu 24.04; and a Summary of $9 a month" caption="The screen opens on Cheapest, so the Summary is ready before you choose anything. Your position is guessed from the browser's time zone." />
 </Step>
 <Step title="Pick the image">
 **3. Server image** lists only the images the size's architecture can run, and starts on Ubuntu 24.04.

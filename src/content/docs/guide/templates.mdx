@@ -4,7 +4,7 @@ seoTitle: Set up apps from the template catalogue
 description: Set up a ready-made app such as Ghost, n8n or Plausible from the template catalogue in a Project, review its Plan and Apply it. What templates can't do.
 lede: A Template is a ready-made Project config for a known app. Setting one up adds its Services to an Environment you choose, through a Plan you review before anything runs.
 section: guide
-updated: '2026-11-28'
+updated: '2026-11-30'
 group: Deploy
 order: 9
 badges: ['People only, not Agents']
@@ -210,18 +210,19 @@ login:
 - `cloudgate template check <folder>` prints `✓` for each template Cloudgate would offer and `✗` with
   the reason for each it would hide.
 - `cloudgate template try <folder>` starts the template's compose part on your own Docker, checks
-  each Domain answers, and removes everything. A `test-values.yaml` in the folder gives its asked
-  values.
+  each Domain answers, and removes everything. A `test-values.yaml` (or `test-values.yml`) in the
+  folder gives its asked values.
 - `cloudgate template pack <folder> <out>` builds the `catalogue.zip` a release publishes.
 
-CLI 0.1.1 checks a folder by the fixed names `template.yaml`, `cloudgate.yaml` and
-`docker-compose.yml`; keep those names for a template you check with it.
+From CLI 0.1.2, all three commands find a template's YAML files spelled `.yaml` or `.yml`, as the
+catalogue does, and refuse a folder holding both spellings of one file. CLI 0.1.1 and older check
+only the fixed names `template.yaml`, `cloudgate.yaml` and `docker-compose.yml`.
 
 A template may also say how a person signs in once the app runs, in an optional `signIn` block in
 `template.yaml`: the inputs holding an account made at setup, or the page where the app makes its
 first account. The get-started wizard's done card shows it. See
 [`signIn`](/docs/cli/commands#how-a-template-says-to-sign-in-signin) in the CLI reference; it needs
-CLI 0.1.1.
+CLI 0.1.1 or newer.
 
 ## Related pages
 
