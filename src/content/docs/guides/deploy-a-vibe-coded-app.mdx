@@ -1,0 +1,318 @@
+---
+title: How to deploy a vibe-coded app
+seoTitle: How to deploy a vibe-coded app, step by step
+description: Put the app you built with Cursor, Claude Code, Lovable or Bolt online. One command uploads the folder, Cloudgate builds it and gives it an HTTPS address.
+lede: Get a server, add an Application in the console, then run cloudgate deploy in your app's folder, or ask your AI tool to run it. Cloudgate works out how to build the app, starts it on your server and gives it an address you can share.
+section: guides
+updated: '2026-11-30'
+order: 0.5
+navTitle: Vibe-coded apps
+badges: ['Hosted and self-hosted', 'Console and CLI']
+howto:
+  name: Deploy a vibe-coded app with Cloudgate
+  steps:
+    - { name: 'Sign up', text: 'Create a Cloudgate account and start the 30-day free trial. A card is needed to start it.' }
+    - { name: 'Get a server', text: 'Open Servers and press Buy a Server (Hosted only), or Add a Server to connect a machine you already rent over SSH.' }
+    - { name: 'Add an Application', text: 'Make a Project with a production Environment on that Server, then press Add an Application and name it web.' }
+    - { name: 'Install the CLI and log in', text: 'Run npm install -g @octabyte-io/cloudgate on Node 22 or newer, then cloudgate login and approve the code in the console.' }
+    - { name: 'Deploy the folder', text: 'In your app''s folder run cloudgate deploy, pick the Project, One app, the Environment and web. It uploads the folder and prints the build log.' }
+    - { name: 'Give it an address', text: 'On the Application''s Domains tab press Add a domain, then Generate one for me for a free sslip.io address with HTTPS.' }
+    - { name: 'Add your secrets', text: 'Run cloudgate vars set for each API key your app needs, then cloudgate deploy again so the app picks them up.' }
+faq:
+  - { q: 'Do I need to know Docker or servers to deploy a vibe-coded app?', a: 'No. Cloudgate builds your app with Nixpacks by default, which reads files such as <code>package.json</code> and works out how to install, build and start it. On a new Server, Cloudgate installs Docker, a Swarm and Traefik by itself. You can still pick a Dockerfile if your project has one.' }
+  - { q: 'Can Claude Code or Cursor deploy my app for me?', a: 'Yes, in two ways. The agent can run <code>cloudgate deploy</code> in its terminal once you have logged in. Or you give it its own Agent in Cloudgate and connect it over MCP: it can deploy a Service, read the build log, check health and open previews, only for what you granted it, with stored secrets masked in everything it reads.' }
+  - { q: 'Will my .env file or API keys be uploaded?', a: 'No. <code>cloudgate deploy</code> leaves out <code>.env</code> and <code>.env.*</code> (except <code>.env.example</code>), <code>.git/</code> and anything your <code>.gitignore</code> lists. Put each key in with <code>cloudgate vars set</code>, which asks for the value without showing it. Cloudgate encrypts it at rest.' }
+  - { q: 'My app was made with Lovable or Bolt. Can I deploy it?', a: 'Yes, once its code is in a folder or a git repository. Push it to GitHub from the builder, then clone it or connect the repository in the console. Most of these apps are Vite single-page apps: choose the <strong>Static files</strong> builder with <code>dist</code> as the <strong>Publish directory</strong> and turn on <strong>Single-page app</strong>.' }
+  - { q: 'How much does it cost to host a vibe-coded app on Cloudgate?', a: 'Your plan plus your server. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial, and covers 3 Servers. A server bought from Cloudgate is billed on top at the price shown before you buy; your own server costs what your provider charges. Self-hosting Cloudgate is free.' }
+---
+
+You built something with Cursor, Claude Code, Lovable, Bolt, v0 or Replit, and it works on your
+laptop. This guide takes it from that folder to an address you can send to anyone, running on a
+server that is yours. First the short version and why it is worth doing this way; then every step in
+detail, the mistakes people make on a first deploy, and how to let your AI tool do the deploying.
+
+## How easy is it to deploy a vibe-coded app?
+
+Once you have a Server and an Application in the console, it is one command, run in your app's
+folder:
+
+```bash
+# once
+npm install -g @octabyte-io/cloudgate
+cloudgate login
+# every time you want it online
+cloudgate deploy
+```
+
+`cloudgate deploy` uploads the folder, Cloudgate works out how to build it, starts it on your Server
+and prints the build log as it goes. The second time, only the files that changed are sent. You do
+not write a Dockerfile, a server config or a CI pipeline.
+
+If you code with an AI agent, you can skip typing even that: ask it to run `cloudgate deploy`, read
+the log and tell you when the app is up. [Let your AI tool deploy it](#let-your-ai-tool-deploy-it)
+shows how, including the safer way where it gets its own key and limits.
+
+## Why deploy it with Cloudgate?
+
+Most hosting guides for vibe coders stop at "connect GitHub and press Deploy". That gets an app
+online. What follows is the part they leave out: what happens when a key leaks, an update breaks the
+app, or the bill grows with your users.
+
+| What you need | What Cloudgate does |
+|---|---|
+| A place to run it | Your own **Server**: one you buy in the console, a VPS you already rent, or your AWS or Google Cloud account. Your app and data stay on it. |
+| A build that works | **Nixpacks** works out how to build most apps from `package.json`, `requirements.txt` and similar files. A Dockerfile, **Static files** and buildpacks are there when you need them. |
+| An address with the padlock | A free `sslip.io` address with HTTPS in one click, and your own domain with a Let's Encrypt certificate that renews by itself. |
+| Somewhere safe for API keys | Your `.env` is never uploaded. Keys are set with `cloudgate vars set`, encrypted at rest, and never shown again. |
+| An undo button | **Roll back** to an earlier version that worked, without rebuilding, while you or your AI fix the change. |
+| Answers when it breaks | The build log, your app's own log, uptime checks and alerts on Slack, Discord, Telegram or email. |
+| A database next to it | PostgreSQL, MySQL, MariaDB, MongoDB, Redis or libSQL, with backups, and its address linked into your app. |
+| An AI that can deploy, safely | Your AI agent gets its own Agent: a role, a grant to only the apps you pick, every call in the audit log, and stored secrets masked in what it reads. |
+
+The price does not grow with requests or bandwidth: you pay for the plan and the server. See
+[what it costs](#what-does-it-cost-to-host-it).
+
+## What you need before you start
+
+- **Your app's code in a folder.** Cursor, Claude Code, Codex and Windsurf already work in one.
+  Lovable, Bolt, v0 and Replit can push the project to GitHub or let you download it; clone or
+  unzip it on your computer. See [Lovable, Bolt, v0 and Replit](#lovable-bolt-v0-and-replit-apps).
+- **Node 22 or newer**, for the CLI. Check with `node --version`.
+- **A Cloudgate account.** The Hosted instance at `https://cloudgate.octabyte.app` has a 30-day free
+  trial (a card is needed to start it), or [self-host Cloudgate](/self-hosted) for free.
+- **About 15 minutes**, most of it waiting while a new server is set up for you.
+
+## Deploy your vibe-coded app, step by step
+
+The examples use a project called `notes-app` with an Environment `production` and an Application
+`web`. Use your own names.
+
+<Steps>
+<Step title="Sign up and start the trial">
+
+Create an account on the [Hosted instance](https://cloudgate.octabyte.app/sign-up). The
+[30-day free trial](/pricing) needs a card to start. Adding or buying a Server takes the owner or
+admin role in your Organization.
+
+</Step>
+<Step title="Get a Server">
+
+A Server is the machine your app runs on. Open **Servers** and pick one way:
+
+- **Buy a Server** (Hosted only): pick a place on the map and a size, see the price, and press
+  **Buy**. Cloudgate creates the machine and sets it up. It is billed at once, even during the
+  trial.
+- **Add a Server**: for a VPS you already rent. Fill in its address and SSH user, put the key the
+  console makes into the machine's `~/.ssh/authorized_keys`, then run setup. Any Ubuntu machine
+  you reach over SSH works.
+
+Setup installs Docker, a Swarm and Traefik. Wait for the Server to show **Ready**. More in
+[Servers](/docs/guide/servers) and [Bought Servers](/docs/guide/bought-servers).
+
+<Screenshot name="servers-buy" alt="The Buy a Server form with a map of locations, server sizes and the monthly price" caption="The price is shown before you buy." />
+
+</Step>
+<Step title="Make a Project and add an Application">
+
+Open **Projects**, press **New Project** and call it `notes-app`. On its **Environments** tab press
+**New Environment**, call it `production` and choose your Server as the **Deploy target**.
+
+In that Environment, on **Services**, press **Add an Application**, name it `web` and pick the
+Server. You do not set a source: the CLI uploads your folder as the source in the next steps.
+
+<Screenshot name="environment-services" alt="The Services of the production Environment, with an Add an Application button" caption="One Application per app you want online." />
+
+</Step>
+<Step title="Install the CLI and log in">
+
+In a terminal:
+
+```bash
+npm install -g @octabyte-io/cloudgate
+cloudgate login
+```
+
+`cloudgate login` prints an address and a code. Open it, check that the code matches and approve
+it. The CLI saves a key in your system keychain, so you do this once per computer.
+
+```text
+$ cloudgate login
+Using instance https://cloudgate.octabyte.app
+Open https://cloudgate.octabyte.app/device and enter the code  WDJB-MJHT
+Waiting for you to approve…
+✓ Logged in to https://cloudgate.octabyte.app as sam@northwind.example
+```
+
+</Step>
+<Step title="Deploy the folder">
+
+Go to your app's folder and run:
+
+```bash
+cd notes-app
+cloudgate deploy
+```
+
+The first time, it asks where the folder goes: pick `notes-app`, answer **One app**, then pick
+`production` and `web`. It remembers the answer in `.cloudgate/link.json` (and adds that folder to
+`.gitignore`), so the next `cloudgate deploy` asks nothing.
+
+```text
+Deploying ./ to web in production of Project notes-app on cloudgate.octabyte.app
+Uploading 214 files, 1.8 MB…
+Deployment Xq7Tn2LwP9aRk4sVb1cHd queued
+…the build log…
+✓ Deployment Xq7Tn2LwP9aRk4sVb1cHd done in 1m 42s
+```
+
+What is left out of the upload: `.git/`, everything your `.gitignore` lists, and every `.env` file
+except `.env.example`. Make sure `node_modules` and build folders such as `.next` or `dist` are in
+`.gitignore`, so they are built on the server instead of uploaded.
+
+</Step>
+<Step title="Give it an address">
+
+On the Application's **Domains** tab press **Add a domain**, then **Generate one for me**. You get a
+free address ending in `sslip.io`, served over HTTPS with a Let's Encrypt certificate when the Server
+has a public address. Open it: that is your app, online.
+
+For a name people remember, type your own domain instead, create the `A` record the console shows at
+your DNS provider and press **Check DNS**. See [Domains and HTTPS](/docs/guide/domains).
+
+<Screenshot name="application-add-domain-dialog" alt="The Add a domain dialog with a Generate one for me button and a field for your own host" caption="Generate one for me gives a working HTTPS address straight away." />
+
+</Step>
+<Step title="Add your API keys and secrets">
+
+Your `.env` stayed on your laptop, so the app on the server does not have its keys yet. Set each
+one, then deploy again so the app picks them up:
+
+```text
+$ cloudgate vars set OPENAI_API_KEY
+Value for OPENAI_API_KEY (hidden):
+✓ Set OPENAI_API_KEY on web in production. Run cloudgate deploy to pick it up.
+
+$ cloudgate deploy
+```
+
+`cloudgate vars list` shows which names are set, never their values. Variables shared by several
+Services are set on the **Variables** tab in the console. See
+[environment variables](/docs/guide/environment-variables).
+
+</Step>
+<Step title="Ship the next change">
+
+Change the app (or ask your AI to), then run `cloudgate deploy` again. Only the files that changed
+are uploaded, and files you deleted are deleted on the server too.
+
+Turn on your undo button now, before you need it: on the Application's **Rollbacks** tab, turn on
+**Capture a snapshot on every successful Deployment** and press **Save changes**. From then on, if a
+change breaks the app, press **Roll back** on the last version that worked: it comes back without a
+rebuild while you fix the change. See [Deployments and rollbacks](/docs/guide/deployments).
+
+</Step>
+</Steps>
+
+`cloudgate status` shows the app, its address and its latest Deployment. `cloudgate logs -f`
+follows what the app prints while it runs, the place to look when a page shows an error.
+
+<Callout type="tip" title="Prefer git over uploads?">
+  If your code lives on GitHub, set the Application's source to the repository instead and turn on
+  **Deploy automatically**: every push builds a new version. The [quickstart](/docs/quickstart) and
+  the [Next.js guide](/docs/guides/deploy-nextjs) show the git way.
+</Callout>
+
+## Let your AI tool deploy it
+
+An AI coding agent can do the deploying for you, in two ways. Use the first to get going; switch to
+the second when you want the agent to have limits of its own.
+
+<Tabs group="ai-deploy">
+<Tab label="It runs the CLI">
+
+Claude Code, Cursor's agent, Codex CLI and other agents that run terminal commands can run the CLI
+like you do. Log in yourself once with `cloudgate login`, then ask in plain words:
+
+```text
+Deploy this app with cloudgate deploy. If the build fails, read the log,
+fix the cause and deploy again. Then tell me the address.
+```
+
+The agent sees the same build log you would, so it can fix a failed build without you pasting
+anything. It acts as you: the key `cloudgate login` saved can do whatever your account can.
+
+</Tab>
+<Tab label="It connects over MCP">
+
+Give the agent its own **Agent** in Cloudgate: **Settings** > **Agents** > **Create an Agent**. Pick
+the **Operator** role, tick only the `web` Service under **Access**, and copy its key. The
+**Connect** panel has the setup for Claude Code, VS Code, Cursor and Codex CLI, pointing at your
+console's address plus `/mcp`.
+
+From then on the agent can call tools such as `deploy_service`, `read_deployment_log`,
+`get_service_health` and `create_preview`, and nothing outside its grant. Every call is a row in the
+audit log, stored secrets are replaced with `••••••` in everything it reads, and it can ask for a
+Plan but never apply one. See [Connect an AI client](/docs/mcp/connect) and
+[guard rails](/docs/mcp/guard-rails).
+
+<Screenshot name="agent-connect" alt="The Connect panel for an Agent, with tabs for Claude Code, VS Code, Cursor, Codex CLI and any other client" caption="The configuration reads the key from an environment variable, so it is safe to commit." />
+
+</Tab>
+</Tabs>
+
+## Lovable, Bolt, v0 and Replit apps
+
+Cloudgate does not connect to these builders directly; it works from the code they give you. Get the
+code out first, then follow the steps above.
+
+| Built with | Get the code | Deploy it |
+|---|---|---|
+| Cursor, Claude Code, Codex, Windsurf | It is already a folder on your computer. | `cloudgate deploy` in that folder. |
+| Lovable | Connect the project to GitHub, then clone the repository. | `cloudgate deploy`, or the repository as the source. |
+| Bolt, v0 | Push to GitHub or download the project. | `cloudgate deploy` in the unzipped or cloned folder. |
+| Replit | Download the project, or connect it to GitHub. | `cloudgate deploy`, or the repository as the source. |
+
+Many apps from Lovable and Bolt are Vite single-page apps: `npm run build` writes plain files to
+`dist` and there is no server to start. For those, open the Application's **Build** card, choose
+**Static files**, set **Publish directory** to `dist` and turn on **Single-page app**, so every page
+of the app opens from its own link. If the app keeps its data in Supabase or Firebase, it keeps
+using them from the new address: set their keys as variables.
+
+## What goes wrong on a first deploy?
+
+Most first deploys that fail fail for one of these reasons. Each has a short fix, and an AI agent can
+find most of them by reading the build log.
+
+- **The app listens on the wrong port.** Cloudgate sends traffic to the **Container port**, 3000 by
+  default. If your app listens elsewhere, read the port from `PORT` or change **Container port**
+  under **Advanced** > **Routing**. Listen on `0.0.0.0`, not `localhost`.
+- **A key is missing.** Your `.env` was not uploaded, on purpose. Set each value with
+  `cloudgate vars set NAME`, then deploy again.
+- **A value is old in the browser.** Next.js and Vite put `NEXT_PUBLIC_` and `VITE_` values into the
+  JavaScript at build time, so a changed value needs a new build: deploy again.
+- **The code calls `localhost`.** An API or database address written as `localhost:5432` works on
+  your laptop only. Use a variable such as `DATABASE_URL`, and
+  [link a Cloudgate database](/docs/guide/databases) into it.
+- **There is no start command.** Nixpacks starts the app with your `start` script. Add one to
+  `package.json`, or use **Static files** for a site with no server.
+- **The upload is huge.** The CLI warns above 100 MB and names the biggest folders. Add
+  `node_modules` and build output to `.gitignore` or a `.cloudgateignore`.
+
+A failed build shows in red on the **Deployments** tab, with its log. See
+[CLI troubleshooting](/docs/cli/troubleshooting) for the CLI's own error messages.
+
+## What does it cost to host it?
+
+Your plan plus your server, nothing per request. On the Hosted instance the **Starter** plan is $15
+a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
+counted. A server you buy in the console is billed on top at the price shown before you buy, and a
+VPS you already have costs what your provider charges. Self-hosting Cloudgate on your own machine is
+free under the Elastic License 2.0. See [Cloudgate pricing](/pricing).
+
+## Where to go next
+
+- Add a database and link it into your app: [Databases](/docs/guide/databases).
+- Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
+- Give your AI agent its own key and limits: [MCP and agents](/docs/mcp).
+- See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
+- Coming from Vercel? [Move a Next.js app from Vercel](/docs/guides/move-from-vercel).
