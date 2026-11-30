@@ -199,6 +199,10 @@ $ cloudgate deploy
 Services are set on the **Variables** tab in the console. See
 [environment variables](/docs/guide/environment-variables).
 
+Keys meant to stay secret must also stay out of your browser code and out of your AI tool's reach:
+[how to keep API keys safe in a vibe-coded app](/blog/keep-api-keys-safe-in-a-vibe-coded-app) shows
+where each kind of key belongs.
+
 </Step>
 <Step title="Ship the next change">
 
@@ -316,6 +320,7 @@ for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own
 
 - Before you share the address widely, run the [production checklist for vibe-coded apps](/blog/vibe-coded-app-production-checklist).
 - Keep your data through every deploy: [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app).
+- Keep your API keys out of the browser, git and your AI's context: [keep API keys safe](/blog/keep-api-keys-safe-in-a-vibe-coded-app).
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
 - Give your AI agent its own key and limits: [deploy with Claude Code or Cursor over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
