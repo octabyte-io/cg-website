@@ -1,0 +1,342 @@
+---
+title: Add a database to a vibe-coded app
+seoTitle: 'Vibe-coded app database: SQLite or PostgreSQL'
+description: Your vibe-coded app saves data on localhost but loses it online? Add PostgreSQL next to it, or keep SQLite on a volume, with nightly backups. Step by step.
+lede: An app your AI wrote usually keeps its data in a SQLite file or a database at localhost, and neither survives the move to a server. Add a PostgreSQL database beside the app and link its address into DATABASE_URL, or keep SQLite on a volume. Then turn on backups.
+section: guides
+updated: '2026-11-30'
+order: 0.6
+navTitle: Add a database
+badges: ['Hosted and self-hosted', 'On a Server']
+howto:
+  name: Add a PostgreSQL database to a vibe-coded app
+  steps:
+    - { name: 'Switch the code to DATABASE_URL', text: 'Ask your AI tool to read the database address from the DATABASE_URL variable and to use PostgreSQL instead of SQLite, then test it against a local PostgreSQL.' }
+    - { name: 'Add the database', text: 'In the app''s Environment press Add a database, pick PostgreSQL, name it db, leave Password empty, choose the same Server as the app and press Create PostgreSQL.' }
+    - { name: 'Deploy the database', text: 'On the new database''s Overview press Deploy. The first deploy pulls the image and creates its data volume.' }
+    - { name: 'Link it to the app', text: 'On the app''s Variables tab, under Wired variables, press Link a variable, enter DATABASE_URL, choose db and the Output url, and press Save link.' }
+    - { name: 'Create the tables', text: 'Run the migrations at start, for example prisma migrate deploy in the start script, or once from the app''s Shell tab.' }
+    - { name: 'Deploy the app', text: 'Run cloudgate deploy in the app''s folder. The app starts with DATABASE_URL set to the database''s address.' }
+    - { name: 'Schedule backups', text: 'On the database''s Backups tab press Add a schedule, choose a Destination and a cron such as 0 2 * * *, then press Run now once to check it.' }
+faq:
+  - { q: 'Can I use SQLite in production?', a: 'Yes, for a small app on one server, if the file lives on a volume. Without a volume, the file is inside the container and is replaced on every deploy. SQLite allows one writer at a time and only one copy of the app can use the file, so pick PostgreSQL when you expect many people writing at once or want more than one replica.' }
+  - { q: 'Why did my app lose its data after I deployed it?', a: 'The data was written inside the container. A deploy replaces the container with a new one built from your code, and anything written inside the old one goes with it. Keep data in a database Service, or mount a volume at the folder the app writes to.' }
+  - { q: 'Why does my database connection fail after deploying?', a: 'The code still points at <code>localhost</code>. On your laptop the database runs beside the app; on the server, <code>localhost</code> is the app''s own container. Read the address from <code>DATABASE_URL</code> and link that variable to the database''s <code>url</code> Output.' }
+  - { q: 'Can my AI agent add the database for me?', a: 'It can change the code: switch to <code>DATABASE_URL</code>, move from SQLite to PostgreSQL and write the migrations. Adding the database is a console step, or a Plan you apply from a <code>cloudgate.yaml</code>. An Agent connected over MCP can ask for a Plan but never applies one, so you stay the one who creates infrastructure.' }
+  - { q: 'Does it cost extra to run a database on Cloudgate?', a: 'No extra plan fee. A database is a Service on your own Server and uses its CPU, memory and disk, so a bigger app may need a bigger server. Backups go to an S3-compatible bucket you add, billed by its provider.' }
+---
+
+Your app works on your laptop. You deploy it, sign up, add a few things, deploy a fix, and the data
+is gone. Or the app does not start at all and the log says `ECONNREFUSED 127.0.0.1:5432`. Both come
+from the same place: the AI that wrote the app kept its data somewhere that only exists on your
+computer. This guide shows the two fixes, how to pick one, and every step of each. It assumes the app
+is already online; if it is not, start with
+[how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
+
+## Why does a vibe-coded app lose its data after deploying?
+
+Because the data was written inside the container, and every deploy replaces the container. When
+Cloudgate deploys a new version, it builds a fresh container from your code and stops the old one.
+A SQLite file, uploaded pictures or a JSON file the app saved next to its code go with the old
+container. On your laptop the same folder stays put, so you never saw it happen.
+
+The second way it breaks is an address. AI tools write database code that connects to
+`localhost:5432` or `127.0.0.1`, which on your laptop means "the database I installed here". On a
+server, `localhost` is the app's own container, which has no database in it, so the app fails to
+start or every page errors.
+
+| What your app does now | What happens online | The fix |
+|---|---|---|
+| Writes a SQLite file such as `dev.db` or `data.sqlite` | Works until the next deploy, then the data is gone | Move to PostgreSQL, or keep the file on a volume |
+| Connects to `localhost:5432`, `localhost:3306` or `127.0.0.1` | Connection refused, the app crashes at start | Read `DATABASE_URL` and link it to a Cloudgate database |
+| Uses Supabase, Neon, Firebase or another hosted database | Keeps working | Set its keys as variables; nothing else to move |
+| Saves files (avatars, uploads) to a local folder | Gone after the next deploy | Mount a volume at that folder, or use a bucket |
+
+## How easy is it to add a database with Cloudgate?
+
+It is a few clicks in the console and one line in your code. The database runs on the same Server
+as your app, Cloudgate creates its password, and a **wired variable** hands your app the address:
+
+```text
+# filled in at every deploy, never saved on the app
+DATABASE_URL  ←  db.url
+```
+
+Your code reads `process.env.DATABASE_URL` (or `os.environ["DATABASE_URL"]`), the way Prisma,
+Drizzle, SQLAlchemy and most libraries already expect. You never paste a password into the code or
+into a chat with your AI. Then one schedule on the database's **Backups** tab writes a dump off the
+server every night.
+
+## Why put the database next to your app?
+
+| What you want | What Cloudgate does |
+|---|---|
+| Data that survives deploys | The database is its own Service with its own data volume. Deploying the app never touches it. |
+| No password in your code | Cloudgate generates the password and fills `DATABASE_URL` in at deploy. Stored secrets are encrypted at rest. |
+| A fast app | The database sits on the same Server, so a query does not cross the internet. |
+| The engine your AI picked | PostgreSQL, MySQL, MariaDB, MongoDB, Redis or libSQL. |
+| A way back after a mistake | Scheduled dumps to an S3-compatible bucket, and **Restore** on any of them. |
+| No database bill that grows with you | No per-row or per-request price: it uses the server you already pay for. |
+
+That last row matters when an AI agent is writing your migrations. Backups that run without you are
+what turn "the AI dropped a table" into a ten-minute restore instead of a lost project.
+
+## Should you keep SQLite or move to PostgreSQL?
+
+Move to PostgreSQL if more than a handful of people will use the app, if it has accounts and
+payments, or if you might ever run more than one copy of it. Keep SQLite if the app is small, runs as
+one copy and you want the fewest changes. SQLite's own guidance says it suits most sites with
+modest traffic and that a client/server database is the better fit when many people write at once
+([Appropriate uses for SQLite](https://www.sqlite.org/whentouse.html)).
+
+| | SQLite on a volume | PostgreSQL as a Cloudgate database |
+|---|---|---|
+| Code changes | None, apart from the file's path | Switch the driver and the connection to `DATABASE_URL` |
+| Several people writing at once | One writer at a time | Built for it |
+| More than one copy of the app | No: one replica only | Yes |
+| Backups | **Volume backups** of the folder | Database dumps with **Restore** |
+| Look at the data | **Shell** tab, `sqlite3` if the image has it | **Shell** tab with `psql`, or a client on your laptop |
+| What AI tools know best | Fine | The default for most frameworks and ORMs |
+
+If your app uses Turso or the libSQL client, there is a third road: run **libSQL** as a Cloudgate
+database and keep SQLite's dialect. Its address is an `http://` URL with a user and password,
+copied from the database's **Credentials** tab into your app's variables.
+
+## What you need before you start
+
+- **The app deployed on a Server**, as in
+  [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app). The examples call it `web`,
+  in the Environment `production` of the Project `notes-app`.
+- **The owner or admin role** in your Organization. Adding a database is adding a Service; the
+  built-in member role cannot.
+- **An S3-compatible bucket** for backups: AWS S3, Cloudflare R2, Wasabi, MinIO or another. You can
+  add it at the end.
+- **Docker on your laptop** if you want to test with PostgreSQL locally first. Optional.
+
+## Move to PostgreSQL, step by step
+
+<Steps>
+<Step title="Switch the code to DATABASE_URL">
+
+Ask your AI tool to do the code change. A prompt that works:
+
+```text
+Move this app's database from SQLite to PostgreSQL. Read the connection
+from the DATABASE_URL environment variable and never hard-code it.
+Update the ORM config and make a fresh initial migration for PostgreSQL.
+Do not change any data or delete anything outside the code.
+```
+
+What it should change, by library:
+
+- **Prisma**: `provider = "postgresql"` and `url = env("DATABASE_URL")` in `schema.prisma`. Old
+  SQLite migrations do not run on PostgreSQL, so it makes a new first migration with
+  `npx prisma migrate dev --name init` against a PostgreSQL database.
+- **Drizzle**: `dialect: "postgresql"` in `drizzle.config.ts`, tables from `drizzle-orm/pg-core`
+  instead of `drizzle-orm/sqlite-core`, and a `pg` or `postgres` client reading `DATABASE_URL`.
+- **SQLAlchemy, Django, Rails, Laravel**: the same `DATABASE_URL`; the framework guides for
+  [Django](/docs/guides/deploy-django), [Rails](/docs/guides/deploy-rails) and
+  [Laravel](/docs/guides/deploy-laravel) show the setting.
+
+To test it before deploying, run PostgreSQL on your laptop and point `DATABASE_URL` at it in your
+`.env`, which stays on your laptop:
+
+```bash
+docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:18
+# .env
+DATABASE_URL=postgresql://postgres:dev@localhost:5432/postgres
+```
+
+`localhost` is right here, on your laptop. The server gets its own address in step 4.
+
+</Step>
+<Step title="Add the database">
+
+Open the Project `notes-app`, the Environment `production`, and its **Services** tab. Press
+**Add a database** and pick **PostgreSQL**.
+
+On **Name it and set its credentials**, call it `db`, leave **Password** empty so Cloudgate
+generates one, and pick the **Server** your app runs on. Press **Create PostgreSQL**.
+
+<Screenshot name="database-create" alt="The Add a database dialog on its first step, Choose an engine, with PostgreSQL, MySQL, MariaDB, MongoDB, Redis and LibSQL and the image each one runs" caption="Pick the engine your code uses. It cannot be changed later." />
+
+</Step>
+<Step title="Deploy the database">
+
+The database opens on its **Overview**, not yet deployed. Press **Deploy**. The first deploy pulls
+the `postgres:18` image and creates the data volume, where the rows live from now on.
+
+</Step>
+<Step title="Link it to your app">
+
+Open the Application `web` and its **Variables** tab. On the **Wired variables** card press
+**Link a variable**, enter `DATABASE_URL`, choose the Service `db` and the Output `url`, and press
+**Save link**.
+
+At every deploy Cloudgate fills `DATABASE_URL` with the database's current address, in the form
+`postgresql://user:password@host:5432/database`. The host is the database's name inside the
+Environment, which only Services on that Server can reach.
+
+</Step>
+<Step title="Create the tables">
+
+A new database is empty. Cloudgate has no separate release step, so run the migrations when the app
+starts, by putting them in front of the start command in `package.json`:
+
+```json
+"scripts": {
+  "start": "prisma migrate deploy && next start"
+}
+```
+
+Or run them once by hand from the Application's **Shell** tab: `npx prisma migrate deploy`,
+`npx drizzle-kit migrate`, `python manage.py migrate`. Use the command your ORM gives for applying
+migrations, never the one that resets the database.
+
+</Step>
+<Step title="Deploy the app">
+
+In your app's folder:
+
+```bash
+cloudgate deploy
+```
+
+The app starts with `DATABASE_URL` set. Sign up, add something, then deploy again: it is still
+there. `cloudgate logs -f` shows what the app prints if a query fails.
+
+</Step>
+<Step title="Schedule backups">
+
+Add a Destination once: **Settings** > **Destinations** > **Add a destination**, with your bucket's
+endpoint, name and keys, then **Test connection**.
+
+On the database's **Backups** tab, under **Scheduled dumps**, press **Add a schedule**. Choose the
+Destination, a **Prefix** such as `nightly`, the **Cron expression** `0 2 * * *` (every day at
+02:00) and **Keep the newest** `14`. Press **Run now** on the new row once, and check the file
+appears under **Dumps in the destination**.
+
+<Screenshot name="database-backups" alt="The Backups tab of a database, with one daily 03:00 dump to a destination keeping 14, and the Dumps in the destination card" caption="Run it once by hand so you know a restore has something to restore." />
+
+</Step>
+</Steps>
+
+If the AI ever runs the wrong migration, open **Dumps in the destination**, press **Restore** on the
+last good dump and type the database's name to confirm. A restore replaces what is in the database
+now, so take a fresh dump first if you may need it. See
+[Backups and restore](/docs/guide/backups#how-do-i-restore-a-database-dump).
+
+### Bring your existing data across
+
+Most apps have only test data in SQLite, and starting empty is simplest. If the data matters:
+
+1. On the database's **Credentials** tab, enter a port such as `15432` on the **Published ports**
+   card and press **Save ports**. **From outside the Server** now shows an external connection
+   string.
+2. On your laptop, run the new migrations against that address so the tables exist, then copy the
+   rows. [pgloader](https://pgloader.io/) copies a SQLite file into PostgreSQL in one command, or ask
+   your AI tool for a one-off script that reads the SQLite file and inserts each table. Check the
+   row counts afterwards: SQLite and PostgreSQL treat upper-case table names differently.
+3. Clear the port and press **Save ports** again.
+
+<Callout type="warn" title="A published port is open to the internet">
+Cloudgate writes no firewall rule for it: the database password is the only protection while the
+port is open. Close it as soon as the copy is done.
+</Callout>
+
+## Keep SQLite on a volume, step by step
+
+If you decided to keep SQLite, give the file a home outside the container.
+
+<Steps>
+<Step title="Add a volume">
+
+Open the Application `web`, **Advanced**, and the **Volumes and mounts** list. Press
+**Add a mount**, choose **Volume**, set **Mount path** to `/data` and **Volume name** to
+`notes-data`, and save the row. The volume is created on first use and survives every deploy.
+
+</Step>
+<Step title="Point the app at the volume">
+
+Set the file's path as a variable, so your laptop keeps its own file:
+
+```bash
+cloudgate vars set DATABASE_URL
+# Value: file:/data/app.db
+```
+
+That is Prisma's form; for other libraries, set a path such as `SQLITE_PATH=/data/app.db` and ask
+your AI tool to read it. Then run `cloudgate deploy`.
+
+</Step>
+<Step title="Keep it to one copy">
+
+Leave **Replicas** at 1 under **Advanced** > **Resources**. Two copies of the app writing one SQLite
+file is how the file gets corrupted. When you need a second copy, move to PostgreSQL first.
+
+</Step>
+<Step title="Back up the volume">
+
+On the Application's **Volume backups** tab press **Add a backup**: **Volume** `notes-data`, your
+Destination, a cron such as `0 3 * * *`, and turn on **Stop the service while the backup runs**, so
+the file is not copied halfway through a write. The app is down while the copy runs, so pick a quiet hour.
+Press **Run now** once to check it.
+
+</Step>
+</Steps>
+
+Uploaded files work the same way: mount a volume at the folder the app saves them to, and back it
+up. See [Application settings](/docs/guide/application-settings#add-a-volume-or-mount).
+
+## What goes wrong when adding a database?
+
+- **`ECONNREFUSED 127.0.0.1:5432`.** The code still has `localhost` in it, or `DATABASE_URL` is not
+  linked. Check the **Wired variables** card, then deploy the app again: a link reaches the app at
+  its next deploy.
+- **`relation "User" does not exist`.** The tables were never created. Run the migrations (step 5).
+- **The password in the console no longer works.** PostgreSQL reads its user and password only on
+  its first start. Changing them on the **Credentials** tab later does not change the login inside
+  the database. Link `DATABASE_URL` instead of copying the password, and the app always gets the
+  right one.
+- **The database is on another Server.** It works, but every query crosses the network. Put the
+  database on the app's Server.
+- **Data disappears after a deploy, even with a database.** Something still writes to a local file:
+  sessions, uploads or a cache. Find the folder in the code and mount a volume there.
+- **The AI reset the database.** Commands such as `prisma migrate reset` or `db push --force-reset`
+  delete everything. Restore the last dump, and tell your AI tool in its instructions file to never
+  run them against `DATABASE_URL` on the server.
+
+<Callout type="warn" title="Rebuild deletes the data">
+A database's **Rebuild** button removes its data volume and starts again from empty. It asks you to
+type the name first. If you are not sure, take a dump before pressing it.
+</Callout>
+
+## Can your AI agent do this for you?
+
+Partly, and the part it cannot do is on purpose. An AI agent in your terminal can make every code
+change above, write the migrations and run `cloudgate deploy`. Creating the database stays with you.
+
+If you keep your Project as a `cloudgate.yaml`, the database is two lines your AI can write, and you
+review and apply the Plan with `cloudgate config plan`:
+
+```yaml
+services:
+  db:
+    kind: postgres
+  web:
+    kind: web
+    env:
+      - DATABASE_URL: db.url
+```
+
+An Agent connected over MCP can ask for that Plan with `request_plan` and read it with `get_plan`,
+but it can never apply one, and stored secrets such as the database password are replaced with
+`••••••` in everything it reads. See [the Project config](/docs/guide/project-config) and
+[MCP guard rails](/docs/mcp/guard-rails).
+
+## Where to go next
+
+- Every database setting, engine and limit: [Databases](/docs/guide/databases).
+- Dumps, volume backups and restores in detail: [Backups and restore](/docs/guide/backups).
+- How wired variables and secrets work: [Environment variables](/docs/guide/environment-variables).
+- The rest of the path for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
