@@ -252,8 +252,8 @@ console's address plus `/mcp`.
 From then on the agent can call tools such as `deploy_service`, `read_deployment_log`,
 `get_service_health` and `create_preview`, and nothing outside its grant. Every call is a row in the
 audit log, stored secrets are replaced with `••••••` in everything it reads, and it can ask for a
-Plan but never apply one. See [Connect an AI client](/docs/mcp/connect) and
-[guard rails](/docs/mcp/guard-rails).
+Plan but never apply one. The full setup, with prompts and safety habits, is in
+[let Claude Code or Cursor deploy your app over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 
 <Screenshot name="agent-connect" alt="The Connect panel for an Agent, with tabs for Claude Code, VS Code, Cursor, Codex CLI and any other client" caption="The configuration reads the key from an environment variable, so it is safe to commit." />
 
@@ -308,12 +308,14 @@ Your plan plus your server, nothing per request. On the Hosted instance the **St
 a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
 counted. A server you buy in the console is billed on top at the price shown before you buy, and a
 VPS you already have costs what your provider charges. Self-hosting Cloudgate on your own machine is
-free under the Elastic License 2.0. See [Cloudgate pricing](/pricing).
+free under the Elastic License 2.0. See [Cloudgate pricing](/pricing), and
+[how much it costs to host a vibe-coded app](/blog/how-much-does-it-cost-to-host-a-vibe-coded-app)
+for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own server.
 
 ## Where to go next
 
 - Keep your data through every deploy: [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app).
 - Watch your app and get told when it stops answering: [Monitoring](/docs/guide/monitoring).
-- Give your AI agent its own key and limits: [MCP and agents](/docs/mcp).
+- Give your AI agent its own key and limits: [deploy with Claude Code or Cursor over MCP](/docs/guides/deploy-with-claude-code-and-cursor).
 - See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
 - Coming from Vercel? [Move a Next.js app from Vercel](/docs/guides/move-from-vercel).
