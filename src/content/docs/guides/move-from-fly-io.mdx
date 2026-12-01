@@ -1,0 +1,335 @@
+---
+title: Move from Fly.io to your own server
+seoTitle: 'Migrate from Fly.io: Dockerfile, Postgres and DNS'
+description: Move a Fly.io app to your own server or cloud with Cloudgate. Reuse your Dockerfile, map fly.toml, copy secrets, move Postgres and volumes, then switch DNS.
+lede: A Fly.io app already has a Dockerfile, so Cloudgate builds it as it is. This guide maps each part of fly.toml to Cloudgate, copies your secrets, moves Postgres with pg_dump and pg_restore, copies volume files, and switches DNS with a short maintenance window.
+section: guides
+updated: '2026-12-01'
+order: 24
+navTitle: Move from Fly.io
+badges: ['Server, AWS and Google Cloud', 'Owner or Admin']
+howto:
+  name: Move a Fly.io app to Cloudgate
+  steps:
+    - { name: 'Add the Application', text: 'In a Cloudgate Environment, add an Application from the same repository and choose Dockerfile as the Builder.' }
+    - { name: 'Match the port', text: 'Set the Container port to the internal_port from the http_service section of fly.toml.' }
+    - { name: 'Copy variables and secrets', text: 'Copy the [env] values from fly.toml, and read the secret values inside a running Machine with fly ssh console, then paste them on the Variables tab.' }
+    - { name: 'Move Postgres', text: 'Add a PostgreSQL database in Cloudgate, dump the Fly database through fly mpg proxy or fly proxy, and load it with pg_restore through a published port.' }
+    - { name: 'Copy volume files', text: 'Download the volume''s files with fly ssh sftp get, and copy them into a volume mount on the Cloudgate Application.' }
+    - { name: 'Switch DNS', text: 'Add your domain in Cloudgate, replace the A and AAAA or CNAME records that point at Fly.io with an A record to the Server, and wait for the Let''s Encrypt certificate.' }
+faq:
+  - { q: 'Do I need to change my Dockerfile to leave Fly.io?', a: 'Usually not. Choose the Dockerfile builder and Cloudgate builds the same file exactly as written. What changes is around it: the port, the variables, and anything the image expected from fly.toml, such as the release command or process groups.' }
+  - { q: 'How do I get my secrets out of Fly.io?', a: '<code>fly secrets list</code> shows names and digests only; Fly.io never shows the values. They are environment variables inside every Machine, so print them there with <code>fly ssh console -C "printenv"</code>, or copy them from wherever you set them in the first place, such as a password manager or CI.' }
+  - { q: 'What replaces the release_command?', a: 'Cloudgate has no release step. Run the migration in front of the server in the container''s command, such as <code>sh -c "bin/rails db:migrate && bin/rails server"</code>, keeping it safe to run twice, or run it from the Application''s Shell tab after each deploy.' }
+  - { q: 'Can Cloudgate run my app in several regions like Fly.io?', a: 'Not one app spread across regions. A Cloudgate Application runs on one Server or in one cloud region, with as many replicas as you set. If most of your users are in one part of the world, put the Server there; if you rely on Fly.io running the app close to users everywhere, Fly.io is the better fit.' }
+  - { q: 'Does Cloudgate stop idle apps like auto_stop_machines?', a: 'No. A Cloudgate Application keeps running, because you pay for the Server, not for each running machine. Setting Replicas to zero stops it without deleting anything.' }
+---
+
+Fly.io runs your Docker image as Fly Machines on its own hardware. Cloudgate runs the same image as
+a container on a [Server](/docs/guide/servers) you own, in your own
+[AWS or Google Cloud account](/docs/guide/cloud-accounts), or on a server you buy from Cloudgate on
+the Hosted instance. The examples move the Fly.io app `northwind-shop`, with a worker process, a
+Postgres database and one volume, to the Project `storefront`, Environment `production`, on the
+Server `fra-1`. The Fly.io commands and settings below were checked against Fly.io's own docs on
+1 December 2026.
+
+## How Fly.io maps to Cloudgate
+
+| On Fly.io | On Cloudgate |
+|---|---|
+| An app and its `fly.toml` | A Project with an Environment, and an Application of kind `web` |
+| `[build]` with a Dockerfile | The **Dockerfile** builder on the **Build** card |
+| `[http_service]` `internal_port` | The **Container port** (**Advanced** > **Routing**) |
+| `[env]` | Variables on the Application's **Variables** tab |
+| `fly secrets` | The same **Variables** tab; values that look secret stay hidden and are encrypted at rest |
+| `[processes]` groups other than the web one | One Application of kind `worker` each |
+| `[deploy]` `release_command` | No release step: run it in front of the server, or from the **Shell** tab |
+| `[[mounts]]` and a Fly volume | A volume mount on the Application, with [Volume backups](/docs/guide/backups) |
+| `[[http_service.checks]]` | The container health check (**Advanced** > **Docker Swarm**), and an Uptime check on the **Health** tab |
+| `[[vm]]` size and `fly scale count` | CPU and memory limits and **Replicas** (**Advanced** > **Resources**), or `size` in the Project config |
+| Managed Postgres, or unmanaged Fly Postgres | A PostgreSQL database, linked as `DATABASE_URL` |
+| A Redis you run or rent | A Redis database, linked as `REDIS_URL` |
+| A Tigris bucket | A [bucket](/docs/guide/buckets), S3-compatible |
+| A Machine on `--schedule`, or supercronic in a process group | A `cron` Service, or a **Schedule** on the Application |
+| `fly certs add` | **Add a domain** on the **Domains** tab, with Let's Encrypt |
+| Several regions, `primary_region` | One Server, or one cloud region per Environment |
+
+## Before you start
+
+- A Cloudgate Server that has finished setup, or a connected Cloud account. See the
+  [quickstart](/docs/quickstart).
+- A Project and Environment, such as `storefront` / `production`.
+- `flyctl` logged in to the app, and PostgreSQL's client tools (`pg_dump`, `pg_restore`) on your
+  machine, at the major version of the newer of the two databases.
+- The app's `fly.toml` open beside you, and access to your domain's DNS.
+
+## Build the same Dockerfile
+
+<Steps>
+<Step title="Add the Application">
+Open `storefront` / `production`, then **Services** > **Add an Application**. Name it `web`, choose
+the Server, and on the **Source** card pick the repository and branch you deploy to Fly.io from.
+No repository? Run `cloudgate deploy` in the folder with the [CLI](/docs/cli) instead; it uploads the
+folder and leaves out `.env` files.
+</Step>
+<Step title="Choose the Dockerfile builder">
+On the **Build** card press **Edit**, set **Builder** to **Dockerfile** and press **Save build
+settings**. If `fly.toml` names another file under `[build]` `dockerfile`, put that path in
+**Dockerfile**. **Target stage** empty builds the last stage, as Fly.io does.
+</Step>
+<Step title="Match the port">
+Fly.io sends traffic to `internal_port` in `[http_service]`, 8080 unless you changed it. Set the
+**Container port** on **Advanced** > **Routing** to the same number, so Traefik sends traffic there.
+If the app reads `PORT`, add `PORT=8080` on the **Variables** tab too.
+</Step>
+</Steps>
+
+If the Dockerfile expects build-time values (`[build.args]` in `fly.toml`, or `--build-arg` on
+`fly deploy`), add them as **Build arguments** on the **Variables** tab. Credentials the build needs go
+in **Build secrets**, which end up in no image layer. See
+[Environment variables](/docs/guide/environment-variables).
+
+## Copy variables and secrets
+
+Plain values are in the `[env]` section of `fly.toml`. Secrets are harder: `fly secrets list` shows
+each secret's name and a digest, never its value, and Fly.io gives no command that prints one. They
+are environment variables inside every running Machine, so read them there:
+
+```bash
+fly ssh console -a northwind-shop -C "printenv"
+```
+
+On the Cloudgate Application's **Variables** tab press **Add variables** and paste them as one
+`KEY=value` per line. Leave out:
+
+- `DATABASE_URL` and `REDIS_URL`, which become wired variables in the next section (attaching a
+  Managed Postgres cluster set `DATABASE_URL` as a Fly secret);
+- what Fly.io sets on every Machine, such as `FLY_APP_NAME`, `FLY_REGION`, `FLY_MACHINE_ID` and
+  `PRIMARY_REGION`. If the app reads one of them, decide what it should be on your Server.
+
+Press **Save variables**. Values that look secret stay hidden until you press **Show values**, and
+every value is encrypted at rest. A value shared by several Services goes once on the Environment
+and is named in each, for example `API_BASE=${{environment.API_BASE}}`.
+
+## Turn process groups into Services
+
+Each group in `[processes]` runs on its own Machines on Fly.io. On Cloudgate each one other than the
+web group becomes its own Application of kind `worker`, from the same repository and Dockerfile, with
+the group's command as its **Run command**. In the [Project config](/docs/guide/project-config):
+
+```yaml
+# yaml-language-server: $schema=https://cloudgate.octabyte.app/backend/schema/project-config/v1.json
+version: 1
+
+services:
+  web:
+    kind: web
+    source:
+      github: northwind-labs/storefront
+    build:
+      type: dockerfile
+    port: 8080
+    env:
+      - SECRET_KEY_BASE
+      - DATABASE_URL: pg-main.url
+
+  jobs:
+    kind: worker
+    source:
+      github: northwind-labs/storefront
+    build:
+      type: dockerfile
+    command: bin/jobs
+    env:
+      - SECRET_KEY_BASE
+      - DATABASE_URL: pg-main.url
+
+  nightly:
+    kind: cron
+    source:
+      github: northwind-labs/storefront
+    build:
+      type: dockerfile
+    command: bin/rails reports:nightly
+    schedule: "0 3 * * *"
+    env:
+      - DATABASE_URL: pg-main.url
+
+  pg-main:
+    kind: postgres
+    version: "17"
+    database: storefront
+    user: storefront
+```
+
+A Fly.io process command replaces the image's `CMD` and keeps its `ENTRYPOINT`; a Cloudgate **Run
+command** works the same way, and runs without a shell. For `&&`, use **Command** `sh` with the
+arguments `-c` and the whole line.
+
+Scheduled work becomes a `cron` Service with a five-field cron expression, read in UTC unless you set
+`timezone`. That covers both a Machine started with `fly machine run --schedule daily` and
+supercronic running in a process group: drop the supercronic group, and give each crontab line its
+own `cron` Service, or a **Schedule** on the Application when the command can run inside the web
+container. See [Workers and cron](/docs/guide/workers-and-cron).
+
+## Replace the release command
+
+Fly.io runs `release_command` in `[deploy]` once, before it updates the Machines. Cloudgate has no
+release step. Put the migration in front of the server in the web Application's run command:
+
+```text
+Command:    sh
+Arguments:  -c
+            bin/rails db:migrate && bin/rails server -b 0.0.0.0 -p 8080
+```
+
+Every replica runs it as it starts, so keep migrations safe to run twice. Or leave the command alone
+and run the migration from the Application's **Shell** tab after each deploy.
+
+## Move the Postgres data
+
+<Steps>
+<Step title="Create PostgreSQL in Cloudgate">
+In the Environment press **Add a database**, choose **PostgreSQL**, name it `pg-main`, set the
+**Database name** and **User**, and deploy it on the same Server. On `web`'s **Variables** tab,
+**Wired variables** > **Link a variable**: `DATABASE_URL` to `pg-main`'s `url`. The value is filled
+in at each deploy, never saved.
+</Step>
+<Step title="Open a port for the restore">
+On `pg-main`'s **Credentials** tab add a port on the **Published ports** card. Saving redeploys the
+database for a few seconds. **From outside the Server** then shows the host and port to use.
+</Step>
+<Step title="Stop writes on Fly.io">
+Scale the app and its workers to zero so nothing writes during the copy:
+
+```bash
+fly scale count 0 -a northwind-shop
+```
+
+</Step>
+<Step title="Dump the Fly database">
+Open a tunnel from your machine to the database, and dump through it in a second terminal.
+
+For **Managed Postgres**, `fly mpg proxy` opens the tunnel; use the address it reports and the
+user and password from the cluster's connection string:
+
+```bash
+fly mpg proxy --cluster <cluster-id>
+pg_dump -Fc --no-acl --no-owner "postgresql://<user>:<password>@localhost:<port>/<database>" > fly.dump
+```
+
+For **unmanaged Fly Postgres** (a Postgres app of your own), `fly proxy` forwards a local port:
+
+```bash
+fly proxy 15432:5432 -a northwind-db
+pg_dump -Fc --no-acl --no-owner "postgresql://postgres:<password>@localhost:15432/<database>" > fly.dump
+```
+
+</Step>
+<Step title="Restore it into Cloudgate">
+
+```bash
+pg_restore --verbose --clean --if-exists --no-acl --no-owner \
+  -h 203.0.113.10 -p 5432 -U storefront -d storefront fly.dump
+```
+
+`--no-owner` and `--no-acl` drop Fly.io's role names, which do not exist in your database.
+</Step>
+<Step title="Close the port">
+Remove the published port once the restore is done, so the database is reachable only from inside
+the Environment again.
+</Step>
+</Steps>
+
+<Callout type="warn" title="Restore replaces the database's contents">
+`--clean` drops the objects the dump contains before recreating them. Restore into a new, empty
+database, and compare the row counts of your main tables with Fly.io before you switch DNS.
+</Callout>
+
+Then schedule dumps of `pg-main` to an S3-compatible Destination: see
+[Backups and restore](/docs/guide/backups).
+
+## Copy files from a Fly volume
+
+A `[[mounts]]` entry gives the app a Fly volume at its `destination`, such as `/data`. On Cloudgate
+the same thing is a volume mount:
+
+1. On `web`'s **Advanced** tab, under **Volumes and mounts**, press **Add a mount**: **Kind**
+   **Volume**, **Mount path** `/data`, **Volume name** `storefront-data`. Deploy once so the volume
+   exists.
+2. Download the files from a Fly.io Machine (before you scale it to zero, or after starting one
+   again):
+
+   ```bash
+   fly ssh sftp get -R /data ./data -a northwind-shop
+   ```
+
+3. Copy the folder to the Server, then into the running container from the Server's **Shell** tab:
+
+   ```bash
+   scp -r ./data root@203.0.113.10:/root/fly-data
+   docker cp /root/fly-data/. "$(docker ps -q --filter name=storefront-web | head -n 1)":/data
+   ```
+
+A volume ties the Application to its Server. If the files are uploads that several Services read, a
+[bucket](/docs/guide/buckets) is the better home, and an app that already writes to Tigris over the S3
+API can usually point at a Cloudgate bucket by changing its endpoint and keys.
+
+## Test before you switch
+
+Press **Deploy** on `web` and each worker. Open the generated `sslip.io` Domain on the **Domains**
+tab and try the paths that matter: sign-in, a page that reads the database, an uploaded file, a
+background job. Read the **Logs** tab or run `cloudgate logs -f` for errors.
+
+## Switch DNS
+
+<Steps>
+<Step title="Lower the TTL a day ahead">
+At your DNS provider, lower the TTL of the records you will change, so the switch spreads quickly.
+</Step>
+<Step title="Add the domain in Cloudgate">
+On `web`'s **Domains** tab press **Add a domain**, enter the host (for example
+`shop.northwind.example`), keep **Serve over HTTPS** on with **Let's Encrypt**, and press **Add
+domain**.
+</Step>
+<Step title="Point the record at the Server">
+On Fly.io the host has `A` and `AAAA` records to the app's addresses, or a `CNAME` to its `fly.dev`
+host. Replace them with the `A` record the console shows, the Server's public address, remove the
+old `AAAA` record so no visitor still reaches Fly.io over IPv6, and press **Check DNS**.
+</Step>
+<Step title="Wait for the certificate">
+Let's Encrypt issues the certificate on the first request after the new record resolves. Keep the
+Fly.io app until traffic has moved, then remove its certificate with `fly certs remove` and delete
+the app.
+</Step>
+</Steps>
+
+See [Domains and HTTPS](/docs/guide/domains).
+
+## Run it in your own cloud instead
+
+Make the Environment's Deploy target an [AWS or Google Cloud account](/docs/guide/cloud-accounts) and
+apply the same Project config. The `dockerfile` builder works there too. Web services, workers and
+cron jobs run on ECS Fargate or Cloud Run, PostgreSQL on RDS or Cloud SQL, and Redis on ElastiCache
+or Memorystore. Cloudgate restores no dump into a cloud database, so load it with
+`pg_restore` from a machine that can reach the RDS or Cloud SQL instance.
+
+## What you cannot bring across
+
+- **One app in many regions.** A Cloudgate Application runs on one Server or in one cloud region.
+- **Machines that stop when idle** and start on the next request. Cloudgate keeps containers
+  running; you pay for the Server, not for each machine's running time.
+- **Fly.io's private network names**, such as `<app>.internal` or `<app>.flycast`. Services in one
+  Cloudgate Environment reach each other at the internal address each one shows; see
+  [Workers, cron services and private web services](/docs/guide/workers-and-cron).
+
+## Related pages
+
+- [Cloudgate compared with Fly.io](/compare/fly-io): where each fits.
+- [Move from Render](/docs/guides/move-from-render), [from Railway](/docs/guides/move-from-railway)
+  and [from Heroku](/docs/guides/move-from-heroku).
+- [Applications](/docs/guide/applications): every builder and source.
+- [Deploy a Rails app](/docs/guides/deploy-rails), [a Django app](/docs/guides/deploy-django) and
+  the other [deploy guides](/docs/guides).
+- [Pricing](/pricing): a flat monthly price counting Servers and Cloud Environments, or
+  [self-host Cloudgate](/self-hosted) for free.
