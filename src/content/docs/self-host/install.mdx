@@ -68,7 +68,7 @@ one tested release, published as a prebuilt download on GitHub. Nothing is clone
 the server. It finds the latest signed version, checks the signature on its checksum file against
 Cloudgate's public key, which the script carries, downloads the version and refuses it if it does
 not match that checksum. It then finds the server's public IPv4 address and hands over to that
-version's `deploy/install.sh`, which does the install into `/opt/cloudgate`. The script is the repository's
+version's own installer, which does the install into `/opt/cloudgate`. The script is the repository's
 [`install.sh`](https://github.com/octabyte-io/cloudgate/blob/main/install.sh); download it with
 `-o install.sh` instead of `| sudo sh` to read it first.
 

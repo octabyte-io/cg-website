@@ -98,7 +98,7 @@ export const competitors: Competitor[] = [
     chooseThem: [
       'You want no servers in the picture at all, not even ones someone else sets up for you.',
       'You rely on add-ons from its marketplace and want them billed in one place.',
-      'You want a platform with a long track record and a large company behind it.',
+      'You want a platform with a long track record and a large company behind it, and its focus on stability over new features suits you.',
     ],
     chooseUs: [
       'You want the apps and the data on machines or cloud accounts you control.',
@@ -118,6 +118,10 @@ export const competitors: Competitor[] = [
       {
         q: 'How is Cloudgate priced compared with Heroku?',
         a: `Cloudgate’s hosted plans are a flat $${starter.price} or $${business.price} a month that counts Servers and Cloud Environments, not apps or members. You pay your server or cloud provider for the machines. See ${pricingLink}.`,
+      },
+      {
+        q: 'Is Heroku still adding new features?',
+        a: 'Not as its focus. In February 2026 Heroku <a href="https://www.heroku.com/blog/an-update-on-heroku/">moved to a sustaining engineering model</a> focused on stability, security, reliability and support rather than new features. Existing customers keep their service and pricing, and Enterprise contracts are no longer offered to new customers.',
       },
       {
         q: 'Do I have to manage servers with Cloudgate?',
@@ -149,7 +153,7 @@ export const competitors: Competitor[] = [
       runs: 'Vercel’s own global network and serverless functions',
       owns: 'Vercel does',
       what: 'Frontends, static sites and serverless functions; long-running processes are not its model',
-      pricing: 'Plans per team member, plus metered usage',
+      pricing: 'Paid plans per deploying team member (viewers are free), plus usage past an included monthly credit',
       mcp: 'Has an MCP server of its own; see Vercel’s docs for what an agent can reach',
       selfHost: 'No. The Next.js framework itself can be self-hosted, for example on Cloudgate',
       databases: 'Through integrations with third-party database providers',
@@ -255,12 +259,12 @@ export const competitors: Competitor[] = [
     summary: 'An open-source, self-hostable platform that deploys apps and databases to your servers.',
     title: 'Cloudgate vs Coolify: self-hosted deployment platforms',
     description:
-      'Cloudgate vs Coolify: both deploy to servers you own. Cloudgate adds AWS and Google Cloud, AI agents with scoped keys over MCP, and a hosted console option.',
+      'Cloudgate vs Coolify: both deploy to servers you own. Cloudgate adds AWS and Google Cloud, AI agents as audited members over MCP, and a hosted console.',
     h1: 'Cloudgate vs Coolify',
     lede: 'Coolify and Cloudgate both put apps and databases on servers you own and can both be self-hosted. They differ in license, in reach beyond your servers, and in how AI agents get in.',
     answer: [
       'Choose Coolify if an open-source license and a large community catalogue matter most to you.',
-      'Choose Cloudgate if you also want to deploy into AWS and Google Cloud’s managed services, give AI agents their own scoped access over MCP, or use a hosted console instead of running one.',
+      'Choose Cloudgate if you also want to deploy into AWS and Google Cloud’s managed services, give each AI agent its own member account, role and audit trail over MCP, or use a hosted console instead of running one.',
     ],
     theirPlace: 'Coolify on your server',
     row: {
@@ -268,7 +272,7 @@ export const competitors: Competitor[] = [
       owns: 'You do',
       what: 'Apps, databases and Docker Compose services on your servers',
       pricing: 'Free to self-host; a paid cloud option runs the dashboard for you',
-      mcp: 'See Coolify’s docs for its API and any MCP support',
+      mcp: 'Has an MCP server built in, reached with an API token; see Coolify’s docs for what an agent can reach',
       selfHost: 'Yes, open source under the Apache License 2.0',
       databases: 'Common databases as containers on your servers',
       previews: 'Preview deployments for pull requests',
@@ -445,7 +449,7 @@ export const competitors: Competitor[] = [
       runs: 'Netlify’s own network, with serverless and edge functions',
       owns: 'Netlify does',
       what: 'Static sites and frontends, with serverless and edge functions; long-running processes are not its model',
-      pricing: 'Free and paid plans, with usage past a plan’s allowance billed or capped',
+      pricing: 'Free and paid plans with a monthly allowance of credits; once it is spent, sites pause until the next month unless you upgrade or, on a paid plan, turn on auto recharge',
       mcp: 'Has an MCP server of its own; see Netlify’s docs for what an agent can reach',
       selfHost: 'No',
       databases: 'Through its own data products and integrations; see Netlify’s docs',
@@ -492,12 +496,12 @@ export const competitors: Competitor[] = [
     summary: 'A self-hostable platform that deploys apps, databases and Compose stacks to your servers with Docker Swarm.',
     title: 'Cloudgate vs Dokploy: self-hosted deployment platforms',
     description:
-      'Cloudgate vs Dokploy: both deploy apps to servers you own with Docker Swarm and Traefik. Cloudgate adds AWS and Google Cloud and AI agents with scoped keys.',
+      'Cloudgate vs Dokploy: both deploy apps to servers you own with Docker Swarm and Traefik. Cloudgate adds AWS and Google Cloud and AI agents as audited members.',
     h1: 'Cloudgate vs Dokploy',
     lede: 'Dokploy and Cloudgate are built on the same pieces: Docker Swarm and Traefik on servers you own, a console on top, and the option to self-host. They differ in license, in reach beyond your servers, and in how AI agents get in.',
     answer: [
       'Choose Dokploy if you want a self-hosted platform whose core is under the Apache License 2.0, and your apps only ever run on your own servers.',
-      'Choose Cloudgate if you also want to deploy into AWS and Google Cloud’s managed services, give AI agents their own scoped access over MCP, or use a hosted console instead of running one.',
+      'Choose Cloudgate if you also want to deploy into AWS and Google Cloud’s managed services, give each AI agent its own member account, role and audit trail over MCP, or use a hosted console instead of running one.',
     ],
     theirPlace: 'Dokploy on your server',
     row: {
@@ -505,7 +509,7 @@ export const competitors: Competitor[] = [
       owns: 'You do',
       what: 'Applications, databases and Docker Compose stacks on your servers',
       pricing: 'Free to self-host; a paid cloud option runs the dashboard for you',
-      mcp: 'See Dokploy’s docs for its API and any MCP support',
+      mcp: 'Has an official MCP server you run beside it with an API key; see Dokploy’s docs for what an agent can reach',
       selfHost: 'Yes. Its core is under the Apache License 2.0; some features are under its own source-available license',
       databases: 'Common databases as containers on your servers, with backups',
       previews: 'Preview deployments for pull requests',
@@ -624,7 +628,7 @@ export const competitors: Competitor[] = [
       what: 'Apps from a Dockerfile or an image, plus one-click apps and databases',
       pricing: 'Free to self-host, with some paid features',
       mcp: 'See CapRover’s docs for its API and any MCP support',
-      selfHost: 'Yes, under the Apache License 2.0 with an appendix of extra terms',
+      selfHost: 'Yes. Its license file is the Apache License 2.0, and its own terms and conditions apply beside it',
       databases: 'Common databases as one-click apps on your servers',
       previews: 'Not built in',
     },
