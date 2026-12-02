@@ -449,7 +449,7 @@ export const competitors: Competitor[] = [
       runs: 'Netlify’s own network, with serverless and edge functions',
       owns: 'Netlify does',
       what: 'Static sites and frontends, with serverless and edge functions; long-running processes are not its model',
-      pricing: 'Free and paid plans with a monthly allowance of credits; once it is spent, sites pause until you add credits or upgrade',
+      pricing: 'Free and paid plans with a monthly allowance of credits; once it is spent, sites pause until the next month unless you upgrade or, on a paid plan, turn on auto recharge',
       mcp: 'Has an MCP server of its own; see Netlify’s docs for what an agent can reach',
       selfHost: 'No',
       databases: 'Through its own data products and integrations; see Netlify’s docs',
