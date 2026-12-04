@@ -1,0 +1,35 @@
+---
+// A session with an AI coding agent, drawn as a terminal window: what you typed, what the agent
+// says, the commands it runs and what they print. Every line is text in the HTML (readable, copyable,
+// indexable); once the window scrolls into view the lines appear in turn (the site's type-on, which
+// reduced motion and no-JS readers see as the finished session). Night surface in both themes.
+interface Line {
+  /** you: your prompt. ai: the agent's words. cmd: a command it runs. out: what it prints. ok: a success line. */
+  k: 'you' | 'ai' | 'cmd' | 'out' | 'ok';
+  t: string;
+}
+interface Props {
+  /** The window bar: the folder and, if it matters, the tool. */
+  title: string;
+  lines: Line[];
+  caption?: string;
+}
+const { title, lines, caption } = Astro.props;
+const who = { you: 'You', ai: 'Agent', cmd: 'Runs', out: 'Output', ok: 'Output' } as const;
+const mark = { you: '›', ai: '●', cmd: '$', out: '', ok: '✓' } as const;
+---
+<figure class="session">
+  <div class="window session-frame">
+    <div class="window-bar"><span class="session-title">{title}</span></div>
+    <div class="session-body" data-play style={`--type-step:${lines.length > 10 ? 90 : 130}ms`}>
+      {lines.map((l, i) => (
+        <p class:list={['ln', `session-${l.k}`]} style={`--i:${i}`}>
+          <span class="visually-hidden">{who[l.k]}: </span>
+          <span class="session-mark" aria-hidden="true">{mark[l.k]}</span>
+          <span class="session-text">{l.t}</span>
+        </p>
+      ))}
+    </div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

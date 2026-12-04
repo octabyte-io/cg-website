@@ -549,6 +549,80 @@
   margin-top: var(--space-3);
 }
 
+/* ---- Agent sessions: a terminal with an AI coding agent (AgentSession.astro) ---- */
+
+.session {
+  margin: var(--space-6) 0;
+}
+.doc-body > .session {
+  max-width: none;
+}
+.session-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-body {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--night-ink);
+}
+.session-body .ln {
+  display: grid;
+  grid-template-columns: 1.4ch 1fr;
+  column-gap: 1ch;
+  margin: 0;
+  max-width: none;
+}
+.session-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.session-mark {
+  color: var(--night-muted);
+}
+.session-you {
+  margin-top: 0.5rem;
+}
+.session-you:first-child {
+  margin-top: 0;
+}
+.session-you .session-mark,
+.session-you .session-text {
+  color: var(--night-brand-hi);
+}
+.session-ai .session-mark {
+  color: var(--night-brand);
+  font-size: 0.7em;
+  line-height: 2.3;
+}
+.session-cmd .session-text {
+  color: var(--code-key);
+}
+.session-out .session-text {
+  color: var(--night-muted);
+}
+.session-ok .session-mark,
+.session-ok .session-text {
+  color: var(--code-str);
+}
+.session figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  max-width: 72ch;
+}
+@media (max-width: 640px) {
+  .session-body {
+    padding: var(--space-4);
+    font-size: var(--text-xs);
+  }
+}
+
 /* ---- Screenshots ---- */
 
 .shot {

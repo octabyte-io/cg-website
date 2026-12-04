@@ -51,6 +51,7 @@ ${planLines}
 
 - [Home](${site.url}/): what Cloudgate is, where it runs, and who it is for
 - [Deploy an app you built with AI](${site.url}/vibe-coding): the three-step path for people new to deploying
+- [Build a website with AI and deploy it](${site.url}/docs/guides/build-and-deploy-a-website-with-ai): the whole path with Claude Code, Cursor, OpenCode or Codex, from an empty folder and a rules file (AGENTS.md) that keeps AI-written code deployable to one prompt that deploys it with cloudgate deploy --new-project
 - [Cloudgate for AI agents](${site.url}/ai-agents): Agents, the MCP endpoint, tools and guard rails
 - [Run open AI models on your own GPUs](${site.url}/ai-models): an AI model served by Ollama, vLLM or llama.cpp on your Server, reserved GPUs, the OpenAI-compatible Gateway with caller Agent keys, and token spend per model and caller
 - [Features](${site.url}/features): ways in, where apps run, and what Cloudgate looks after in production

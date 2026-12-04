@@ -44,6 +44,14 @@ faq:                               # 2-5 real questions, answer first; rendered 
 - `<Screenshot name="servers-list" alt="..." caption="..." />`: a console screenshot from
   `public/docs/screens/` (both themes). `alt` says what is on screen; the caption says what to notice.
   Every screenshot is made from fictional data (the "Northwind Labs" organization).
+- `<Screenshot name="..." src="/docs/guides/x.webp" width={…} height={…} url="localhost:4321" alt="..." />`:
+  an image that is not a console screen (the site a guide builds, for example), the same in both
+  themes, in a browser frame.
+- `<AgentSession title="..." lines={[{ k: 'you', t: '...' }, …]} caption="..." />`: a session with an
+  AI coding agent drawn as a terminal. `k` is `you` (the prompt), `ai` (the agent's words), `cmd` (a
+  command it runs), `out` (what it prints) or `ok` (a success line). Lines are text in the HTML and
+  appear in turn once in view (reduced motion shows them at once). Keep commands and output true to
+  the product; say in the caption when wording depends on the tool.
 - `<Callout type="note|tip|warn|limit" title="...">`: `warn` for anything that cannot be undone or
   costs money; `limit` for what Cloudgate does not do, or a role, plan or licence gate.
 - `<Badge tone="plain|brand|live|warn">` inline, for example in a table cell.
