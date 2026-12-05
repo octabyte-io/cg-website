@@ -57,6 +57,47 @@ const looked = [
   },
 ];
 
+const builtGuides = [
+  {
+    href: '/docs/guides/deploy-a-vibe-coded-app',
+    t: 'How to deploy a vibe-coded app',
+    d: 'One command uploads your app\'s folder; Cloudgate builds it and gives it an https address.',
+  },
+  {
+    href: '/docs/guides/deploy-lovable-and-bolt-apps',
+    t: 'Deploy a Lovable or Bolt app to your own server',
+    d: 'Sync the project to GitHub, connect the repository, and every change you prompt goes live.',
+  },
+  {
+    href: '/docs/guides/deploy-with-claude-code-and-cursor',
+    t: 'Let Claude Code or Cursor deploy your app over MCP',
+    d: 'Your agent deploys, reads the build log and checks the app is up, with its own key and limits.',
+  },
+];
+
+const liveGuides = [
+  {
+    href: '/docs/guides/add-a-database-to-a-vibe-coded-app',
+    t: 'Add a database to a vibe-coded app',
+    d: 'Keep your data when the app leaves localhost: PostgreSQL beside it, or SQLite on a volume.',
+  },
+  {
+    href: '/blog/keep-api-keys-safe-in-a-vibe-coded-app',
+    t: 'How to keep API keys safe in a vibe-coded app',
+    d: 'Secret keys stay on the server, out of git and out of your AI tool\'s reach.',
+  },
+  {
+    href: '/blog/vibe-coded-app-production-checklist',
+    t: 'Is my vibe-coded app ready for production?',
+    d: 'Sixteen checks, from secrets and backups to HTTPS, before you share the address widely.',
+  },
+  {
+    href: '/docs/guides/roll-back-a-broken-deploy',
+    t: 'What to do when your AI breaks your app',
+    d: 'Roll back to the version that worked in seconds, then find the cause in the logs.',
+  },
+];
+
 const faq = [
   {
     q: 'Do I need to know about servers to use Cloudgate?',
@@ -238,7 +279,64 @@ const faq = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="looked">
+  <section class="section" aria-labelledby="guides">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="guides">Is there a step-by-step guide?</h2>
+        <p class="lede">
+          Yes. Starting from an empty folder, follow the guide below from your first prompt to a
+          live address. If your app already exists, or it is already online, pick the guide for
+          where you are.
+        </p>
+      </div>
+      <div class="guides" data-reveal-stagger="80">
+        <article class="feature" data-spotlight>
+          <div class="art path" aria-hidden="true">
+            <span class="node">Empty folder</span>
+            <span class="wire"><span>rules file</span></span>
+            <span class="node">Your website</span>
+            <span class="wire"><span>cloudgate deploy</span></span>
+            <span class="node gate"><span class="live">Live</span></span>
+          </div>
+          <h3>
+            <span class="slice" aria-hidden="true"></span>
+            <a class="feature-link" href="/docs/guides/build-and-deploy-a-website-with-ai">How to build a website with AI and put it online</a>
+          </h3>
+          <p>
+            Pick an AI coding agent such as Claude Code, Cursor or OpenCode, give it a short rules
+            file so the code it writes runs on a server, and build the site in small prompts. Then
+            the same agent deploys it to Cloudgate with one command and tells you the address.
+          </p>
+          <p class="small">
+            Nine steps, with a tab for your tool where they differ. It ends with your own domain,
+            your API keys set safely and an undo button for bad changes.
+          </p>
+          <span class="read" aria-hidden="true">Read the guide</span>
+        </article>
+
+        <div class="guide-groups">
+          <div class="group">
+            <h3>Already built your app?</h3>
+            <ul class="guide-list">
+              {builtGuides.map((g) => (
+                <li><a href={g.href}>{g.t}</a><span>{g.d}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Once it is online</h3>
+            <ul class="guide-list">
+              {liveGuides.map((g) => (
+                <li><a href={g.href}>{g.t}</a><span>{g.d}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="looked">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2 id="looked">What does Cloudgate look after for me?</h2>
@@ -297,9 +395,6 @@ const faq = [
         ))}
       </dl>
       <p class="more">
-        Starting from an empty folder? Follow <a href="/docs/guides/build-and-deploy-a-website-with-ai">how to build a website with AI and put it online</a>,
-        from Claude Code, Cursor or OpenCode to a live address. Already built it? Read
-        <a href="/docs/guides/deploy-a-vibe-coded-app">how to deploy a vibe-coded app, step by step</a>.
         See <a href="/features">everything Cloudgate does, in detail</a>. Made it with
         Next.js? Follow the <a href="/docs/guides/deploy-nextjs">step-by-step Next.js deploy guide</a>, or
         see <a href="/compare/vercel">how Cloudgate differs from Vercel</a>.
@@ -307,7 +402,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="ai">
+  <section class="section" aria-labelledby="ai">
     <div class="wrap split ai">
       <div class="stack" data-reveal>
         <h2 id="ai">Can my AI do the deploying too?</h2>
@@ -346,7 +441,7 @@ const faq = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="cost">
+  <section class="section band" aria-labelledby="cost">
     <div class="wrap split cost">
       <div class="stack" data-reveal>
         <h2 id="cost">What will it cost me?</h2>
@@ -362,6 +457,7 @@ const faq = [
             Projects and Environments are not counted.
           </p>
           <p><a class="text-link" href="/pricing">Compare Cloudgate plans</a></p>
+          <p><a class="text-link" href="/blog/how-much-does-it-cost-to-host-a-vibe-coded-app">What hosting a vibe-coded app costs, host by host</a></p>
         </div>
       </div>
       <div class="panel bill" aria-hidden="true" data-reveal data-reveal-delay="120" data-spotlight>
@@ -749,13 +845,15 @@ const faq = [
 
   /* Small node-and-wire diagrams */
   .push,
+  .path,
   .wired {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
   }
-  .art.push {
+  .art.push,
+  .art.path {
     display: flex;
     min-height: 0;
     margin: 0;
@@ -794,6 +892,118 @@ const faq = [
   .wired .wire span {
     font-family: var(--font-mono);
     color: var(--ink-2);
+  }
+
+  /* ---- Step-by-step guides: one featured, the rest a plain list ---- */
+  .guides {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .feature {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(180deg, var(--brand), var(--line) 70%) border-box;
+    border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 var(--panel-top);
+    min-width: 0;
+    position: sticky;
+    top: 6rem;
+  }
+  .feature h3 {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    font-size: var(--text-xl);
+    text-wrap: balance;
+  }
+  .feature h3 .slice {
+    flex: none;
+    transform: translateY(0.1em);
+  }
+  .feature-link {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* The whole card opens the guide; the heading stays the link's accessible name. */
+  .feature-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .feature-link:focus-visible {
+    outline: none;
+  }
+  .feature:has(.feature-link:focus-visible) {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+  .feature p {
+    color: var(--ink-2);
+  }
+  .feature .small {
+    color: var(--muted);
+  }
+  .read {
+    justify-self: start;
+    color: var(--brand);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    transition: color var(--dur-press) var(--ease-out);
+  }
+  .feature:hover .read {
+    color: var(--brand-hi);
+    text-decoration-color: currentColor;
+  }
+  .art.path {
+    margin: 0;
+  }
+  .path .wire span {
+    font-family: var(--font-mono);
+  }
+  .guide-groups {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .group h3 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+  .guide-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .guide-list li {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .guide-list a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .guide-list a:hover {
+    color: var(--brand);
+    text-decoration-color: currentColor;
+  }
+  .guide-list span {
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
 
   /* ---- Looked after: bento ---- */
@@ -1104,12 +1314,14 @@ const faq = [
   }
   @media (max-width: 900px) {
     .how,
-    .routes {
+    .routes,
+    .guides {
       grid-template-columns: 1fr;
       gap: var(--space-6);
     }
     .done,
-    .route:first-child {
+    .route:first-child,
+    .feature {
       position: static;
     }
     .toast {
@@ -1126,7 +1338,8 @@ const faq = [
     .t5 .art {
       grid-row: auto;
     }
-    .route {
+    .route,
+    .feature {
       padding: var(--space-5);
     }
     .route .code {
@@ -1140,13 +1353,15 @@ const faq = [
     .urlbar {
       font-size: var(--text-xs);
     }
-    .art.push {
+    .art.push,
+    .art.path {
       flex-direction: column;
       align-items: flex-start;
       gap: 0;
       padding-block: var(--space-4);
     }
-    .push .wire {
+    .push .wire,
+    .path .wire {
       flex: none;
       width: 0;
       min-width: 0;
@@ -1155,7 +1370,8 @@ const faq = [
       border-top: 0;
       border-left: 2px dashed var(--line-strong);
     }
-    .push .wire span {
+    .push .wire span,
+    .path .wire span {
       left: 0.75rem;
       bottom: auto;
       top: 50%;
