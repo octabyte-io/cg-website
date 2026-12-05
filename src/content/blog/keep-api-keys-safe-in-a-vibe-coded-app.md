@@ -8,8 +8,10 @@ published: '2026-11-30'
 topic: guides
 related:
   - { href: '/docs/guides/deploy-a-vibe-coded-app', title: 'How to deploy a vibe-coded app' }
+  - { href: '/blog/vibe-coded-app-production-checklist', title: 'Is my vibe-coded app ready for production? A checklist' }
   - { href: '/docs/guide/environment-variables', title: 'Environment variables and secrets' }
   - { href: '/docs/mcp/guard-rails', title: 'The guard rails every Agent works inside' }
+  - { href: '/docs/guides/deploy-with-claude-code-and-cursor', title: 'Deploy with Claude Code and Cursor over MCP' }
   - { href: '/security', title: 'Security at Cloudgate' }
   - { href: '/vibe-coding', title: 'Deploy an app you built with AI' }
 faq:
@@ -280,3 +282,5 @@ does not help, because the key may already be copied. Then:
 - Let your AI deploy with its own limits: [connect an AI client over MCP](/docs/mcp/connect).
 - Building with Next.js? [Deploy a Next.js app to your own server](/docs/guides/deploy-nextjs).
 - Coming from Vercel? See [Cloudgate vs Vercel](/compare/vercel).
+- Built it in Lovable or Bolt? [Deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps).
+- Before launch: [is my vibe-coded app ready for production? A checklist](/blog/vibe-coded-app-production-checklist).

@@ -9,6 +9,7 @@ topic: guides
 related:
   - { href: '/docs/guide/compose-stacks', title: 'Compose stacks: deploy, edit and back up' }
   - { href: '/docs/guide/backups', title: 'Backups and restore' }
+  - { href: '/docs/guide/destinations', title: 'Add an S3-compatible backup destination' }
   - { href: '/self-hosted', title: 'Self-hosted Cloudgate on your own server' }
   - { href: '/docs/guides/add-a-database-to-a-vibe-coded-app', title: 'Add a database to a vibe-coded app' }
   - { href: '/compare', title: 'How Cloudgate compares' }

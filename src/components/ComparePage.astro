@@ -73,6 +73,20 @@ const guide = moveGuide[c.id];
             step by step.
           </p>
         )}
+        {c.id === 'netlify' && (
+          <p class="move">
+            Moving a site from Netlify? Read how to <a href="/docs/guides/deploy-nextjs">deploy a
+            Next.js app</a> or <a href="/docs/guides/deploy-lovable-and-bolt-apps">a Lovable or Bolt
+            app</a> to your own server.
+          </p>
+        )}
+        {c.group === 'self' && (
+          <p class="move">
+            Trying Cloudgate on your own server? Read how to <a href="/docs/self-host/install">install
+            self-hosted Cloudgate with one command</a>, and <a
+            href="/blog/how-cloudgate-keeps-self-hosted-upgrades-safe">how its upgrades stay safe</a>.
+          </p>
+        )}
       </div>
     </div>
   </section>

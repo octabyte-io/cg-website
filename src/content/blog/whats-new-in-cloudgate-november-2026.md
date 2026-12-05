@@ -67,23 +67,23 @@ The **Get started** wizard is for someone who built an app, often with an AI too
 - **Your own domain (0.3.9).** Typing your own domain shows the DNS record to make, with **Check DNS** beside it.
 - **A Getting started checklist (0.3.15).** A new Organization's home lists the first steps, get a Server, deploy a first app, then your own domain, a teammate and alerts, and ticks each one from what you really have. On the Hosted instance the Server step buys a Server in place, and every Buy form now opens with **Cheapest** picked.
 
-[Deploy an app you built with AI](/vibe-coding) walks through it.
+[Deploy an app you built with AI](/vibe-coding) explains the idea, and [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app) walks through it step by step.
 
 ## Running apps day to day
 
 - **A Config files tab (0.3.11)** lists the files a Template ships, such as an app's settings file, and edits them where the stack runs, with **Restart to apply**. No SSH needed.
 - **Expand any file editor (0.3.10)** to fill the window, with **Save**, **Discard** and a line that says whether the YAML is valid.
-- **A Domain says when its certificate is issued (0.3.11)**: issuing, valid until a date, or not issued yet, read from what the address really serves.
+- **A Domain says when its certificate is issued (0.3.11)**: issuing, valid until a date, or not issued yet, read from what the address really serves. [Domains, TLS and CDN](/docs/guide/domains) covers the states.
 - **A MongoDB 8 warning (0.3.9)** says before you deploy when the host's kernel will stop MongoDB 8 from starting, and how to fix it.
 - **Help & support (0.3.12)** is a page in the console with the guides on this site and the support address.
-- **A Compose stack's Volume backups tab (0.3.13)** backs up the whole stack in one run, every named volume under one moment, and restores a moment whole. **Stop the stack while it runs** starts on when a service runs a PostgreSQL, MySQL, MariaDB or MongoDB image.
+- **A Compose stack's Volume backups tab (0.3.13)** backs up the whole stack in one run, every named volume under one moment, and restores a moment whole. **Stop the stack while it runs** starts on when a service runs a PostgreSQL, MySQL, MariaDB or MongoDB image. [How to back up a Docker Compose stack](/blog/back-up-a-docker-compose-stack) walks through a run and a restore.
 - **A Compose Service may leave its file unnamed (0.3.13)**: each deploy then finds `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml`. Cloudgate also reads a repository's config from `cloudgate.yml`, and so does the CLI from 0.1.2.
-- **Bought Servers get a page and a tab (0.3.14)**: on the Hosted instance, a Bought Servers page lists every one with its stage, size and price, and each Bought Server's own tab lists its Server backups, with **Back up now** and **Restore**.
+- **Bought Servers get a page and a tab (0.3.14)**: on the Hosted instance, a Bought Servers page lists every one with its stage, size and price, and each Bought Server's own tab lists its Server backups, with **Back up now** and **Restore**. See [buy a Server in the console](/docs/guide/bought-servers).
 - **Wrap lines (0.3.14)**: a file editor scrolls sideways again so YAML indentation reads as written, and a switch under it turns wrapping on.
 
 ## Agents that deploy, with guard rails
 
-Since 0.2.0 an Organization can have **Agents**: members an AI tool acts as, each with its own role, grants and keys, reached at your console's address followed by `/mcp`. Every call an Agent makes is in the audit log, allowed or refused, and stored secrets are masked out of every result. From 0.3.14 an Agent can also read a granted Service's container metrics, and its Runtime log once its **Can read runtime logs** switch is on, which is off by default. [Cloudgate for AI agents](/ai-agents) explains what an Agent can and cannot do.
+Since 0.2.0 an Organization can have **Agents**: members an AI tool acts as, each with its own role, grants and keys, reached at your console's address followed by `/mcp`. Every call an Agent makes is in the audit log, allowed or refused, and stored secrets are masked out of every result. From 0.3.14 an Agent can also read a granted Service's container metrics, and its Runtime log once its **Can read runtime logs** switch is on, which is off by default. [Cloudgate for AI agents](/ai-agents) explains what an Agent can and cannot do, and [deploy with Claude Code and Cursor](/docs/guides/deploy-with-claude-code-and-cursor) connects one step by step.
 
 ## What to do when you upgrade
 
