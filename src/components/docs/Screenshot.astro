@@ -15,22 +15,33 @@ interface Props {
   url?: string;
   /** Load at once (the first screenshot above the fold). */
   eager?: boolean;
+  /** Not a console screen: one image under public/ (the same in both themes), drawn in a browser
+      frame. Give its path from the site root, with `width` and `height`; `name` is then only a label. */
+  src?: string;
+  width?: number;
+  height?: number;
 }
-const { name, alt, caption, url, eager = false } = Astro.props;
+const { name, alt, caption, url, eager = false, src, width: w, height: h } = Astro.props;
 
 type Entry = { name: string; route?: string; width: number; height: number };
 const manifestPath = path.join(process.cwd(), 'public/docs/screens/manifest.json');
 const manifest: Entry[] = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : [];
 const entry = manifest.find((e) => e.name === name);
-const exists = fs.existsSync(path.join(process.cwd(), `public/docs/screens/${name}-dark.webp`));
-const width = entry?.width ?? 2000;
-const height = entry?.height ?? 1250;
+const exists = src
+  ? fs.existsSync(path.join(process.cwd(), 'public', src))
+  : fs.existsSync(path.join(process.cwd(), `public/docs/screens/${name}-dark.webp`));
+const width = w ?? entry?.width ?? 2000;
+const height = h ?? entry?.height ?? 1250;
 const route = url ?? (entry?.route ? `cloudgate.octabyte.app${entry.route.replace(/\[[^\]]+\]/g, '…')}` : 'cloudgate.octabyte.app');
 ---
 <figure class="shot" data-reveal>
-  <div class="window ui shot-frame">
+  <div class:list={['window', src ? 'browser' : 'ui', 'shot-frame']}>
     <div class="window-bar"><span class="shot-url">{route}</span></div>
-    {exists ? (
+    {exists && src ? (
+      <button class="shot-zoom" type="button" aria-label={`Enlarge screenshot: ${alt}`} data-zoom>
+        <img class="shot-img" src={src} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      </button>
+    ) : exists ? (
       <button class="shot-zoom" type="button" aria-label={`Enlarge screenshot: ${alt}`} data-zoom>
         <img class="shot-img shot-img--dark" src={`/docs/screens/${name}-dark.webp`} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
         <img class="shot-img shot-img--light" src={`/docs/screens/${name}-light.webp`} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />

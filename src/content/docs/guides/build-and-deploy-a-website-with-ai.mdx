@@ -1,0 +1,538 @@
+---
+title: How to build a website with AI and put it online
+seoTitle: How to build a website with AI and deploy it
+description: Build any website with Claude Code, Cursor, OpenCode or another AI agent, from an empty folder to a live HTTPS address on your own server, step by step.
+lede: Pick an AI coding agent, give it a short rules file so the code it writes can run on a server, build the site in small prompts, then let the same agent deploy it to Cloudgate with one command. This guide covers every step, from installing the tool to your own domain.
+section: guides
+updated: '2026-12-04'
+order: 0.4
+navTitle: Build and deploy with AI
+badges: ['Hosted and self-hosted', 'Claude Code, Cursor, OpenCode and more']
+howto:
+  name: Build a website with an AI coding agent and deploy it with Cloudgate
+  steps:
+    - { name: 'Pick an AI coding agent', text: 'Choose an agent that can edit files and run commands in a folder on your computer: Claude Code, Cursor, OpenCode or Codex. A chat window that only answers in text makes you copy every file by hand.' }
+    - { name: 'Set it up in a new folder', text: 'Install Node.js 22 or newer and git, make an empty folder for the site, run git init and open the agent in that folder.' }
+    - { name: 'Choose a stack that deploys easily', text: 'Ask for Next.js when the site needs a server, forms or sign-in, or Astro or Vite for a site of pages. Both build with npm run build and start with npm start.' }
+    - { name: 'Write the rules file', text: 'Save AGENTS.md (CLAUDE.md for Claude Code) with the rules that make the code deployable: listen on PORT or 3000 on 0.0.0.0, keep secrets in environment variables, keep .env out of git.' }
+    - { name: 'Prompt the first version', text: 'Describe who the site is for, its pages, its look and what it must not do. Ask the agent for a plan first, then let it build and run the site locally.' }
+    - { name: 'Build in small steps', text: 'Ask for one change at a time, check it in the browser, and commit each working step with git so you can go back.' }
+    - { name: 'Check it is ready to deploy', text: 'Ask the agent to run npm run build and npm start, open the site on port 3000 and check the rules file, the start script and .gitignore.' }
+    - { name: 'Deploy it to Cloudgate', text: 'Get a Server in the console, then paste the prompt from the Getting started checklist into your agent. It installs the CLI, logs in, runs cloudgate deploy --new-project and tells you the address.' }
+    - { name: 'Add keys, a domain and an undo button', text: 'Set each secret with cloudgate vars set, add your own domain on the Domains tab, and turn on snapshots on the Rollbacks tab so a broken change can be rolled back.' }
+faq:
+  - { q: 'Can I build a website with AI if I cannot code?', a: 'Yes. An AI coding agent such as Claude Code, Cursor or OpenCode writes and runs the code while you describe what you want and check the result in your browser. It helps to learn a few words (folder, terminal, git commit, environment variable), and a short rules file keeps the code it writes deployable.' }
+  - { q: 'Which AI tool is best for building a website?', a: 'Any agent that can edit files and run commands in your project folder. Claude Code and OpenCode work in the terminal, Cursor is a code editor with an agent built in, and Codex comes from OpenAI. OpenCode can use models from many providers, local ones included. They all deploy to Cloudgate the same way, with <code>cloudgate deploy</code>.' }
+  - { q: 'Can the AI deploy the website for me?', a: 'Yes. The Getting started checklist in the Cloudgate console has a prompt to paste into your agent: it installs the CLI, logs in while you approve a code, runs <code>cloudgate deploy --new-project</code> and tells you the address. For later changes you can give the agent its own Agent in Cloudgate over MCP, with a role, a grant to one Service and an audit log.' }
+  - { q: 'Do I need GitHub to deploy an AI-built website?', a: 'No. <code>cloudgate deploy</code> uploads the folder itself, leaving out <code>.git</code>, every <code>.env</code> file and what <code>.gitignore</code> lists. Git on your computer is still worth it to undo a bad change, and you can switch the app to deploy from a GitHub repository later.' }
+  - { q: 'How much does it cost to host a website built with AI on Cloudgate?', a: 'Your plan plus your server, nothing per visit. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial, and a server bought in the console is billed on top at the price shown before you buy. Self-hosting Cloudgate is free. The AI tool is billed by its own maker.' }
+---
+
+You can build almost any website with an AI coding agent today: a landing page, a portfolio, a
+shop front, a booking tool, a dashboard. The part most tutorials skip is what happens next, when the
+site has to leave your laptop. This guide goes the whole way: choose the tool, set it up, give it the
+rules that make its code run on a server, build the site in small steps, and deploy it to
+[Cloudgate](/vibe-coding) so it runs on a server that is yours, at an HTTPS address you can share.
+
+It works the same with Claude Code, Cursor, OpenCode, Codex or any other agent that can edit files
+and run commands. Where a step differs by tool, pick your tool's tab.
+
+## The whole path, in short
+
+1. Pick an AI coding agent that works in a folder on your computer.
+2. Set it up in a new, empty folder with git.
+3. Choose a stack that deploys easily: Next.js for an app, Astro or Vite for a site of pages.
+4. Save a rules file (`AGENTS.md`) so the code it writes can run on a server.
+5. Prompt the first version: ask for a plan, then let it build.
+6. Build in small steps, checking each one in the browser and committing it with git.
+7. Ask the agent to check the site is ready to deploy.
+8. Deploy it: paste one prompt from the Cloudgate console into the agent.
+9. Add your API keys, your own domain and an undo button.
+
+Expect an afternoon for a first site. Most of it is steps 5 and 6, and they are the fun part.
+
+## Which AI coding tool should I use?
+
+Use an **AI coding agent**: a tool that edits the files in a folder on your computer and runs
+commands there, such as starting the site or installing a package. A chat window that only answers in
+text can write the same code, but then you copy every file by hand and paste every error back.
+
+| Tool | What it is | Good to know |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/overview) | Anthropic's agent, in the terminal, a desktop app or your editor | Needs a paid Claude plan or an Anthropic Console account. Reads `CLAUDE.md`. |
+| [Cursor](https://cursor.com) | A code editor with an agent built in | Good if you like to see the files and the diff in an editor. Reads `AGENTS.md` and its own rules. |
+| [OpenCode](https://opencode.ai) | An open-source agent for the terminal | Works with models from many providers, including models you run yourself. `/init` writes an `AGENTS.md`. |
+| [Codex](https://developers.openai.com/codex) | OpenAI's agent, in the terminal and editor | Reads `AGENTS.md`. Its prompt from the Cloudgate console is the same as for the others. |
+
+Any other agent that can run commands follows the same steps: Windsurf, GitHub Copilot's agent mode,
+Gemini CLI and others. The model matters less than the habits in this guide: a clear brief, a rules
+file, small steps and git.
+
+Built the site in Lovable, Bolt, v0 or Replit instead? Those builders write the code for you in the
+browser. Get the code into a folder or onto GitHub and follow
+[deploy a Lovable or Bolt app](/docs/guides/deploy-lovable-and-bolt-apps) from there.
+
+## What you need before you start
+
+- **A computer** with macOS, Windows or Linux, and a terminal. On Windows, every command here also
+  runs in WSL.
+- **Node.js 22 or newer.** It runs most website tools and the Cloudgate CLI. Check with
+  `node --version`; install it from [nodejs.org](https://nodejs.org/en/download).
+- **git**, to save each working version. Check with `git --version`; get it from
+  [git-scm.com](https://git-scm.com/downloads).
+- **An account for your AI tool.** Each one bills on its own; Cloudgate does not resell them.
+- **A Cloudgate account**, only at step 8. The [Hosted instance](https://cloudgate.octabyte.app/sign-up)
+  has a 30-day free trial (a card is needed to start it), or [self-host Cloudgate](/self-hosted) for
+  free.
+
+## Set up your AI agent in a new folder
+
+Make an empty folder for the site and turn it into a git repository. Every example here uses a
+bakery site called `juniper-rye`; use your own name, in lower case with hyphens.
+
+```bash
+mkdir juniper-rye
+cd juniper-rye
+git init
+```
+
+Then open your agent in that folder:
+
+<Tabs group="ai-tool">
+<Tab label="Claude Code">
+
+Install it once, then start it in the folder. The first start opens your browser to sign in.
+
+```bash
+# macOS, Linux and WSL
+curl -fsSL https://claude.ai/install.sh | bash
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+
+claude
+```
+
+Prefer not to use a terminal? The Claude desktop app runs Claude Code too. See
+[Claude Code's setup page](https://code.claude.com/docs/en/setup) for Homebrew, WinGet and the
+system requirements.
+
+</Tab>
+<Tab label="Cursor">
+
+Download Cursor from [cursor.com](https://cursor.com), sign in, and choose **Open project** on the
+`juniper-rye` folder. Open the agent panel and talk to it there. Cursor's own terminal (the
+**Terminal** menu) runs in the same folder, so commands the agent runs and the ones you type end up
+in the same place.
+
+</Tab>
+<Tab label="OpenCode">
+
+Install OpenCode with the one-line command on [opencode.ai](https://opencode.ai), then start it in
+the folder:
+
+```bash
+opencode
+```
+
+Type `/connect` to choose a model provider and paste its key. OpenCode works with many providers,
+including models you run yourself. Its **plan** agent only reads and suggests, and its **build**
+agent changes files; press Tab to switch between them.
+
+</Tab>
+<Tab label="Other agents">
+
+Start the agent in the `juniper-rye` folder, the way its documentation says. What matters is that it
+can create files there and run commands such as `npm install`, `npm run dev` and, later,
+`cloudgate deploy`. If it asks to approve each command, approve the ones in this guide as they come.
+
+</Tab>
+</Tabs>
+
+## Choose a stack that deploys easily
+
+Tell the agent which framework to use instead of letting it pick. Two choices cover almost every
+website, and both build and start the same way on Cloudgate: `npm run build`, then `npm start`.
+
+| Your site | Ask for | Why |
+|---|---|---|
+| Pages people read: a landing page, a portfolio, a menu, docs | **Astro**, or **Vite** with React | Fast, simple and cheap to run. Ask for a `start` script that serves the built files. |
+| Something people use: forms, sign-in, a database, payments, an API | **Next.js** | Pages and server code in one app. `next start` listens on port 3000, the port Cloudgate expects. |
+| A backend in Python | **FastAPI** or **Django** | Follow the [FastAPI](/docs/guides/deploy-fastapi) or [Django](/docs/guides/deploy-django) guide for the start command. |
+
+Cloudgate builds the folder with [Nixpacks](/docs/guide/applications) by default: it reads
+`package.json`, installs the packages, runs the `build` script and starts the app with the `start`
+script. No Dockerfile is needed. If your project has one, Cloudgate can use it instead.
+
+## Give the agent a rules file
+
+Coding agents read a rules file in the project's root before they work: `AGENTS.md` for Cursor,
+OpenCode and Codex, and `CLAUDE.md` for Claude Code. A few lines there prevent most of the reasons a
+site that works on your laptop fails on a server. Save this as `AGENTS.md` in the folder, or ask the
+agent to create it:
+
+```text
+# Rules for this project
+
+## About the site
+Juniper & Rye, a neighbourhood bakery. One page for now: what we bake, opening hours, where we are.
+Plain, warm and fast. Works on phones first.
+
+## Stack
+- Astro with plain CSS. No other framework unless I ask.
+- Node 22. npm only.
+
+## So it deploys
+- `npm run build` builds the site and `npm start` serves it.
+- The server listens on 0.0.0.0, on the port in the PORT variable, or 3000 when PORT is not set.
+- If the site has no server of its own, `npm start` serves the built folder (for example with the
+  `serve` package) on that host and port.
+- Every key, password and address that differs between my laptop and the server comes from an
+  environment variable. List each one, without its value, in `.env.example`.
+- Never write a secret into the code, and never put one in a variable whose name starts with
+  PUBLIC_, NEXT_PUBLIC_ or VITE_: those end up in the browser.
+- `.gitignore` lists node_modules, the build folder (dist, .next or build), .env and .env.*.
+- No code calls localhost for a database or another service; read its address from a variable.
+
+## How we work
+- Make one change at a time and tell me how to check it.
+- Run the site and fix errors yourself before you say you are done.
+- Never delete files or rewrite git history without asking.
+```
+
+For **Claude Code**, add a `CLAUDE.md` holding the single line `@AGENTS.md`: Claude Code reads that
+file into `CLAUDE.md`, so every tool works from the same rules. In **Cursor** you can also keep rules
+in its project rules settings. In **OpenCode**, `/init` writes an `AGENTS.md` from the project; add
+the rules above to it.
+
+<Callout type="tip" title="Why each rule is there">
+  Cloudgate sends visitors to port 3000 in the container unless you change it, so the app has to
+  listen there, on every network address (`0.0.0.0`), not only on `localhost`. Your `.env` file is
+  never uploaded when you deploy, so every secret has to be read from a variable you set in
+  Cloudgate. And values in `NEXT_PUBLIC_`, `VITE_` and `PUBLIC_` variables are written into the
+  JavaScript every visitor downloads. [How to keep API keys safe in a vibe-coded app](/blog/keep-api-keys-safe-in-a-vibe-coded-app)
+  has the long version.
+</Callout>
+
+## Prompt the first version
+
+A good first prompt says who the site is for, what is on it, how it should look and feel, and what
+done means. Ask for a plan before any code: most agents have a plan mode that only reads and
+proposes (Claude Code, Cursor and OpenCode all do), and a plan is quicker to correct than a finished
+site.
+
+```text
+Read AGENTS.md. Then plan, without writing code yet, a one-page website for Juniper & Rye, a
+neighbourhood bakery on Alder Street.
+
+It needs: a header with the name and an "Order for pickup" button; a short headline about bread
+baked before sunrise; today's bakes as four items with a name, a one-line description and a price;
+opening hours (7 am to 3 pm, closed Mondays); the address with a link to a map.
+
+Look: warm and simple, a deep green with a soft yellow, large clear headings, generous spacing.
+Phones first.
+
+Done means: npm run build and npm start work, the page passes an accessibility check for
+contrast and alt text, and nothing is loaded from other websites except the map link.
+```
+
+Read the plan, change what you do not like ("use a two-column layout on desktop", "no carousel"),
+then tell it to build. It creates the project, installs the packages and starts a local preview:
+
+<AgentSession
+  title="juniper-rye, your AI agent"
+  lines={[
+    { k: 'you', t: 'The plan looks good. Build it, then start it so I can see it.' },
+    { k: 'ai', t: 'Creating an Astro project with plain CSS, following AGENTS.md.' },
+    { k: 'cmd', t: 'npm create astro@latest . -- --template minimal --no-git --install' },
+    { k: 'ok', t: 'Project ready, dependencies installed' },
+    { k: 'ai', t: 'Writing src/pages/index.astro, src/styles/site.css and the four bakes.' },
+    { k: 'ai', t: 'Adding a start script that serves dist on PORT or 3000, and .env.example.' },
+    { k: 'cmd', t: 'npm run build' },
+    { k: 'ok', t: '1 page(s) built in 640ms' },
+    { k: 'cmd', t: 'npm run dev' },
+    { k: 'out', t: 'Local  http://localhost:4321/' },
+    { k: 'ai', t: 'The site is running at http://localhost:4321. Check the header, the bakes and the hours on a narrow window too.' },
+  ]}
+  caption="What a first build looks like in a terminal agent. The exact commands and wording depend on your tool and model."
+/>
+
+Open the address it gives you. Here is one first version of the bakery site from that prompt:
+
+<Screenshot
+  name="ai-website-first-version"
+  src="/docs/guides/ai-website-first-version.webp"
+  width={2160}
+  height={1350}
+  url="localhost:4321"
+  alt="A bakery home page: the name Juniper & Rye, the headline Slow bread, baked before sunrise, two buttons, an opening-hours card and four of today's bakes with prices"
+  caption="One result of the first prompt. Yours will differ: the next prompts are where you make it your own."
+/>
+
+## Build the rest in small steps
+
+The biggest difference between a site that keeps working and one that falls apart after a few
+prompts is the size of each step. Ask for one change, look at it, and save it.
+
+1. **One change per prompt.** "Add an Our story section under the bakes, three short paragraphs and
+   one photo placeholder" works better than "make the site better".
+2. **Look before you go on.** Check the change in the browser, on a narrow window too. If something
+   is off, say exactly what: "the price wraps under the name on phones".
+3. **Commit what works.** When a step is good, save it with git, or ask the agent to:
+
+```bash
+git add -A
+git commit -m "Add the Our story section"
+```
+
+If a later prompt makes a mess, `git restore .` throws away the changes since the last commit, and
+the agent can start that step again.
+
+Prompts that work well along the way:
+
+| When | Ask |
+|---|---|
+| Something is broken | "The page is blank and the terminal shows this error: … Find the cause and fix it, then run the build." |
+| It looks off | "On a 390px wide screen the header buttons overlap. Fix the layout for small screens only." |
+| You want a form | "Add a contact form that emails me through Resend. Read RESEND_API_KEY from the environment and add it to .env.example." |
+| You need data | "Store orders in PostgreSQL. Read the address from DATABASE_URL. No SQLite file." |
+| Before you trust it | "Review the code for secrets, inputs that are not checked, and anything that only works on my laptop." |
+
+Need a database? Ask for PostgreSQL read from `DATABASE_URL` from the start. Cloudgate runs the
+database beside your app and fills that variable in for you:
+[add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app) shows how,
+and what to do about a SQLite file.
+
+## Check it is ready to deploy
+
+Before the first deploy, ask the agent to check its own work against the rules file. This prompt
+catches most first-deploy failures while they are still easy to fix:
+
+```text
+Check this project is ready to deploy to a server:
+1. Run npm run build, then npm start with PORT unset, and open http://localhost:3000.
+2. Check the server listens on 0.0.0.0 and on PORT when it is set.
+3. Check .gitignore lists node_modules, the build folder, .env and .env.*.
+4. List every environment variable the code reads, check each is in .env.example, and check none
+   of them is a secret in a PUBLIC_, NEXT_PUBLIC_ or VITE_ variable.
+5. Search for localhost and for anything that looks like a key in the code.
+Tell me what you fixed and what I need to set on the server.
+```
+
+Keep the list of variables it gives you: you set those in Cloudgate in a later step.
+
+## Deploy the website to Cloudgate
+
+Cloudgate runs the site on a **Server**, a machine that is yours: one you buy in the console, or a
+server you already rent. On it, your site is a **Project** with an **Environment** called
+`production` and an Application called `web`. One command makes all three from your folder and
+deploys it.
+
+<Steps>
+<Step title="Sign up and get a Server">
+
+Create an account on the [Hosted instance](https://cloudgate.octabyte.app/sign-up). The Organization
+home opens on the **Getting started** checklist. Its first step, **Get a Server**, suggests the
+**Closest** and the **Cheapest** place and size for you, with **Cheapest** picked: press **Buy this
+Server** and wait until it is ready, usually a few minutes. A server you buy is billed at once, even
+during the trial, at the price shown before you buy.
+
+Already rent a server? Choose **Use my own machine**: Cloudgate makes a key and gives you one
+command to paste into it. Any Ubuntu machine you reach over SSH works. See
+[Servers](/docs/guide/servers).
+
+<Screenshot name="getting-started-server" alt="The Get a Server step of the Getting started checklist, with a Closest and a Cheapest suggestion and a Buy this Server button" caption="The checklist picks the cheapest place and size. Other places and sizes are one click away." />
+
+</Step>
+<Step title="Copy the prompt for your AI agent">
+
+The next step, **Deploy your first app**, opens on the **With your AI agent** tab. It holds a prompt
+made for your console's address; press the copy button.
+
+<Screenshot name="getting-started-checklist" alt="The Getting started checklist with Deploy your first app opened on the With your AI agent tab, showing a four-line prompt and a copy button" caption="The prompt names your console's own address, so the agent logs in to the right place. This capture is from a self-hosted console; on the Hosted instance it names cloudgate.octabyte.app." />
+
+This is the prompt on the Hosted instance:
+
+```text
+Deploy this app to Cloudgate.
+1. If `cloudgate` is not installed, run `npm install -g @octabyte-io/cloudgate`.
+2. Run `cloudgate login --instance https://cloudgate.octabyte.app` and wait while I approve the code in my browser.
+3. Run `cloudgate deploy --new-project <this folder's name> --no-input`.
+4. Tell me the address it prints. If it fails, read `cloudgate logs --deployment <id>` and fix the build.
+```
+
+</Step>
+<Step title="Paste it into your agent and approve the login">
+
+Paste the prompt into the agent, in the site's folder. It installs the
+[Cloudgate CLI](/cli), then runs `cloudgate login`, which prints an address and a code. Open the
+address, check that the code matches, and press **Approve**. The CLI keeps its key in your system's
+keychain, so you do this once per computer.
+
+<Screenshot name="device-approval" alt="The console page that approves a cloudgate login, showing the code and an Approve button" caption="Approve only a code you have just asked for." />
+
+</Step>
+<Step title="Let it deploy and read you the address">
+
+The agent runs `cloudgate deploy --new-project juniper-rye --no-input`. Without asking anything, that
+makes the Project, its `production` Environment on your Server and a `web` Application, writes a
+small `cloudgate.yaml` describing them, uploads the folder, builds it and prints the address:
+
+<AgentSession
+  title="juniper-rye, your AI agent"
+  lines={[
+    { k: 'cmd', t: 'cloudgate deploy --new-project juniper-rye --no-input' },
+    { k: 'ok', t: 'Created Project juniper-rye, its Environment production deploying to fra-1' },
+    { k: 'ok', t: 'Wrote cloudgate.yaml: one web app, built from this folder' },
+    { k: 'out', t: 'Uploading 38 files, 412 KB…' },
+    { k: 'out', t: '…the build log…' },
+    { k: 'ok', t: 'web: Deployment Xq7Tn2LwP9aRk4sVb1cHd done in 1m 12s' },
+    { k: 'out', t: 'Address  https://app-k3x9qe-7c2f1a-203-0-113-10.sslip.io' },
+    { k: 'ai', t: 'Deployed. Your site is live at https://app-k3x9qe-7c2f1a-203-0-113-10.sslip.io' },
+  ]}
+  caption="The free sslip.io address is served over HTTPS with a Let's Encrypt certificate on a Server with a public address."
+/>
+
+If the build fails, the agent reads the log with `cloudgate logs --deployment <id>`, fixes the cause
+and deploys again, as the prompt told it to. You can read the same log on the Application's
+**Deployments** tab in the console.
+
+</Step>
+</Steps>
+
+What the upload leaves out: `.git/`, everything `.gitignore` lists, and every `.env` file except
+`.env.example`. The folder is now linked to the Project, so from here on a plain `cloudgate deploy`
+in it ships the next version, uploading only the files that changed.
+
+Rather type the commands yourself? The **From your terminal** tab has the same steps for you to run:
+
+```bash
+npm install -g @octabyte-io/cloudgate
+cloudgate login --instance https://cloudgate.octabyte.app
+cd juniper-rye
+cloudgate deploy --new-project juniper-rye
+```
+
+More about each command, and the errors it can give, in the [CLI reference](/docs/cli/commands#deploy-a-new-project-in-one-command).
+For the console route, where you make the Project and the Application by hand, follow
+[deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app).
+
+## Add your keys, your domain and an undo button
+
+Three things turn the first deploy into a site you can rely on.
+
+**Your API keys.** The `.env` file stayed on your laptop, on purpose. Set each variable from the
+list the agent gave you, then deploy again so the site picks them up. The folder is a Project folder,
+so name the Service with `--service web`:
+
+```text
+$ cloudgate vars set --service web RESEND_API_KEY
+Value for RESEND_API_KEY (hidden):
+✓ Set RESEND_API_KEY on web in production. Run cloudgate deploy to pick it up.
+
+$ cloudgate deploy
+```
+
+Values are encrypted at rest and never printed again; `cloudgate vars list --service web` shows only
+which names are set. Let your agent run `vars set` only for values that are not secret: a secret you
+type at the hidden prompt never passes through the agent. See
+[environment variables](/docs/guide/environment-variables).
+
+**Your own domain.** On the Application's **Domains** tab press **Add a domain** and type your
+host, such as `www.juniperandrye.com`. Create the `A` record the console shows at your DNS provider
+and press **Check DNS**. Cloudgate gets the Let's Encrypt certificate and renews it by itself. See
+[Domains and HTTPS](/docs/guide/domains).
+
+<Screenshot name="application-add-domain-dialog" alt="The Add a domain dialog with a field for your own host and a Generate one for me button" caption="Type your own host, or generate a free sslip.io address." />
+
+**An undo button.** On the Application's **Rollbacks** tab, turn on **Capture a snapshot on every
+successful Deployment** and press **Save changes**. When a change breaks the live site, press
+**Roll back** on the last version that worked: it comes back without a rebuild while you and the
+agent fix the change. [Roll back a broken deploy](/docs/guides/roll-back-a-broken-deploy) walks
+through the whole recovery.
+
+<Screenshot name="application-rollbacks" alt="The Rollbacks tab of an Application, with the snapshot switch and a list of earlier versions, each with a Roll back button" caption="Turn snapshots on before you need them." />
+
+## Ship every change after that
+
+From now on the loop is short: prompt a change, check it locally, commit it, deploy it.
+
+```text
+Add a "Closed for the holidays, 24 to 26 December" banner at the top of the page. Run the build.
+If it passes, commit it with a short message and run cloudgate deploy. Tell me when it is live.
+```
+
+`cloudgate status --service web` shows the site, its address and its latest Deployment, and
+`cloudgate logs --service web -f` follows what the site prints while it runs: the place to look, or
+to send your agent, when a page shows an error.
+
+### Let the agent deploy with its own key
+
+Running the CLI, the agent acts as you: the key `cloudgate login` saved can do anything your
+account can. Once the site is live, you can give the agent an **Agent** of its own in Cloudgate
+instead and connect it over MCP: a role, a grant to only the `web` Service, its own key, every call
+in the audit log, and stored secrets masked in everything it reads. It can deploy, read the build
+log, check health and open previews, and nothing else.
+
+Create it under **Settings** > **Agents** > **Create an Agent**, with the **Operator** role and only
+`web` ticked under **Access**, and put its key in the `CLOUDGATE_AGENT_KEY` environment variable
+where you start your tool. The **Connect** panel then gives the configuration for Claude Code,
+VS Code, Cursor and Codex CLI.
+
+<Screenshot name="agent-connect" alt="The Connect panel for an Agent, with tabs for Claude Code, VS Code, Cursor, Codex CLI and any other client" caption="The configuration reads the key from an environment variable, so it never sits in the file." />
+
+OpenCode has no tab of its own. Use the panel's **Any other client** address and header in
+OpenCode's [remote MCP server](https://opencode.ai/docs/mcp-servers/) format, in `opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "cloudgate": {
+      "type": "remote",
+      "url": "https://cloudgate.octabyte.app/mcp",
+      "oauth": false,
+      "headers": {
+        "Authorization": "Bearer {env:CLOUDGATE_AGENT_KEY}"
+      }
+    }
+  }
+}
+```
+
+On a self-hosted console, use its own address plus `/mcp`. Every step, with prompts and safety
+habits, is in [let Claude Code or Cursor deploy your app over MCP](/docs/guides/deploy-with-claude-code-and-cursor),
+and the guard rails are on [Cloudgate for AI agents](/ai-agents).
+
+## What goes wrong, and how to fix it
+
+| What you see | Usually | Fix |
+|---|---|---|
+| The build fails with "no start command" | `package.json` has no `start` script | Ask the agent to add one that serves the site on `0.0.0.0` and `PORT` or 3000, then deploy again. |
+| The build is done but the address shows an error | The app listens on another port, or only on `localhost` | Ask the agent to follow the port rule in `AGENTS.md`, or change **Container port** under **Advanced** > **Routing**. |
+| A feature works locally but not online | A variable from `.env` was not set in Cloudgate | `cloudgate vars set --service web NAME`, then `cloudgate deploy`. |
+| A changed `NEXT_PUBLIC_` or `VITE_` value does not show | Those are written in at build time | Deploy again after setting it. |
+| The upload is slow or huge | `node_modules` or the build folder is not in `.gitignore` | Add them, or list them in a `.cloudgateignore`. The CLI warns above 100 MB. |
+| `deploy --new-project` refuses to start | No ready Server yet, several Servers, or a `cloudgate.yaml` already in the folder | Wait for the Server to be ready, add `--server <name>`, or run plain `cloudgate deploy`. |
+
+Paste the error into the agent with "find the cause and fix it, then deploy again": it reads the
+same build log you do. [What goes wrong on a first deploy](/docs/guides/deploy-a-vibe-coded-app#what-goes-wrong-on-a-first-deploy)
+and [CLI troubleshooting](/docs/cli/troubleshooting) have more.
+
+## What does it cost?
+
+Your Cloudgate plan plus your server, never per visit or per gigabyte. On the Hosted instance the
+**Starter** plan is $15 a month for 3 Servers, after a 30-day free trial. A server bought in the
+console is billed on top at the price shown before you buy; a server you already rent costs what
+your provider charges. Self-hosting Cloudgate is free. Your AI tool is billed separately by its
+maker. See [Cloudgate pricing](/pricing), and
+[how much it costs to host a vibe-coded app](/blog/how-much-does-it-cost-to-host-a-vibe-coded-app)
+for the same app priced on several platforms.
+
+## Where to go next
+
+- Before you share the address widely, go through the [production checklist for vibe-coded apps](/blog/vibe-coded-app-production-checklist).
+- Add a real database with backups: [add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app).
+- Get told when the site stops answering: [Monitoring](/docs/guide/monitoring).
+- Building with Next.js? The [Next.js deploy guide](/docs/guides/deploy-nextjs) covers build-time variables and databases.
+- Started in Lovable or Bolt? [Deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps).
+- See the whole picture for people who build with AI: [Cloudgate for vibe coding](/vibe-coding).
