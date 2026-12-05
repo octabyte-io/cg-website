@@ -207,7 +207,7 @@ lists what was left on the machine; turning traces on and off again retries.
 ## Read runtime and access logs
 
 - **Runtime log**: a Service's **Logs** tab shows what it writes. Dock it to keep it open as you move around.
-- **Access log**: **Requests** in the rail, or a Service's **Requests** tab, lists each request Traefik answered. It needs the **Access log** switch on that Server's Settings tab.
+- **Access log**: **Requests** in the rail, or a Service's **Requests** tab, lists each request Traefik answered (see [Requests and the access log](/docs/guide/requests)). It needs the **Access log** switch on that Server's Settings tab.
 
 ## What can an Agent read from monitoring?
 
@@ -237,6 +237,9 @@ on the Service, which members have. Server sampling is for owners and admins.
 
 - [Notifications](/docs/guide/notifications): choose where Incidents and threshold breaches go.
 - [Servers](/docs/guide/servers): request metrics, request logging and a Server's Telemetry tab.
+- [Requests and the access log](/docs/guide/requests): every HTTP request a Server answered.
+- [Roll back a broken deploy](/docs/guides/roll-back-a-broken-deploy) when a release raises the
+  Error rate.
 - [Domains](/docs/guide/domains): the hosts Uptime checks and Error rate work on.
 - [Agents](/docs/guide/agents): what an Agent can read from health and metrics.
 - [Troubleshooting](/docs/help/troubleshooting) and [all Cloudgate features](/features).

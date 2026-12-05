@@ -10,8 +10,11 @@ related:
   - { href: '/docs/guides/deploy-a-vibe-coded-app', title: 'How to deploy a vibe-coded app, step by step' }
   - { href: '/vibe-coding', title: 'Cloudgate for vibe coding' }
   - { href: '/docs/guide/backups', title: 'Backups and restore' }
+  - { href: '/docs/guides/add-a-database-to-a-vibe-coded-app', title: 'Add a database to a vibe-coded app' }
   - { href: '/docs/guide/monitoring', title: 'Monitoring, uptime and traces' }
+  - { href: '/docs/guides/roll-back-a-broken-deploy', title: 'Roll back a broken deploy' }
   - { href: '/docs/mcp/guard-rails', title: 'Guard rails for AI agents' }
+  - { href: '/blog/keep-api-keys-safe-in-a-vibe-coded-app', title: 'How to keep API keys safe in a vibe-coded app' }
 faq:
   - { q: 'Is a vibe-coded app safe to put in production?', a: 'It can be, once it passes a few checks the AI does not do for you. The five that block a launch: no secret in the code or the browser, every data request checked on the server, inputs validated on the server, backups that run off the machine and restore, and HTTPS. Security research has found flaws in about 45% of AI-generated code, so check before real users arrive.' }
   - { q: 'What is the most common security hole in vibe-coded apps?', a: 'Data that anyone can read. The app checks who you are in the browser, but the database or API behind it answers anyone who asks. In Supabase that is a table without Row Level Security. Test it by opening the app logged out, and logged in as a second account, and asking for the first account''s data.' }
@@ -100,7 +103,9 @@ code is not enough: it is still in git history and in every copy someone made.
 
 **On Cloudgate:** `cloudgate deploy` never uploads `.env` or `.env.*` files (only `.env.example`).
 You set each value with `cloudgate vars set NAME`, which asks for it without showing it. Values are
-encrypted at rest and masked in the console. See [environment variables](/docs/guide/environment-variables).
+encrypted at rest and masked in the console. See [environment variables](/docs/guide/environment-variables),
+and [how to keep API keys safe in a vibe-coded app](/blog/keep-api-keys-safe-in-a-vibe-coded-app) for
+the whole routine.
 
 ### 2. Is every data request checked on the server?
 
@@ -169,7 +174,8 @@ provider, for development.
 
 **On Cloudgate:** add PostgreSQL, MySQL, MariaDB, MongoDB, Redis or libSQL next to the app on the
 same Server, and link its address into the app as `DATABASE_URL`. The value is filled in at deploy
-and never saved in your code. See [databases](/docs/guide/databases).
+and never saved in your code. See [databases](/docs/guide/databases), or follow
+[add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app) step by step.
 
 ### 8. Do backups run off the machine, and has a restore worked?
 
@@ -180,7 +186,8 @@ a hope, not a backup.
 **On Cloudgate:** add an S3-compatible bucket (AWS S3, Cloudflare R2, Wasabi, MinIO) as a
 **Destination**, then on the database's **Backups** tab add a schedule and press **Run now**. Each
 dump lists a **Restore** button; volumes and whole Compose stacks have their own **Volume backups**
-tab. Restore one into a copy before launch day. See [backups and restore](/docs/guide/backups).
+tab. Restore one into a copy before launch day. See [backups and restore](/docs/guide/backups) and
+[add a backup destination](/docs/guide/destinations).
 
 ### 9. Can a bad release be undone in a minute?
 
@@ -191,7 +198,8 @@ worked, not "until the AI finds the fix".
 **On Cloudgate:** on the Application's **Rollbacks** tab, turn on **Capture a snapshot on every
 successful Deployment**. From then on, **Roll back** on any earlier version brings it back without a
 rebuild. Turn it on before you need it: only Deployments made while it is on can be rolled back to.
-See [deployments and rollbacks](/docs/guide/deployments).
+See [deployments and rollbacks](/docs/guide/deployments), or the step-by-step guide to
+[roll back a broken deploy](/docs/guides/roll-back-a-broken-deploy).
 
 ### 10. Does a health check guard each release?
 
@@ -263,7 +271,8 @@ only to the apps it works on, every action recorded, and no way to read your sec
 and a grant to only the Services it may touch, and connect it over MCP. Every call is a row in the
 audit log, stored secrets are replaced with `••••••` in everything it reads, it is limited to 10
 writes and 120 reads a minute, and it can ask for a Plan but never apply one. See
-[guard rails for AI agents](/docs/mcp/guard-rails).
+[guard rails for AI agents](/docs/mcp/guard-rails), and
+[deploy with Claude Code and Cursor](/docs/guides/deploy-with-claude-code-and-cursor) to connect one.
 
 ## Can your AI tool run this checklist for you?
 

@@ -36,7 +36,8 @@ named `orders-db` on the Server `fra-1`, and the `web` Application that reads it
 - Link a PostgreSQL, MySQL or Redis Output (`url`, `host`, `password` and more) to another
   Service's variables.
 - Use a database you already run in the cloud, as given.
-- Schedule dumps to a Destination and restore one: see [Backups and restore](/docs/guide/backups).
+- Schedule dumps to a [backup Destination](/docs/guide/destinations) and restore one: see
+  [Backups and restore](/docs/guide/backups).
 
 ## Which engines can you run?
 
@@ -403,7 +404,9 @@ Project config kept in a repository describes the database: remove it from the c
 
 ## Related pages
 
-- [Backups and restore](/docs/guide/backups): scheduled dumps, cloud retention, Destinations.
+- [Backups and restore](/docs/guide/backups): scheduled dumps, cloud retention, and
+  [S3-compatible backup Destinations](/docs/guide/destinations).
+- [Add a database to a vibe-coded app](/docs/guides/add-a-database-to-a-vibe-coded-app), step by step.
 - [Environment variables and secrets](/docs/guide/environment-variables), including wired
   variables.
 - [The Project config and Plans](/docs/guide/project-config), which create cloud databases.

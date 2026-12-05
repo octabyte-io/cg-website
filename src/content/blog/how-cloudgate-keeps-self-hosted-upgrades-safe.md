@@ -8,8 +8,10 @@ published: '2026-11-26'
 topic: engineering
 related:
   - { href: '/docs/self-host/install', title: 'Install and upgrade a self-hosted Cloudgate' }
+  - { href: '/docs/self-host/instance-settings', title: 'Self-hosted instance settings after install' }
   - { href: '/self-hosted', title: 'Self-host Cloudgate on your own server' }
   - { href: '/security', title: 'Security at Cloudgate' }
+  - { href: '/blog/back-up-a-docker-compose-stack', title: 'How to back up a Docker Compose stack' }
   - { href: '/blog/whats-new-in-cloudgate-november-2026', title: "What's new in Cloudgate: November 2026" }
 faq:
   - { q: 'How does the Cloudgate installer check that a version is genuine?', a: 'Each published version carries a signature on its checksum file, made with Octabyte''s signing key. The install script holds the public key and checks the signature with <code>ssh-keygen -Y verify</code> before it downloads the version. A missing or failing signature stops the run with nothing changed.' }

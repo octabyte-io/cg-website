@@ -8,8 +8,10 @@ published: '2026-11-30'
 topic: comparisons
 related:
   - { href: '/docs/guides/deploy-a-vibe-coded-app', title: 'How to deploy a vibe-coded app, step by step' }
+  - { href: '/docs/guides/build-and-deploy-a-website-with-ai', title: 'How to build a website with AI and put it online' }
   - { href: '/pricing', title: 'Cloudgate pricing' }
   - { href: '/compare/vercel', title: 'Cloudgate vs Vercel' }
+  - { href: '/docs/guides/move-from-vercel', title: 'Move an app from Vercel to Cloudgate' }
   - { href: '/vibe-coding', title: 'Cloudgate for people who build with AI' }
   - { href: '/docs/guide/bought-servers', title: 'Buy a Server in the console' }
 faq:
@@ -152,8 +154,10 @@ Match the host to where the app is:
 
 If your app is on Vercel today and needs a backend or database, [Cloudgate vs Vercel](/compare/vercel)
 covers the split, and [moving a Next.js app from Vercel](/docs/guides/move-from-vercel) shows the
-steps. [Cloudgate vs Render](/compare/render) and [Cloudgate vs Railway](/compare/railway) cover the
-others.
+steps. [Cloudgate vs Render](/compare/render), [Cloudgate vs Railway](/compare/railway),
+[Cloudgate vs Netlify](/compare/netlify) and [Cloudgate vs Fly.io](/compare/fly-io) cover the others, and
+[moving from Fly.io](/docs/guides/move-from-fly-io) has its own guide. Built the app in Lovable or
+Bolt? See [deploy a Lovable or Bolt app to your own server](/docs/guides/deploy-lovable-and-bolt-apps).
 
 ## Are AI API costs part of the hosting bill?
 
