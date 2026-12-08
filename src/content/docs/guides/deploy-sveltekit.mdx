@@ -1,0 +1,265 @@
+---
+title: Deploy a SvelteKit app
+seoTitle: How to deploy SvelteKit to your own server
+description: Deploy a SvelteKit app to your own server, AWS or Google Cloud. Switch to adapter-node, set Node 22.17 or later, link PostgreSQL, fix form actions, add HTTPS.
+lede: Cloudgate runs SvelteKit as a Node server built with adapter-node, on a Server you own or in your AWS or Google Cloud account. Switch the adapter, add a start script and a Node version, and Nixpacks builds the rest.
+section: guides
+updated: '2026-12-08'
+order: 7
+navTitle: SvelteKit
+badges: ['Server, AWS and Google Cloud', 'Console and CLI']
+howto:
+  name: Deploy a SvelteKit app with Cloudgate
+  steps:
+    - { name: 'Switch to adapter-node', text: 'Install @sveltejs/adapter-node and pass adapter() to the sveltekit plugin in vite.config.js, in place of adapter-auto.' }
+    - { name: 'Add a start script and a Node version', text: 'In package.json, add "start": "node build" and set engines.node to ">=22.17", which SvelteKit 3 needs.' }
+    - { name: 'Add an Application', text: 'In the Environment, press Add an Application, name it web, pick the Server and set its source to your repository.' }
+    - { name: 'Deploy', text: 'Keep Nixpacks, press Deploy and follow the Deployment log. Nixpacks runs npm run build, then npm run start.' }
+    - { name: 'Link a database', text: 'Add a PostgreSQL database and link DATABASE_URL on web to its url Output, then deploy again.' }
+    - { name: 'Add your domain', text: 'Add your host on the Domains tab with Let''s Encrypt and create the A record it shows.' }
+faq:
+  - { q: 'Which SvelteKit adapter do I use on my own server?', a: 'Use <code>@sveltejs/adapter-node</code>. It builds a standalone Node server into <code>build/</code> that you start with <code>node build</code>. <code>adapter-auto</code>, the default in a new project, only detects hosting platforms such as Vercel or Netlify, so on your own server it builds nothing you can run.' }
+  - { q: 'Which Node.js version does SvelteKit need?', a: 'SvelteKit 3 needs Node 22.17 or later. Nixpacks uses Node 18 unless you ask, so set <code>"engines": { "node": ">=22.17" }</code> in <code>package.json</code>. Nixpacks then picks Node 24, and the Deployment log shows the version it chose.' }
+  - { q: 'Why do my form actions fail with "Cross-site POST form submissions are forbidden"?', a: 'SvelteKit compares the request with the origin it thinks it serves, which it builds from the <code>Host</code> header and <code>https</code>. Over HTTPS on Cloudgate that matches. If the app answers on plain <code>http</code>, set <code>ORIGIN</code> to the exact address, such as <code>http://10.0.0.5.sslip.io</code>, or set <code>PROTOCOL_HEADER=x-forwarded-proto</code>.' }
+  - { q: 'Can I keep server routes, form actions and SSR?', a: 'Yes. adapter-node runs your whole app as one long-running Node process in a container, so load functions, <code>+server</code> routes, form actions and hooks run as they do on your laptop. Prerendered pages are served as files by the same server.' }
+  - { q: 'Do I need a Dockerfile?', a: 'No. Nixpacks and Railpack both treat a SvelteKit app as a Node server: they run the <code>build</code> script and then the <code>start</code> script. Choose Dockerfile on the Build card only if you already have one.' }
+---
+
+A SvelteKit app on Cloudgate is an [Application](/docs/guide/applications) of kind `web`: Cloudgate
+builds an image from your code, runs `node build` in a container and routes your Domains to it
+through Traefik. The examples deploy `web` in `storefront` / `production` on the Server `fra-1`,
+with a PostgreSQL database `pg-main`. They use SvelteKit 3, released in October 2026, where the
+SvelteKit settings live in `vite.config.js`.
+
+## What you need
+
+- A SvelteKit app with the usual `build` script (`vite build`).
+- A [Server](/docs/guide/servers) that has finished its setup, or a
+  [Cloud account](/docs/guide/cloud-accounts) for AWS or Google Cloud.
+- A Project and Environment, and your code in git or in a folder for the [CLI](/docs/cli).
+
+## Switch to adapter-node
+
+A new SvelteKit project uses `adapter-auto`, which recognises hosting platforms such as Vercel and
+Netlify. Your own server is not one of them, so swap in
+[`adapter-node`](https://svelte.dev/docs/kit/adapter-node), which builds a standalone Node server:
+
+```bash
+npm install -D @sveltejs/adapter-node
+npm uninstall @sveltejs/adapter-auto
+```
+
+```js
+// vite.config.js
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [sveltekit({ adapter: adapter() })],
+});
+```
+
+On SvelteKit 2, the same `adapter()` goes in `svelte.config.js` under `kit.adapter` instead.
+
+## Add a start script and a Node version
+
+`npm run build` writes the server to `build/`. Give `package.json` a `start` script that runs it,
+and the Node version SvelteKit 3 needs:
+
+```json
+{
+  "scripts": {
+    "build": "vite build",
+    "start": "node build"
+  },
+  "engines": {
+    "node": ">=22.17"
+  }
+}
+```
+
+Both lines matter. Without `start` there is no command to run, and the build fails with no start
+command found. Without `engines`, Nixpacks builds with Node 18, which SvelteKit 3 does not support.
+
+## How Cloudgate builds a SvelteKit app
+
+**Nixpacks**, the default builder, sees `package.json`, installs with the package manager your
+lockfile names (npm, pnpm, Yarn or Bun), runs `npm run build` and starts the app with
+`npm run start`. It recognises `@sveltejs/kit` and does not treat the app as a static single-page
+site, so your server code runs. For `>=22.17` it picks Node 24, its newest release that fits. The
+Deployment log prints that plan before it builds.
+
+**Railpack** behaves the same way for SvelteKit and defaults to Node 22. Choose it on the **Build**
+card if you want a version you can pin.
+
+## Listen on the right port
+
+adapter-node listens on port 3000 on every interface (`0.0.0.0`) unless `PORT` and `HOST` say
+otherwise. That matches the default **Container port** (**Advanced** > **Routing**), so there is
+nothing to set. Cloudgate does not set `PORT` on a Server. To use another port, change the
+**Container port** and set `PORT` to the same number.
+
+## Deploy from the console
+
+<Steps>
+<Step title="Add the Application">
+Open `storefront` / `production`, then **Services** > **Add an Application**. Name it `web` and
+choose the Server `fra-1`.
+</Step>
+<Step title="Set its source">
+On the **Source** card press **Change source** and pick the repository and **Branch**. Turn on
+**Deploy automatically** to build on every push.
+</Step>
+<Step title="Set variables">
+On the **Variables** tab press **Add variables**, write the app's own keys, one `KEY=value` per
+line, and press **Save variables**.
+<Screenshot name="application-variables" alt="The Variables tab of the web Application, with its variables masked and the Wired variables card below" caption="Variables are one block of KEY=value lines; wired variables sit in their own card." />
+</Step>
+<Step title="Deploy">
+Press **Deploy** and follow the Deployment log, then open the `sslip.io` Domain.
+</Step>
+</Steps>
+
+## Deploy with the CLI
+
+Make the Application in the console first, then from the app's folder:
+
+```bash
+npm install -g @octabyte-io/cloudgate
+cloudgate login
+cloudgate link
+cloudgate deploy
+cloudgate status     # the Service, its Domains and the latest Deployment
+```
+
+A new SvelteKit project's `.gitignore` already leaves out `node_modules`, `build` and
+`.svelte-kit`, so the upload stays small. In CI, set `CLOUDGATE_KEY` to a Personal key and run
+`npx @octabyte-io/cloudgate deploy --project storefront --env production --service web`. See
+[CI recipes](/docs/cli/ci).
+
+## Read variables at runtime
+
+SvelteKit 3 reads variables you declare in `src/env.ts`. A variable is read when the server
+starts unless you mark it `static: true`, which bakes its value into the build:
+
+```ts
+// src/env.ts
+import { defineEnvVars } from '@sveltejs/kit/env';
+
+export const variables = defineEnvVars({
+  DATABASE_URL: {},
+});
+```
+
+```ts
+// src/lib/server/db.ts
+import { DATABASE_URL } from '$app/env/private';
+```
+
+Keep secrets and connection strings dynamic, so they are read from the container's environment and
+never written into the built files. A `static` value only changes when the app is built again. A `.env` file is not
+read in production; use the **Variables** tab. See the
+[SvelteKit environment variables docs](https://svelte.dev/docs/kit/environment-variables), and
+[Environment variables](/docs/guide/environment-variables) for how Cloudgate stores them.
+
+## Add a PostgreSQL database
+
+Press **Add a database**, choose **PostgreSQL**, name it `pg-main` and deploy it on the same Server.
+On `web`'s **Variables** tab, **Wired variables** > **Link a variable**: name `DATABASE_URL`,
+Service `pg-main`, Output `url`. Deploy `web`. Drizzle, Prisma, Kysely and `postgres` all take the
+URL as it is:
+
+```ts
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { DATABASE_URL } from '$app/env/private';
+
+export const db = drizzle(postgres(DATABASE_URL));
+```
+
+Cloudgate has no release command. Run migrations once from the Application's **Shell** tab
+(`npx drizzle-kit migrate`, `npx prisma migrate deploy`), or put them in front of `node build` in
+the start script and keep them safe to run twice. See [Databases](/docs/guide/databases) for MySQL,
+MongoDB and Redis.
+
+## Form actions, client addresses and uploads behind Traefik
+
+Traefik sits in front of the app, which changes three things a SvelteKit app cares about.
+
+- **Form actions.** SvelteKit rejects a POST whose origin does not match the one it serves, which it
+  builds from the `Host` header and `https`. Over HTTPS, the default for a Domain on a public
+  Server, that matches. If the app answers on plain `http` (an `sslip.io` Domain on a private
+  Server, for example), set `ORIGIN` to that exact address or `PROTOCOL_HEADER=x-forwarded-proto`.
+- **The client's address.** `event.getClientAddress()` returns Traefik's address unless you set
+  `ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=1`, for the one proxy in front of the app.
+- **Request size.** adapter-node refuses a request body over 512 KB. For larger uploads, set
+  `BODY_SIZE_LIMIT`, such as `10M`, and store the files in a [bucket](/docs/guide/buckets) rather
+  than the container, which every deploy replaces.
+
+## Add a health route
+
+Add a route that answers 200:
+
+```ts
+// src/routes/health/+server.ts
+export const GET = () => new Response('ok');
+```
+
+Then add an Uptime check for `/health` on the **Health** tab. See
+[Monitoring and logs](/docs/guide/monitoring).
+
+## Add your domain with HTTPS
+
+On the **Domains** tab press **Add a domain**, enter your host, keep **Serve over HTTPS** on with
+**Let's Encrypt**, and create the `A` record the console shows. Traefik terminates TLS and passes
+the `Host` header through, so SvelteKit sees your domain. See [Domains and HTTPS](/docs/guide/domains).
+
+## Deploy SvelteKit to AWS or Google Cloud
+
+In a Cloud Environment, describe the app in the [Project config](/docs/guide/project-config) and
+apply the Plan:
+
+```yaml
+services:
+  web:
+    kind: web
+    size: small
+    source:
+      github: northwind-labs/web
+    build:
+      type: nixpacks
+    port: 3000
+    env:
+      - DATABASE_URL: pg-main.url
+
+  pg-main:
+    kind: postgres
+    version: "18"
+```
+
+AWS runs it on ECS Fargate with RDS; Google Cloud on Cloud Run with Cloud SQL, where Cloud Run sets
+`PORT` itself, which adapter-node picks up. Set `ORIGIN` to the app's public address if form actions
+are refused there.
+
+## Common errors
+
+- **No start command could be found.** `package.json` has no `start` script. Add
+  `"start": "node build"`, or set **Advanced** > **Runtime** > **Run command**.
+- **The build stops on the Node version.** Nixpacks chose Node 18. Set `engines.node` to `>=22.17`
+  and check the version at the top of the Deployment log.
+- **`Cannot find module '/app/build'`.** The app still uses `adapter-auto` or `adapter-static`, so
+  `build/` holds no server. Switch to adapter-node.
+- **Cross-site POST form submissions are forbidden.** The origin does not match; see
+  [Form actions](#form-actions-client-addresses-and-uploads-behind-traefik) above.
+- **413 on an upload.** Raise `BODY_SIZE_LIMIT`.
+- **502 Bad Gateway.** The app listens on another port. Match `PORT` and the **Container port**.
+
+## Related pages
+
+- [Applications](/docs/guide/applications): sizes, replicas, mounts and the run command.
+- [Deploy a Node.js and Express app](/docs/guides/deploy-express), [a Next.js app](/docs/guides/deploy-nextjs),
+  and every other [deploy guide](/docs/guides).
+- [Move from Vercel](/docs/guides/move-from-vercel) if the app runs there today, and
+  [Cloudgate compared with Netlify](/compare/netlify) and [with Vercel](/compare/vercel).
+- [The CLI](/cli): deploy a folder from your terminal.
