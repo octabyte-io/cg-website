@@ -7,7 +7,7 @@ lede: The console is one frame around every screen. The rail on the left takes y
 section: guide
 group: Deploy
 order: 1
-updated: '2026-11-30'
+updated: '2026-12-10'
 badges: ['Every member', 'Hosted and self-hosted']
 faq:
   - { q: 'How do I search the Cloudgate console?', a: 'Press Ctrl+K (⌘K on a Mac), or press Quick search at the top of the rail. Type to search Projects, Environments, Servers and pages, or start with proj:, env:, srv: or go: to search one kind. A Service is found inside its Environment.' }
@@ -256,6 +256,8 @@ does the step.
 | **Get alerts when something breaks** | **Set up alerts**, which opens Notifications | The Organization has a [notification channel](/docs/guide/notifications), even one with no events turned on yet |
 | **Add a second Server** | Self-hosted only, marked **Optional**: **Add a Server** | A Server that is not the machine Cloudgate runs on. Never counted in `N of M` |
 
+The foot of the checklist reads "Need help? Email support@octabyte.io."
+
 Every tick is read from what the Organization really has, never saved by hand, so a step done
 anywhere ticks the same way: a Server added in the console, a Deployment started by the
 [CLI](/docs/cli), or one started by an [Agent](/docs/guide/agents).
@@ -264,9 +266,10 @@ anywhere ticks the same way: a Server added in the console, a Deployment started
 
 On the Hosted instance the **Get a Server** step opens in place with two suggestions,
 **Closest** and **Cheapest**, and **Cheapest** already picked. Tick the terms and press **Buy this
-Server**: it is the same purchase as [Buy a Server](/docs/guide/bought-servers), with today's charge
-shown first. With no plan yet, Buy goes on to Stripe Checkout, which starts the Starter plan, and
-Checkout brings you back to the home. While the Server is made, the step shows its name and stage,
+Server** (**Buy and start Free trial** while the trial is on offer): it is the same purchase as
+[Buy a Server](/docs/guide/bought-servers), with today's charge shown first. With no plan yet, the
+step says that buying also starts the **Starter plan**, with a popover on those words, and Buy goes
+on to Stripe Checkout, which starts it; Checkout brings you back to the home. While the Server is made, the step shows its name and stage,
 such as **Being started; this usually takes a minute or two.**, and ticks once it is Ready.
 
 <Screenshot name="getting-started-server" alt="The Hosted Getting started checklist at 0 of 5 done with Get a Server opened: a Closest card for Ashburn, VA at $14 a month and a picked Cheapest card for Nuremberg at $9 a month, today's charge, the terms box, Buy this Server, and the links Other places and sizes and Use my own machine" caption="Cheapest is picked when the step opens; Buy this Server stays off until the terms are ticked." />

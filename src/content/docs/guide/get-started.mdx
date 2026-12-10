@@ -7,7 +7,7 @@ lede: The get-started wizard is the shortest way from "I want this app" to a run
 section: guide
 group: Deploy
 order: 2
-updated: '2026-11-30'
+updated: '2026-12-10'
 badges: ['Owner or Admin', 'Hosted and self-hosted']
 howto:
   name: Deploy an app with the get-started wizard
@@ -85,7 +85,10 @@ for you. Nothing technical to do." and the lowest price, billed monthly with you
 The wizard opens the same choices as the [Buy a Server](/docs/guide/bought-servers) screen: the
 location on a world map, the size, the operating system, backups and extra storage, with a summary
 beside them. **Closest** and **Cheapest** are suggested, and **Cheapest** is picked when the step
-opens, so you can buy without choosing anything.
+opens, so you can buy without choosing anything. If the Organization has no plan yet, the summary
+says that buying also starts the **Starter plan**, free for 30 days and then $15 a month; hover or
+press those words for the details. The trial covers the plan, not the Server, which is charged from
+today.
 </Step>
 <Step title="Pay">
 Buying sends you to Stripe's secure page. If you leave it without paying, the wizard says nothing
@@ -258,6 +261,11 @@ A template may say how a person signs in once the app runs, and the done card fo
 A template that says neither shows no block. Its generated passwords are still on the stack's
 **Variables** tab. Template authors write this as `signIn` in `template.yaml`; see
 [`signIn` in the CLI reference](/docs/cli/commands#how-a-template-says-to-sign-in-signin).
+
+## Getting help
+
+Under the wizard's steps sits "Need help? Email support@octabyte.io." Write to that address if a step
+stops and the message on the card does not say how to go on.
 
 ## HTTPS and your own domain
 

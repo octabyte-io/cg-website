@@ -148,6 +148,19 @@ or a ready-made Docker image.
     role that cannot add Servers) the page says why; where buying is not offered it is not found (`GET /bought-servers`). Each Bought Server has a **Bought Server** tab (Location,
     Server image, size, price, backups, extra storage); Settings points to it; change and Restore
     emails link to it.
+  - **Buy names the Starter plan** (0.3.17): a Buy with no plan also starts the Starter plan (in its
+    Free trial when eligible), since no Server works without a plan. The Buy summary (Buy screen,
+    wizard) and the checklist's Server step say "Starter plan", dotted, with a popover on hover and
+    press: "You need a plan to use any Server on Cloudgate. The Starter plan covers up to 3 Servers and
+    3 Cloud Environments."; free for N days (from the trial dates) until <date>, then $15 a month; one
+    free trial per person and per card (else the plan is charged today); "The Server is a separate
+    purchase. You can deploy as many apps on it as you like. You don't have to buy it here: a server
+    from any provider can be connected to Cloudgate and works the same way." Trial used: the plan is
+    $15 a month starting today. Today line in a trial: "The Server is charged today, to <date> when the
+    Free trial ends: the trial covers the Starter plan, not the Server." The Server step's button reads
+    **Buy and start Free trial** in a trial. The deletion note beside Buy is a quiet line (no longer a
+    red box); what the Server's own backups lose on delete is in the Backups note while on and in the
+    turn-on-backups dialog.
   - **Server backups** (0.3.14, ADR-0093): the provider's whole-disk copies while backups are on,
     one a day, at most 7, newest first, **Being made** while one is made. **Back up now** takes one
     more in the same 7 slots (its confirm names the one it pushes out); refused while the
@@ -351,8 +364,20 @@ or a ready-made Docker image.
   never offered by the install or the update notice, never on the Hosted instance;
   `CLOUDGATE_VERSION=v0.3.14-rc.1` installs one on a test box; ordered before the version it
   becomes; promoted to `vX.Y.Z` on the same commit.
-- The latest Instance (server) version is **0.3.15** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026, 0.3.15 on 30 November 2026). 0.3.1 was the first version with a published
+- The latest Instance (server) version is **0.3.17** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026, 0.3.15 on 30 November 2026, 0.3.16 and 0.3.17 on 4 December 2026). 0.3.1 was the first version with a published
   tarball (0.3.0 has none); 0.3.3, 0.3.4 and 0.3.7 were tagged but never published.
+
+- **Support line** (0.3.17): "Need help? Email support@octabyte.io." at the foot of the Getting
+  started checklist, under the get-started wizard's steps, under the Bought Servers list and in a
+  Bought Server's aside.
+- **Console design pass** (0.3.16): checklist's next step is the page's one primary button; one status
+  dot per Deployment row, `<1s` for a sub-second Deployment; three of six Service header actions in a
+  **More** menu; only **Deploy** on a never-deployed Compose stack; **Choose a source** on an
+  Application with no source; unsaved Compose edits guarded; prices with cents to the cent; Reachable
+  tile says "of N"; Members/Organizations row actions in the row menu; audit log pills for refused and
+  failed; inline links underlined; content changes fade or rise in (stepper, Edit view, details,
+  arriving backup/purchase, Buy total). "Request logging is off" now says the card above explains why,
+  or links an Owner or Admin to the Requests page.
 
 ## Source, contributing and security reports
 
