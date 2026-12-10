@@ -1,3 +1,41 @@
+## 0.3.17: Buy says what the Starter plan is, and where to get help (4 December 2026)
+
+A release for the first purchase: the Buy summary now says that a first Buy also starts the Starter plan, and the support address sits where new customers get stuck. Nothing to do on upgrade.
+
+### Buy says what the Starter plan is
+
+A Buy with no plan also starts the Starter plan, in its free trial when one is available, and first-time buyers thought they were buying a Server only. The Buy summary, on **Buy a Server** and in the get-started wizard, and the Getting started checklist's Server step now name the **Starter plan**. Hover or press those words and a popover explains it: that Buy starts it, when the trial ends and what it costs after, that there is one free trial per person and per card, and that the Server is a separate, optional purchase, since a server from any provider connects and works the same. Once the trial has been used, it says the Starter plan is paid from today. The Server step's button reads **Buy and start Free trial**, like the summary's, and its trial length comes from the trial's real dates.
+
+More in [Buy a Server from Cloudgate](/docs/guide/bought-servers#how-do-i-buy-a-server).
+
+### What deleting a Server takes sits beside Backups
+
+The red box about deletion beside Buy read as an error, and its "backups" as Cloudgate's own volume and database backups. It is now a quiet line under Buy. What a Server's own backups lose when it is deleted moves into the Backups note, shown while backups are on, and into the dialog that turns backups on for a Bought Server.
+
+### The support address where new customers get stuck
+
+"Need help? Email support@octabyte.io." now sits at the foot of the Getting started checklist, under the get-started wizard's steps, under the Bought Servers list and beside a Bought Server.
+
+## 0.3.16: a design pass across the console, and motion where content changes (4 December 2026)
+
+Every page of the console was checked against its design system and tidied. Nothing to do on upgrade.
+
+### A design pass across the console
+
+- **Organization home and Getting started**: the checklist card sits apart from the cards under it, its progress bar beside the count, and the next step is the page's one primary button. On a phone its rows wrap their button under the sentence.
+- **Projects, Environments, Services and Deployments**: shorter introductions and banners, one status dot per Deployment row, `<1s` for a sub-second Deployment, three of the six Service header actions folded into a **More** menu, only **Deploy** on a Compose stack that was never deployed, and **Choose a source** in the empty Deployments list of an Application with no source. Unsaved Compose file edits are guarded, and Template logos get a light tile in dark mode.
+- **Servers, Bought Servers, Buy a Server and Agents**: prices with cents are written to the cent, each Server being bought has its own row and a named Cancel, the Reachable tile says out of how many, and the Agents actions no longer push Delete out of reach on a phone.
+- **Settings and the Operator page**: Members and Organizations move row actions into the row menu, the audit log marks refused and failed entries with a pill, and Notifications no longer doubles a channel's leading `#`.
+- **Accessibility**: inline links are underlined at rest, headings no longer skip a level, and every button, menu row and checkable control shows the pointer.
+
+### Motion where content changes
+
+Stepper bodies, a card's Edit view, an opened details body, a backup or purchase that arrives while a page is open, and Buy's monthly total now fade or rise in instead of snapping. Stepper marks change colour over 200ms, and a meter's fill moves without resizing.
+
+### The Request logging message points to the right place
+
+"Request logging is off" always said to turn it on with the Request logging card above, even where that card shows no switch or there is no card. It now says the card above explains why, or links an Owner or Admin to the Requests page.
+
 ## 0.3.15: a Getting started checklist on the Organization home, and every Buy form opens on Cheapest (30 November 2026)
 
 A release about the first hour with Cloudgate: a checklist that takes a new Organization from sign-up to its first live app, and a Buy form that is ready to press. Nothing to do on upgrade.
