@@ -436,7 +436,7 @@ export const competitors: Competitor[] = [
     summary: 'A web platform for static sites and frontends, with serverless functions and a preview for every pull request.',
     title: 'Cloudgate vs Netlify: a Netlify alternative for full apps',
     description:
-      'Cloudgate vs Netlify: deploy static sites and whole apps, with workers, cron jobs and databases, on your own servers or cloud, free to self-host, with AI agents.',
+      'Cloudgate vs Netlify: deploy static sites and whole apps with workers, cron jobs and databases on your own servers or cloud, free to self-host, with AI agents.',
     h1: 'Cloudgate vs Netlify',
     lede: 'Netlify is built for static sites and frontends, served from its own network with functions beside them. Cloudgate runs static sites too, and the long-running backends and databases behind them, on machines you own.',
     answer: [

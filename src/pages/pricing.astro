@@ -13,6 +13,10 @@ const enterpriseMail = `mailto:${site.support}?subject=${encodeURIComponent('Clo
 
 const faq = [
   {
+    q: 'How much does Cloudgate cost?',
+    a: `Cloudgate is $0 when you <a href="/self-hosted">self-host it</a>: you pay only for your server. If you would rather have us run it, the hosted plans are $${starter.price} a month (Starter) or $${business.price} a month (Business), each with 3 Servers and 3 Cloud Environments, and an Add-on for one more of each is $${addOn.price} a month. Your servers and cloud resources are billed on top.`,
+  },
+  {
     q: 'How does the free trial work?',
     a: `Both hosted plans start with a ${trialDays}-day free trial. You get the plan's full counts from day one, Add-ons cost nothing until the trial ends, and you can switch between Starter and Business while the clock runs. A Server you buy from Cloudgate is charged from the day you buy it, trial or not.`,
   },
@@ -390,8 +394,8 @@ const description =
       <div class="section-head" data-reveal>
         <h2 id="examples-title">What does a month cost?</h2>
         <p class="lede">
-          Three setups, worked out from the prices on this page. Each total is what you pay
-          Cloudgate; your servers and cloud resources are billed on top as described above.
+          Self-hosted, Cloudgate is $0. These three use a hosted plan, worked out from the prices on
+          this page. Each total is what you pay Cloudgate; your servers and cloud resources are billed on top as described above.
         </p>
       </div>
       <ul class="examples" data-reveal-stagger>
@@ -510,7 +514,9 @@ const description =
   </section>
 
   <Faq items={faq} />
-  <CtaBand />
+  <CtaBand
+    text={`Self-host Cloudgate for $0, or start a ${trialDays}-day free trial of a hosted plan. Bring a server, buy one from us, or connect AWS or Google Cloud.`}
+  />
 </Base>
 
 <style>
