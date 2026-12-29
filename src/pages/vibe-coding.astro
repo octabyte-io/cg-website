@@ -1,5 +1,5 @@
 ---
-import { templatesHome } from '../data/template-links';
+import { templatesHome, templatePageUrl } from '../data/template-links';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Faq from '../components/Faq.astro';
@@ -19,82 +19,179 @@ const steps = [
   {
     h: 'Sign up',
     p: `Make an account on Cloudgate. The ${trialDays}-day free trial needs a card to start.`,
+    link: { href: '/pricing', t: 'What the plans cost' },
   },
   {
     h: 'Get a server',
     p: 'Buy one from us in the console: Cloudgate suggests the closest and the cheapest place and size for your app, with the cheapest picked, and shows the price before you pay. Or use a server you already have: Cloudgate makes a key and gives you one command to paste into it.',
+    link: { href: '/docs/guide/get-started', t: 'Every step of getting a server' },
   },
   {
     h: 'Deploy your app',
     p: 'Press Deploy on a ready-made app, or paste the prompt Cloudgate gives you into your AI coding agent in your app\'s folder. Cloudgate sets the server up by itself, builds your app, starts it and gives you its address.',
+    link: { href: '#prompt', t: 'Copy the prompt' },
   },
+];
+
+// The prompt the console's Getting started checklist gives on the Hosted instance, word for word.
+const agentPrompt = `Deploy this app to Cloudgate.
+1. If \`cloudgate\` is not installed, run \`npm install -g @octabyte-io/cloudgate\`.
+2. Run \`cloudgate login --instance ${site.console}\` and wait while I approve the code in my browser.
+3. Run \`cloudgate deploy --new-project <this folder's name> --no-input\`.
+4. Tell me the address it prints. If it fails, read \`cloudgate logs --deployment <id>\` and fix the build.`;
+
+const tools = [
+  {
+    t: 'Lovable',
+    d: 'Connect the project to GitHub, then connect that repository to Cloudgate. You keep prompting in Lovable, and each change goes live on your server.',
+    links: [{ href: '/docs/guides/deploy-lovable-and-bolt-apps', t: 'Deploy a Lovable app' }],
+  },
+  {
+    t: 'Bolt',
+    d: 'Push the project to GitHub and connect the repository, or download it and deploy the folder with one command.',
+    links: [
+      { href: '/docs/guides/deploy-lovable-and-bolt-apps', t: 'Deploy a Bolt app' },
+      { href: '/docs/guides/deploy-lovable-and-bolt-apps#deploy-a-downloaded-project-with-the-cli', t: 'Deploy a downloaded project' },
+    ],
+  },
+  {
+    t: 'v0 or Replit',
+    d: 'Get the code out first: connect the project to GitHub, or download it. Then deploy the repository or the folder.',
+    links: [{ href: '/docs/guides/deploy-a-vibe-coded-app#lovable-bolt-v0-and-replit-apps', t: 'Deploy a v0 or Replit app' }],
+  },
+  {
+    t: 'Claude Code, Cursor or Codex',
+    d: 'Your app is already a folder on your computer, and your agent can deploy it. Paste one prompt, or connect the agent over MCP so it has its own key and limits.',
+    links: [
+      { href: '#prompt', t: 'Copy the deploy prompt' },
+      { href: '/docs/guides/deploy-with-claude-code-and-cursor', t: 'Connect Claude Code or Cursor over MCP' },
+    ],
+  },
+  {
+    t: 'Another tool, or a plain folder',
+    d: 'If you have the code, you can deploy it. One command uploads the folder, and Cloudgate works out how to build most apps.',
+    links: [{ href: '/docs/guides/deploy-a-vibe-coded-app', t: 'Deploy a vibe-coded app, step by step' }],
+  },
+  {
+    t: 'Nothing yet',
+    d: 'Start from an empty folder: pick an AI coding agent, give it a short rules file, build the site in small prompts and let the same agent put it online.',
+    links: [{ href: '/docs/guides/build-and-deploy-a-website-with-ai', t: 'Build a website with AI and put it online' }],
+  },
+];
+
+const frameworks = [
+  { slug: 'nextjs', t: 'Next.js' },
+  { slug: 'sveltekit', t: 'SvelteKit' },
+  { slug: 'express', t: 'Node.js and Express' },
+  { slug: 'fastapi', t: 'FastAPI' },
+  { slug: 'django', t: 'Django' },
+  { slug: 'laravel', t: 'Laravel' },
+  { slug: 'rails', t: 'Ruby on Rails' },
+];
+
+const moves = [
+  { slug: 'vercel', t: 'Vercel' },
+  { slug: 'railway', t: 'Railway' },
+  { slug: 'render', t: 'Render' },
+  { slug: 'fly-io', t: 'Fly.io' },
+  { slug: 'heroku', t: 'Heroku' },
+];
+
+const companions = [
+  { id: 'supabase', t: 'Supabase', d: 'a Postgres database, user logins and file storage' },
+  { id: 'umami', t: 'Umami', d: 'visitor stats without cookies' },
+  { id: 'n8n', t: 'n8n', d: 'automations between your apps' },
 ];
 
 const looked = [
   {
     t: 'The padlock in the browser',
     d: 'Add your own domain and Cloudgate gets the https certificate for it and renews it. You never touch a certificate file.',
+    href: '/docs/guide/domains',
+    link: 'Add your own domain',
   },
   {
     t: 'A database that is set up for you',
     d: 'PostgreSQL, MySQL, MariaDB, MongoDB, Redis or libSQL, next to your app. Cloudgate links its address into your app, so you do not paste passwords around.',
+    href: '/docs/guide/databases',
+    link: 'Add a database',
   },
   {
     t: 'Backups',
     d: 'Copies of your databases and stored files, sent to storage you choose, so a mistake is not the end of your data.',
+    href: '/docs/guide/backups',
+    link: 'Schedule backups',
   },
   {
     t: 'An undo button for updates',
     d: 'If a change breaks your app, roll back to an earlier Deployment, the version that worked, while the change gets fixed.',
+    href: '/docs/guide/deployments#roll-back-to-an-earlier-deployment',
+    link: 'Roll back a Deployment',
   },
   {
     t: 'Logs you can read',
     d: 'When something goes wrong, the build log and your app\'s own log are in the console, a click away from the app.',
+    href: '/docs/guide/deployments#read-a-deployment-log',
+    link: 'Read a build log',
   },
   {
     t: 'Someone watching it',
     d: 'Uptime checks visit your app, and Cloudgate tells you on Slack, Discord, Telegram, email and more when it stops answering.',
+    href: '/docs/guide/monitoring#add-an-uptime-check',
+    link: 'Add an uptime check',
   },
 ];
 
-const builtGuides = [
+const stages = [
   {
-    href: '/docs/guides/deploy-a-vibe-coded-app',
-    t: 'How to deploy a vibe-coded app',
-    d: 'One command uploads your app\'s folder; Cloudgate builds it and gives it an https address.',
+    h: 'Before you share the address',
+    items: [
+      {
+        href: '/blog/vibe-coded-app-production-checklist',
+        t: 'Is my vibe-coded app ready for production?',
+        d: 'Sixteen checks, from secrets and backups to HTTPS, and which ones Cloudgate handles.',
+      },
+      {
+        href: '/blog/keep-api-keys-safe-in-a-vibe-coded-app',
+        t: 'Keep your API keys safe',
+        d: 'Secret keys stay on the server, out of git and out of your AI tool\'s reach.',
+      },
+      {
+        href: '/docs/guides/add-a-database-to-a-vibe-coded-app',
+        t: 'Add a database, so your data survives a deploy',
+        d: 'PostgreSQL beside your app, or SQLite on a volume, with backups.',
+      },
+      {
+        href: '/docs/guide/domains#add-a-custom-domain-on-a-server',
+        t: 'Use your own domain',
+        d: 'The DNS record to create, and how the https certificate arrives.',
+      },
+    ],
   },
   {
-    href: '/docs/guides/deploy-lovable-and-bolt-apps',
-    t: 'Deploy a Lovable or Bolt app to your own server',
-    d: 'Sync the project to GitHub, connect the repository, and every change you prompt goes live.',
-  },
-  {
-    href: '/docs/guides/deploy-with-claude-code-and-cursor',
-    t: 'Let Claude Code or Cursor deploy your app over MCP',
-    d: 'Your agent deploys, reads the build log and checks the app is up, with its own key and limits.',
-  },
-];
-
-const liveGuides = [
-  {
-    href: '/docs/guides/add-a-database-to-a-vibe-coded-app',
-    t: 'Add a database to a vibe-coded app',
-    d: 'Keep your data when the app leaves localhost: PostgreSQL beside it, or SQLite on a volume.',
-  },
-  {
-    href: '/blog/keep-api-keys-safe-in-a-vibe-coded-app',
-    t: 'How to keep API keys safe in a vibe-coded app',
-    d: 'Secret keys stay on the server, out of git and out of your AI tool\'s reach.',
-  },
-  {
-    href: '/blog/vibe-coded-app-production-checklist',
-    t: 'Is my vibe-coded app ready for production?',
-    d: 'Sixteen checks, from secrets and backups to HTTPS, before you share the address widely.',
-  },
-  {
-    href: '/docs/guides/roll-back-a-broken-deploy',
-    t: 'What to do when your AI breaks your app',
-    d: 'Roll back to the version that worked in seconds, then find the cause in the logs.',
+    h: 'When something goes wrong',
+    items: [
+      {
+        href: '/docs/guides/roll-back-a-broken-deploy',
+        t: 'My AI broke the live app',
+        d: 'Roll back to the version that worked, then find the cause in the logs.',
+      },
+      {
+        href: '/docs/help/troubleshooting#why-did-my-build-fail',
+        t: 'My build failed',
+        d: 'Where the log says why, and the usual causes.',
+      },
+      {
+        href: '/docs/guides/deploy-lovable-and-bolt-apps#what-goes-wrong-when-you-move-a-lovable-or-bolt-app',
+        t: 'My Lovable or Bolt app shows a blank page',
+        d: 'Usually a missing VITE_ value. Also covers sign-in that goes back to the old site.',
+      },
+      {
+        href: '/docs/guides/deploy-a-vibe-coded-app#what-goes-wrong-on-a-first-deploy',
+        t: 'It worked on my computer, but not online',
+        d: 'The wrong port, a missing key, or code that still calls localhost.',
+      },
+    ],
   },
 ];
 
@@ -105,7 +202,15 @@ const faq = [
   },
   {
     q: 'I built my app with Lovable, Bolt, v0 or Replit. Will it work?',
-    a: 'If your app\'s code is in a folder or a GitHub repository, Cloudgate can build it. It works out how to build most apps on its own, and it can also use a Dockerfile if your project has one. Cloudgate does not connect to those tools directly; it works from the code they give you.',
+    a: 'If your app\'s code is in a folder or a GitHub repository, Cloudgate can build it. It works out how to build most apps on its own, and it can also use a Dockerfile if your project has one. Cloudgate does not connect to those tools directly; it works from the code they give you. Find your tool under <a href="#tools">What did you build it with?</a>',
+  },
+  {
+    q: 'Can I keep building in Lovable or Bolt after I deploy?',
+    a: 'Yes. Both push your changes to GitHub. With the repository connected and <strong>Deploy automatically</strong> on, each push builds and deploys a new version on your server. See <a href="/docs/guides/deploy-lovable-and-bolt-apps">how to deploy a Lovable or Bolt app</a>.',
+  },
+  {
+    q: 'What happens to the API keys in my .env file?',
+    a: 'They stay on your computer: <code>cloudgate deploy</code> never uploads <code>.env</code>. Set each key once with <code>cloudgate vars set</code> or on the Variables tab in the console, then deploy again. Cloudgate encrypts it at rest. See <a href="/blog/keep-api-keys-safe-in-a-vibe-coded-app">how to keep API keys safe</a>.',
   },
   {
     q: 'What address does my app get?',
@@ -117,7 +222,7 @@ const faq = [
   },
   {
     q: 'How much does it cost?',
-    a: `Your plan plus your server. The Starter plan is $${starter.price} a month on the Hosted instance, after a ${trialDays}-day free trial. A server you buy from us is billed on top at the price shown before you buy; your own server costs whatever your provider charges. See <a href="/pricing">Cloudgate pricing</a>.`,
+    a: `Cloudgate is $0 when you <a href="/self-hosted">self-host it</a>: it is free under the Elastic License 2.0, and you pay only for your server, which needs at least 2 vCPU and 4 GB of memory. If you would rather not run Cloudgate yourself, the Hosted instance we run is optional: the Starter plan is $${starter.price} a month after a ${trialDays}-day free trial, plus your server. A server you buy from us is billed at the price shown before you buy. See <a href="/pricing">Cloudgate pricing</a>.`,
   },
   {
     q: 'Can my AI tool deploy for me?',
@@ -140,7 +245,7 @@ const faq = [
     trail={trail}
   >
     <a class="btn btn--primary" href={site.getStarted}>Get started</a>
-    <a class="btn btn--ghost" href={templatesHome}>Browse ready-made apps</a>
+    <a class="btn btn--ghost" href="#tools">Find the guide for your tool</a>
     <div slot="visual" class="hero-visual" aria-hidden="true">
       <div class="window browser">
         <div class="window-bar"><span class="url">notes-app.203.0.113.10.sslip.io</span></div>
@@ -183,6 +288,7 @@ const faq = [
             <li>
               <h3>{s.h}</h3>
               <p>{s.p}</p>
+              <p><a class="text-link" href={s.link.href}>{s.link.t}</a></p>
             </li>
           ))}
         </ol>
@@ -200,9 +306,9 @@ const faq = [
             <div class="mock">
               <p class="live">Running</p>
               <p class="app-name">notes-app</p>
-              <p class="addr"><code>http://notes-app.203.0.113.10.sslip.io</code></p>
+              <p class="addr"><code>https://notes-app.203.0.113.10.sslip.io</code></p>
               <span class="btn btn--primary fake-btn" aria-hidden="true">Open notes-app</span>
-              <p class="hint">Add your own domain for https</p>
+              <p class="hint">Add your own domain any time</p>
             </div>
           </div>
         </div>
@@ -214,7 +320,46 @@ const faq = [
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="routes">
+  <section class="section band" aria-labelledby="tools">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="tools">What did you build it with?</h2>
+        <p class="lede">Find your tool, and go straight to the guide that starts where you are.</p>
+      </div>
+      <dl class="tools" data-reveal>
+        {tools.map((t) => (
+          <div class="tool">
+            <dt>{t.t}</dt>
+            <dd>{t.d}</dd>
+            <dd class="tool-links">
+              {t.links.map((l) => <a class="text-link" href={l.href}>{l.t}</a>)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div class="also" data-reveal>
+        <div>
+          <h3>Know what it is written in?</h3>
+          <p>
+            If you are not sure, ask your AI tool: "Which framework does this app use?" Each guide has
+            the exact settings.
+          </p>
+          <ul class="chips">
+            {frameworks.map((f) => <li><a href={`/docs/guides/deploy-${f.slug}`}>{f.t}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Already online somewhere else?</h3>
+          <p>These guides move the app, its settings and its database, then switch your domain over.</p>
+          <ul class="chips">
+            {moves.map((m) => <li><a href={`/docs/guides/move-from-${m.slug}`}><span class="visually-hidden">Move from </span>{m.t}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="routes">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2 id="routes">Which way should I deploy my app?</h2>
@@ -234,11 +379,33 @@ const faq = [
             Umami and Uptime Kuma. Pick one, press Deploy, and the get started steps above take
             you the rest of the way.
           </p>
+          <p>Some work well beside an app you built:</p>
+          <ul class="companions">
+            {companions.map((c) => <li><a href={templatePageUrl(c.id)}>{c.t}</a>: {c.d}</li>)}
+          </ul>
           <p><a class="text-link" href={templatesHome}>See all app templates</a></p>
         </article>
 
         <article class="route" data-spotlight>
           <h3><span class="slice slice--2" aria-hidden="true"></span>Deploy the app your AI made</h3>
+          <div class="way" id="prompt">
+            <p>
+              <strong>Ask your AI agent.</strong> Once you have a server, paste this into Claude Code,
+              Cursor or Codex in your app's folder. You approve its sign-in in your browser, and it
+              deploys the app and tells you the address.
+            </p>
+            <div class="window term">
+              <div class="window-bar">
+                <span>Prompt for your AI agent</span>
+                <button type="button" class="copy-prompt" data-copy-prompt hidden>Copy prompt</button>
+              </div>
+              <pre class="code prompt" tabindex="0" role="region" aria-label="Prompt for your AI agent">{agentPrompt}</pre>
+            </div>
+            <p class="small">
+              Running Cloudgate yourself? Copy the prompt from the Getting started checklist in your own
+              console, so it names your address.
+            </p>
+          </div>
           <div class="way">
             <div class="push art" aria-hidden="true">
               <span class="node">GitHub repository</span>
@@ -250,7 +417,7 @@ const faq = [
             <p>
               <strong>From GitHub.</strong> Many AI app builders can save your project to GitHub.
               Connect that repository in the console, and every time a change is pushed to it,
-              Cloudgate deploys the new version.
+              Cloudgate deploys the new version. <a href="/docs/guide/git-providers">Connect GitHub to Cloudgate</a>
             </p>
           </div>
           <div class="way">
@@ -258,9 +425,7 @@ const faq = [
               <strong>From a folder on your computer.</strong> If you have the project folder,
               three commands in a terminal send it up. The last one makes a Project for your app,
               deploys it and prints its address, without asking anything. Cloudgate skips your
-              <code>.env</code> file and anything in <code>.gitignore</code>. Or paste the prompt from
-              the console's Getting started checklist into your AI coding agent, and it runs these
-              for you.
+              <code>.env</code> file and anything in <code>.gitignore</code>.
             </p>
             <div class="window term">
               <div class="window-bar">Terminal, in your app's folder</div>
@@ -272,21 +437,21 @@ const faq = [
             </div>
           </div>
           <p class="small">
-            The command line tool is installed from npm and needs Node 22 or newer. <a href="/cli">How the Cloudgate CLI works</a>
+            The command line tool is installed from npm and needs Node 22 or newer. <a href="/cli">How the Cloudgate CLI works</a>.{' '}
+            <a href="/docs/cli/commands#deploy-a-new-project-in-one-command">What the deploy command does</a>.
           </p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="guides">
+  <section class="section band" aria-labelledby="guides">
     <div class="wrap">
       <div class="section-head" data-reveal>
-        <h2 id="guides">Is there a step-by-step guide?</h2>
+        <h2 id="guides">What should I read next?</h2>
         <p class="lede">
-          Yes. Starting from an empty folder, follow the guide below from your first prompt to a
-          live address. If your app already exists, or it is already online, pick the guide for
-          where you are.
+          It depends where you are. Start with the first guide if you have not built anything yet, or pick the
+          line that sounds like your situation.
         </p>
       </div>
       <div class="guides" data-reveal-stagger="80">
@@ -315,28 +480,23 @@ const faq = [
         </article>
 
         <div class="guide-groups">
-          <div class="group">
-            <h3>Already built your app?</h3>
-            <ul class="guide-list">
-              {builtGuides.map((g) => (
-                <li><a href={g.href}>{g.t}</a><span>{g.d}</span></li>
-              ))}
-            </ul>
-          </div>
-          <div class="group">
-            <h3>Once it is online</h3>
-            <ul class="guide-list">
-              {liveGuides.map((g) => (
-                <li><a href={g.href}>{g.t}</a><span>{g.d}</span></li>
-              ))}
-            </ul>
-          </div>
+          {stages.map((g) => (
+            <div class="group">
+              <h3>{g.h}</h3>
+              <ul class="guide-list">
+                {g.items.map((i) => (
+                  <li><a href={i.href}>{i.t}</a><span>{i.d}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p><a class="text-link" href="/docs/guides">See every deploy guide</a></p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="looked">
+  <section class="section" aria-labelledby="looked">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2 id="looked">What does Cloudgate look after for me?</h2>
@@ -390,28 +550,27 @@ const faq = [
               )}
             </div>
             <dt>{f.t}</dt>
-            <dd>{f.d}</dd>
+            <dd>{f.d} <a href={f.href}>{f.link}</a></dd>
           </div>
         ))}
       </dl>
       <p class="more">
-        See <a href="/features">everything Cloudgate does, in detail</a>. Made it with
-        Next.js? Follow the <a href="/docs/guides/deploy-nextjs">step-by-step Next.js deploy guide</a>, or
-        see <a href="/compare/vercel">how Cloudgate differs from Vercel</a>.
+        See <a href="/features">everything Cloudgate does, in detail</a>, <a href="/tour">tour the console</a>,
+        or compare it with <a href="/compare/vercel">Vercel</a>, <a href="/compare/netlify">Netlify</a> and{' '}
+        <a href="/compare/railway">Railway</a>.
       </p>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="ai">
+  <section class="section band" aria-labelledby="ai">
     <div class="wrap split ai">
       <div class="stack" data-reveal>
         <h2 id="ai">Can my AI do the deploying too?</h2>
         <div class="prose">
           <p>
-            Yes. For the first deploy, once you have a server, the Getting started checklist in the
-            console gives you a prompt to paste into Claude Code, Cursor or Codex in your app's
-            folder. The agent installs the Cloudgate CLI, waits while you approve its sign-in in your
-            browser, deploys the folder as a new Project with one command and tells you the address.
+            Yes. For the first deploy, once you have a server, <a href="#prompt">paste the deploy
+            prompt</a> into Claude Code, Cursor or Codex in your app's folder. The agent installs the
+            Cloudgate CLI, deploys the folder as a new Project and tells you the address.
           </p>
           <p>
             After that, if your tool speaks MCP, give it its own Agent in Cloudgate. Then you can ask
@@ -424,8 +583,7 @@ const faq = [
             is written down for you to read later.
           </p>
           <p><a class="text-link" href="/ai-agents">Let your AI tool deploy with Cloudgate</a></p>
-          <p><a class="text-link" href="/docs/cli/commands#deploy-a-new-project-in-one-command">Deploy a new Project in one command</a></p>
-          <p><a class="text-link" href="/docs/guides/build-and-deploy-a-website-with-ai">Build a website with your AI agent, then let it deploy</a></p>
+          <p><a class="text-link" href="/docs/guides/deploy-with-claude-code-and-cursor#prompts-that-work-well">Prompts that work well once it is connected</a></p>
         </div>
       </div>
       <div class="panel chat" aria-hidden="true" data-reveal data-reveal-delay="120" data-play style="--type-step:450ms">
@@ -441,32 +599,34 @@ const faq = [
     </div>
   </section>
 
-  <section class="section band" aria-labelledby="cost">
+  <section class="section" aria-labelledby="cost">
     <div class="wrap split cost">
       <div class="stack" data-reveal>
         <h2 id="cost">What will it cost me?</h2>
         <div class="prose">
           <p>
-            Two things: your Cloudgate plan and your server. The Starter plan is
-            ${starter.price} a month and covers up to 3 Servers, with a {trialDays}-day free trial
-            (a card is needed to start it).
+            Cloudgate is $0 when you host it yourself. It is free under the Elastic License 2.0, for
+            one Organization and one build at a time per Server, and you pay only for your server. That server needs at least
+            2 vCPU and 4 GB of memory, and one command installs Cloudgate on it.
           </p>
           <p>
-            A server you buy in the console is billed on the same invoice, monthly, at a price shown
-            before you buy. A server you already have costs whatever you pay for it now. Members,
-            Projects and Environments are not counted.
+            Rather not run Cloudgate yourself? We run a Hosted instance. Its Starter plan is
+            ${starter.price} a month and covers up to 3 Servers, after a {trialDays}-day free trial
+            (a card is needed to start it). You can buy a server there, at a price shown before you
+            buy, or connect one you already have.
           </p>
+          <p><a class="text-link" href="/self-hosted">Self-host Cloudgate for free</a></p>
           <p><a class="text-link" href="/pricing">Compare Cloudgate plans</a></p>
           <p><a class="text-link" href="/blog/how-much-does-it-cost-to-host-a-vibe-coded-app">What hosting a vibe-coded app costs, host by host</a></p>
         </div>
       </div>
       <div class="panel bill" aria-hidden="true" data-reveal data-reveal-delay="120" data-spotlight>
         <p class="bill-title">Your monthly bill</p>
-        <div class="line"><span><span class="slice"></span>Cloudgate Starter plan</span><strong>${starter.price}</strong></div>
-        <div class="line"><span><span class="slice slice--2"></span>A server you buy from us</span><span class="muted">Price shown before you buy</span></div>
-        <div class="line or"><span><span class="slice slice--3"></span>Or a server you already have</span><span class="muted">Paid to your provider</span></div>
+        <div class="line"><span><span class="slice"></span>Cloudgate, self-hosted</span><strong>$0</strong></div>
+        <div class="line"><span><span class="slice slice--2"></span>Your server</span><span class="muted">Paid to your provider</span></div>
+        <div class="line or"><span><span class="slice slice--3"></span>Optional: we host Cloudgate for you</span><span class="muted">${starter.price} a month, Starter plan</span></div>
         <div class="line free"><span>Members, Projects, Environments</span><span>Not counted</span></div>
-        <p class="trial">First {trialDays} days free</p>
+        <p class="trial">Hosted by us: first {trialDays} days free</p>
       </div>
     </div>
   </section>
@@ -478,6 +638,27 @@ const faq = [
     text={`Sign up, get a server and press Deploy. Every plan starts with a ${trialDays}-day free trial.`}
   />
 </Base>
+
+<script>
+  // Without JavaScript the button stays hidden and the prompt is still there to select.
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-prompt]');
+  const prompt = button?.closest('.window')?.querySelector('pre');
+  if (button && prompt && navigator.clipboard) {
+    const label = button.textContent;
+    let timer = 0;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select the text to copy';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (button.textContent = label), 1600);
+    });
+  }
+</script>
 
 <style>
   /* ---- Windows ---- */
@@ -759,6 +940,106 @@ const faq = [
   figcaption {
     color: var(--muted);
     font-size: var(--text-sm);
+  }
+
+  /* ---- Tools: which guide starts where you are ---- */
+  .tools {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tool {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+    gap: var(--space-2) var(--space-6);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .tool dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-lg);
+    letter-spacing: -0.015em;
+  }
+  .tool dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .tool-links {
+    display: grid;
+    justify-items: start;
+  }
+  .also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7);
+    margin-top: var(--space-7);
+  }
+  .also h3 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+  .also p {
+    color: var(--muted);
+  }
+  .chips {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out);
+  }
+  .chips a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  /* ---- The prompt to copy ---- */
+  #prompt {
+    scroll-margin-top: 6rem;
+  }
+  .prompt {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .copy-prompt {
+    flex: none;
+    margin-left: auto;
+    min-height: 2.25rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--night-line);
+    border-radius: var(--radius-sm);
+    background: var(--night-2);
+    color: var(--night-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+  .copy-prompt[hidden] {
+    display: none;
+  }
+  .copy-prompt:active {
+    transform: scale(0.97);
+  }
+  .companions {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--ink-2);
   }
 
   /* ---- Routes ---- */
@@ -1313,6 +1594,10 @@ const faq = [
     }
   }
   @media (max-width: 900px) {
+    .tool,
+    .also {
+      grid-template-columns: 1fr;
+    }
     .how,
     .routes,
     .guides {
@@ -1376,6 +1661,10 @@ const faq = [
       bottom: auto;
       top: 50%;
       transform: translateY(-50%);
+    }
+    /* The copy button needs the room the window dots take. */
+    .window-bar:has(.copy-prompt)::before {
+      display: none;
     }
     .toast {
       left: var(--space-3);
