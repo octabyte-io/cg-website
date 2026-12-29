@@ -4,8 +4,8 @@
     "title": "Organization home",
     "route": "/",
     "description": "Organization home with the Getting started checklist, then Servers, Projects, Recents and Starred",
-    "width": 2362,
-    "height": 3316
+    "width": 2298,
+    "height": 3212
   },
   {
     "name": "get-started-where",
@@ -571,9 +571,9 @@
     "name": "console-command-palette",
     "title": "Quick search",
     "route": "/",
-    "description": "Quick search with the env: prefix",
-    "width": 1272,
-    "height": 556
+    "description": "Quick search for web: Services, Servers, Templates and settings under a heading each",
+    "width": 1256,
+    "height": 1053
   },
   {
     "name": "console-rail",
@@ -691,9 +691,9 @@
     "name": "instance-console-domain",
     "title": "Console domain",
     "route": "/settings/instance",
-    "description": "Console domain filled in with console.northwind.example, HTTPS and Let's Encrypt (not saved), above Console routing.",
+    "description": "Console domain filled in with console.northwind.example, HTTPS and Let's Encrypt (not saved).",
     "width": 1802,
-    "height": 1065
+    "height": 1051
   },
   {
     "name": "license-self-hosted",
@@ -849,11 +849,11 @@
   },
   {
     "name": "settings-instance",
-    "title": "Instance",
+    "title": "Instance settings",
     "route": "/settings/instance",
-    "description": "This instance on Settings, Instance: version 0.3.15, Self-hosted mode, version tag latest and Newest published reading Not checked yet.",
+    "description": "The Instance screen’s tabs, open on Overview",
     "width": 1802,
-    "height": 659
+    "height": 1021
   },
   {
     "name": "sign-in",
