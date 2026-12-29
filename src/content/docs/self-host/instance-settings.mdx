@@ -1,10 +1,10 @@
 ---
 title: Instance settings for self-hosted owners
-seoTitle: Self-hosted Cloudgate instance settings
-description: 'Run a self-hosted Cloudgate instance from its console: the Enterprise license, branding, Traefik, disk upkeep, build limits and the Template catalogue mirror.'
+seoTitle: Self-hosted Cloudgate instance settings and domain
+description: 'Run a self-hosted Cloudgate instance: serve the console on your own domain, add a license, set branding and build limits, and mirror the Template catalogue.'
 lede: A self-hosted instance has settings the Hosted one keeps to itself, for the machine Cloudgate runs on. This page walks through each one, who may change it, and which ones to leave alone.
 section: self-host
-updated: '2026-11-28'
+updated: '2026-12-29'
 order: 3
 navTitle: Instance settings
 badges: ['Self-hosted only', 'Owner or Admin of the Instance organization']
@@ -83,7 +83,7 @@ Empty a field and save to put Cloudgate's own back.
 
 ## Check the instance and its health
 
-**Settings** > **Instance** shows:
+**Settings** > **Instance** is split into tabs. Its **Overview** and **Address and domain** tabs show:
 
 - **This instance**: the version, mode and image tag running, and the newest published version.
 - **Public address**: this server's public IP. The free sslip.io Domains for apps on this server
@@ -94,21 +94,26 @@ Empty a field and save to put Cloudgate's own back.
   load balancer.
 - **Health**: whether PostgreSQL and Traefik answer.
 
-
 ## Serve the console on a domain
 
-**Settings** > **Instance** > **Console domain** routes a hostname to the console through Traefik,
-over HTTPS with a Let's Encrypt certificate (give an email) or **One of your own certificates**.
-The **Console routing** card under it says whether that hostname's origin is trusted yet.
+Point the name's DNS at the server, then save it as the **Console domain** under **Settings** >
+**Instance** > **Address and domain**. Turn on **Serve it over HTTPS**, which is off until you do, and
+Traefik serves the console there with a Let's Encrypt certificate (give an email) or **One of your own
+certificates**. The **Console routing** card under it says whether Traefik refused the router.
 
-Sign-in on the new hostname is refused until its origin is trusted. Add it in **Settings** >
-**Single sign-on** > **Trusted origins** (licensed), or in `TRUSTED_ORIGINS` in
-`/etc/default/cloudgate-backend` followed by `systemctl restart cloudgate-backend`. Live screens
-(logs, shells, setup output) also need the API on the same hostname. That is not a console
-setting either: set `CLOUDGATE_API_URL` in `/etc/default/cloudgate-console` to an API address on
-that hostname and run `systemctl restart cloudgate-console`. No rebuild is needed.
+Saving is the whole job, with or without a license. Once the name resolves and the certificate is
+issued, sign-in works there and so do the live screens (logs, shells, setup output). Changing or
+clearing the domain stops trusting the old one. The address you installed on, `http://<host>:3000`,
+keeps working, so a DNS mistake never locks you out.
+
+The backend's own settings matter only for another address, such as a reverse proxy of yours in front
+of the console: name its origin in `TRUSTED_ORIGINS` in `/etc/default/cloudgate-backend` and restart
+`cloudgate-backend`, or sign-in there is refused. Live screens there also need `CLOUDGATE_API_URL` in
+`/etc/default/cloudgate-console` to name the API on that same hostname.
 
 ## Set build and Cloud run limits
+
+These are on the Instance screen's **Builds and previews** tab.
 
 | Card | What it sets |
 |---|---|
@@ -123,7 +128,8 @@ that hostname and run `systemctl restart cloudgate-console`. No rebuild is neede
 
 ## Work with Traefik
 
-**Settings** > **Traefik** is the Traefik container that serves every app on the Cloudgate server.
+**Settings** > **Traefik** is the Traefik container that serves every app on the Cloudgate server. Its
+tabs are **Files**, **Container**, **DNS-01 certificates**, **Request metrics** and **Danger zone**.
 
 - **Files**: **Main configuration** (`traefik.yml`), **Shared middlewares** (including the
   redirect to HTTPS every HTTPS domain uses) and **This console's router**.
@@ -191,7 +197,7 @@ Environment open on the first Ready Server instead. See
 The **Templates** screen reads the official Template catalogue, one `catalogue.zip` from the newest
 release of [octabyte-io/cg-templates](https://github.com/octabyte-io/cg-templates), with nothing to
 set. Only the backend fetches it, from `github.com` and `release-assets.githubusercontent.com`. It
-checks for a newer release at most once an hour, only when someone opens the Templates screen, and
+checks for a newer release at most once a day, only when someone opens the Templates screen, and
 keeps the last good copy to show, with its age, while GitHub cannot be reached.
 
 `CLOUDGATE_TEMPLATES_URL` in `/etc/default/cloudgate-backend` changes where it comes from. Restart
@@ -206,6 +212,21 @@ keeps the last good copy to show, with its age, while GitHub cannot be reached.
 The zip is checked whole before anything in it is read. One holding anything a template does not
 (a website's `index.md` or `screenshots/`, a stray file) is refused, and so is a mirror that still
 serves a release's older `catalogue.json`; the last good copy is kept until it serves the zip.
+
+### Where do Template logos come from?
+
+The catalogue can name each Template's logo instead of holding it. The backend then fetches each logo
+once from `https://cgt.octabyte.io/logos/`, keeps it only if it is the one the catalogue named, and
+serves it itself, so your users' browsers never contact another host. A logo it cannot fetch shows as
+a generic icon and is tried again after ten minutes; the Template itself works as usual.
+
+- **Outbound traffic is limited:** allow `cgt.octabyte.io`, or accept generic icons.
+- **You mirror the catalogue:** mirror the logos folder too and set `CLOUDGATE_TEMPLATES_LOGOS_URL`
+  in `/etc/default/cloudgate-backend` to its http or https address, ending in `/`. Without it, a
+  catalogue address of your own has no place to fetch logos from. The backend does not start on an
+  address that does not end in `/` or that carries a `?` or `#`.
+
+A catalogue that still holds its logos keeps working as it is.
 
 <Callout type="note" title="Upgrading from an older instance">
   `CLOUDGATE_TEMPLATES_BASE_URL` is no longer read. While it is still set and

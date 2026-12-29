@@ -5,6 +5,7 @@ description: "Why Cloudgate's installer runs only signed, fully tested versions,
 lede: "A self-hosted Cloudgate installs only a version that passed the full test run and carries a valid signature, dumps its database before an upgrade, and keeps the old version until the new one is healthy. Here is why each of those three decisions was made, and what it costs."
 author: arfan
 published: '2026-11-26'
+updated: '2026-12-29'
 topic: engineering
 related:
   - { href: '/docs/self-host/install', title: 'Install and upgrade a self-hosted Cloudgate' }
@@ -17,7 +18,7 @@ faq:
   - { q: 'How does the Cloudgate installer check that a version is genuine?', a: 'Each published version carries a signature on its checksum file, made with Octabyte''s signing key. The install script holds the public key and checks the signature with <code>ssh-keygen -Y verify</code> before it downloads the version. A missing or failing signature stops the run with nothing changed.' }
   - { q: 'What happens if a Cloudgate upgrade fails?', a: 'The run stops and keeps the old version at <code>/opt/cloudgate.previous</code>, next to a dump of the database taken before the migrations. It prints the steps to go back by hand. Going back is never automatic.' }
   - { q: 'Can I skip the database backup during an upgrade?', a: 'Yes, with <code>CLOUDGATE_SKIP_BACKUP=1</code>, for a database too large to dump on every upgrade. Without it, a dump that fails stops the upgrade before anything changes.' }
-  - { q: 'Which servers can run a self-hosted Cloudgate?', a: 'An x86-64 (amd64) server with Ubuntu 24.04 or 26.04. Any other release, Debian and Ubuntu 22.04 among them, is refused before anything is downloaded.' }
+  - { q: 'Which servers can run a self-hosted Cloudgate?', a: 'An x86-64 (amd64) server with Ubuntu 24.04 or 26.04. Any other Ubuntu from 24.04 up, such as 25.04 or 26.10, installs with a warning that it is not tested. Debian, Ubuntu 22.04 and anything older are refused before anything is downloaded, unless you set CLOUDGATE_SKIP_OS_CHECK=1.' }
 ---
 
 Self-hosting a platform means trusting its installer with root on your server, again on every upgrade. Cloudgate's answer is three rules: install only what passed the tests, install only what Octabyte signed, and never upgrade without a way back.

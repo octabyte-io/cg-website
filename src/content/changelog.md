@@ -1,3 +1,64 @@
+## 0.3.19: the Operator's Organizations list is a table again on a laptop (29 December 2026)
+
+A small fix for whoever runs the Hosted instance; nothing changes for its customers or on a self-hosted instance. Nothing to do on upgrade.
+
+### The Organizations list fits beside the settings list
+
+The list on the Operator page needed more width than the settings screen gives it, so on a laptop every Organization stacked into a phone's label and value rows. Plan and State now share one column, and long names and addresses are cut short with the whole value on hover. In a narrower window the Created column gives way first, then Servers; both are on the Organization's detail page.
+
+## 0.3.18: a console domain that works by itself, search that finds everything, and settings on tabs (29 December 2026)
+
+Saving a console domain is now the whole job, quick search finds Services, Templates and settings, long settings screens are split into tabs, and the install runs on newer Ubuntu releases. Nothing to do on upgrade.
+
+### A saved console domain works for sign-in and live screens, on any plan
+
+Saving a **Console domain** on a self-hosted instance used to serve the console there while every sign-in on it was refused, until you had a license or edited the server's settings and restarted, and even then logs and shells stayed blank. Now, once its DNS resolves and its certificate is issued:
+
+- **Sign-in works there**, with or without a license. The domain is trusted for as long as it is saved; changing or clearing it stops trusting the old one.
+- **Logs, terminals and stats stream there.** The CLI streams on whichever address it logged in to.
+- **The address you installed on keeps working**, so a DNS mistake never locks you out.
+
+A console domain saved before the upgrade gets its live screens when the backend starts. More in [Instance settings](/docs/guide/instance-settings#serve-the-console-on-your-own-domain).
+
+### Quick search finds Services, Templates and settings
+
+The search box on the Organization home, and **⌘K** or **Ctrl+K** from any page, found only Projects, Environments, Servers and the main pages. It now also finds every Service you can see, named with its Project and Environment, the Templates in the catalogue, and every settings screen you are shown, by its name or by what is on it: "2fa", "domain" and "invite" all land in the right place. Results sit under a heading per kind, five each, and `svc:`, `tpl:` and `set:` list one kind in full.
+
+More in [the console tour](/docs/guide/console-tour#quick-search).
+
+### Long settings screens are split into tabs
+
+**Settings** > **Instance**, **Traefik** and **Account** were one long scroll of cards each. Each now has tabs under its header. Instance has **Overview**, **Address and domain**, **Builds and previews**, **GPU** and **Danger zone**. Tabs that do not fit sit under a **More** menu, the open tab is in the page's address so you can link to it, and an unsaved edit survives a look at another tab.
+
+### The install runs on newer Ubuntu releases, with a warning
+
+The one-command install refused every Ubuntu but 24.04 and 26.04. Any Ubuntu from 24.04 up now installs: 24.04 and 26.04 as before, and the others, such as 25.04 or 26.10, with a warning that they are not tested. Use an LTS release for a production server. An older Ubuntu or another distribution is still refused, unless you set `CLOUDGATE_SKIP_OS_CHECK=1` to install there at your own risk.
+
+More in [Install Cloudgate](/docs/self-host/install#which-ubuntu-versions-can-run-cloudgate).
+
+### Template logos are fetched by the backend, not shipped in the catalogue
+
+Logos were most of the Template catalogue's size, and a catalogue over 10 MB is refused. Cloudgate now also reads a catalogue that only names each logo. The backend fetches each logo once from `cgt.octabyte.io`, checks it is the one the catalogue named, keeps it and serves it itself, so your users' browsers never contact another host. A logo that cannot be fetched shows a generic icon and is tried again after ten minutes. The catalogue is checked for a newer release at most once a day, instead of once an hour.
+
+If your server limits outbound traffic, allow `cgt.octabyte.io`. If you mirror the catalogue, mirror its logos too and set `CLOUDGATE_TEMPLATES_LOGOS_URL`. Without either, Templates still work, with generic icons once the catalogue names its logos this way. More in [Mirror or turn off the Template catalogue](/docs/self-host/instance-settings#mirror-or-turn-off-the-template-catalogue).
+
+### Smaller changes
+
+- **Sign-in screens**: sign in, sign up and the password screens stand in front of a new line drawing, racks on floating islands above a planet, in light and dark.
+- **Operator page, Hosted instance only**: Octabyte's staff see the Organizations as a table sorted by **Last sign-in**, with a search and a filter. Each opens a detail page with its billing, usage counts, people and the history of what an Operator did to it. It shows account facts only, never what is inside a Project. Last sign-in is recorded from this version on.
+
+## CLI 0.1.4: template pack writes logos beside the catalogue (29 December 2026)
+
+A release for template authors; the other commands work as before.
+
+### `template pack` names each logo by its content
+
+`cloudgate template pack <folder> <out>` now writes a `catalogue.zip` that holds no logos and names each one by its SHA-256, size and type. Beside `<out>` it writes a `logos/` folder with each distinct logo once, as `<sha256>.svg` or `<sha256>.png`, to publish with the catalogue. It still writes nothing unless every template passes.
+
+Every logo rule stays: one logo per template, square, at most 100 KB, SVG or PNG. `template check <folder>` and `template pack` apply them. `template check` on a zip reads both the new kind and the older one that holds its logos, but it cannot apply the logo rules to a zip with no logos in it, so check the folder for those.
+
+More in the [CLI command reference](/docs/cli/commands#cloudgate-template-pack).
+
 ## 0.3.17: Buy says what the Starter plan is, and where to get help (4 December 2026)
 
 A release for the first purchase: the Buy summary now says that a first Buy also starts the Starter plan, and the support address sits where new customers get stuck. Nothing to do on upgrade.

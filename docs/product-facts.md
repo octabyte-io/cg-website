@@ -40,8 +40,8 @@ account. A Deployment is one attempt to build and release a Service.
   - A Template setup for a new Project with nowhere to deploy opens Get started (0.3.11).
   - **Show** on the How to sign in rows widens them to the card and wraps a long password whole
     (0.3.12).
-- **CLI** `@octabyte-io/cloudgate` on npm (Node 22+). **0.1.3** is the current release (0.1.2 on
-  28 November 2026, 0.1.3 on 30 November 2026) (0.1.0 was
+- **CLI** `@octabyte-io/cloudgate` on npm (Node 22+). **0.1.4** is the current release (0.1.2 on
+  28 November 2026, 0.1.3 on 30 November 2026, 0.1.4 on 29 December 2026) (0.1.0 was
   the first stable one), on npm's `latest` tag, so every install line on the site is `npm install -g @octabyte-io/cloudgate`
   (no `@next`, no "beta"). It holds everything from the 0.0.2 betas. Source in the repo's
   `cli/`. Commands: `login` (approve a code in the console), `whoami`, `instance list|use`,
@@ -81,6 +81,10 @@ account. A Deployment is one attempt to build and release a Service.
     name there; both: uses `.yaml`, warns); template commands take `.yml` files (both spellings of one
     file refused; check is 0.3.14's in CLI 0.1.2, 0.3.15's in CLI 0.1.3); `deploy`/`config plan` print `⚠` and the Same-machine warning
     per create on the platform host, on stderr.
+  - **CLI 0.1.4** (ADR-0099, #241): `template pack` writes a format-3 `catalogue.zip` (each logo named
+    by sha256, size and type; none inside) and `logos/<sha256>.svg|png` beside `<out>`. `template
+    check` of a folder applies the logo rules (one, square, at most 100 KB, SVG or PNG); of a zip it
+    reads formats 2 and 3 and refuses a format-3 zip holding a logo. Its check is 0.3.18's.
   - **`template try <folder>`**: runs a template's compose part on local Docker (Compose
     2.1.1+), checks each Domain answers, removes everything; values from the folder's
     `test-values.yaml`. No Instance or login needed.
@@ -234,6 +238,22 @@ or a ready-made Docker image.
   · issuing (usually under a minute), · valid until <date>, or · not issued yet (check the A record
   and port 80; attempts in the Server's Traefik log). The Service Overview says so beside its
   address. `GET /domains/:id/served-certificate`.
+- **Template logos** (0.3.18, spec #239, ADR-0099): a catalogue may name logos by sha256 and hold none;
+  the backend fetches each once from the Logo address (`https://cgt.octabyte.io/logos/` for the
+  official catalogue, none for any other unless `CLOUDGATE_TEMPLATES_LOGOS_URL`, ending in `/`), checks
+  it, keeps it in the database and serves it. Not fetched: a generic icon, tried again after ten
+  minutes. The catalogue is checked at most once a day (was once an hour), when Templates is opened.
+- **Quick search** (0.3.18): ⌘K / Ctrl+K and the home search find Projects, Environments, Services,
+  Servers, Templates, settings and pages; a heading per kind, five each; `proj:` `env:` `svc:` `srv:`
+  `tpl:` `set:` `go:` list one kind (up to 40). Settings match by what is on them (`2fa`, `invite`).
+- **Settings tabs** (0.3.18): Instance (Overview, Address and domain, Builds and previews, GPU, Danger
+  zone), Traefik (Files, Container, DNS-01 certificates, Request metrics, Danger zone), Account
+  (Profile, Security, Personal keys). The rest go under More; the tab is the URL's hash; unsaved edits
+  survive a tab change.
+- **Operator page** (Hosted, Octabyte's staff only; 0.3.18, ADR-0100; list layout 0.3.19): Organizations
+  as a table sorted by Last sign-in, search over people, All/Trial/Paid/Attention filter, a detail page
+  with Billing, Usage, People and Operator history. Account facts only. A person's Last sign-in is
+  recorded from 0.3.18.
 - **Templates list** (0.3.11): logos by address (`GET /templates/:templateId/logo`, cached, SVG
   sandboxed), no longer ~10 MB inline. An official-catalogue Template's name/logo open its page on
   cgt.octabyte.io; a mirror or private catalogue opens the app's website.
@@ -313,6 +333,9 @@ and 4 GB of memory, the size Cloudgate needs.
 
 - Free to use, self-host and modify under the **Elastic License 2.0** (source-available, not
   open source). You may not offer it to others as a hosted service.
+- **Ubuntu versions** (0.3.18, ADR-0097): 24.04 and 26.04 are tested; any other Ubuntu from 24.04 up
+  (24.10, 25.04, 26.10) installs with a warning; an older one or another distribution is refused
+  unless `CLOUDGATE_SKIP_OS_CHECK=1` (untested, own risk). The processor check stays.
 - Install on a bare Ubuntu 24.04 or 26.04 host, x86-64 (amd64), 2 vCPU, 4 GB memory, 40 GB
   disk, root over SSH, ports 22, 80, 443, 3000, 4000. No DNS needed to start (sslip.io). Node
   under systemd (Cloudgate's own Node in `/usr/local/share/cloudgate/node`, leaving any Node in
@@ -324,8 +347,7 @@ and 4 GB of memory, the size Cloudgate needs.
 - The source repository is **public**: https://github.com/octabyte-io/cloudgate. Install with one command:
   `curl -fsSL https://cloudgate.octabyte.io/install.sh | sudo sh`. It is the repo's root `install.sh`
   (POSIX sh), which this site copies at build time at a pinned cloudgate commit (`src/pages/install.sh.ts`). Nothing is cloned
-  or built on the server (0.3.0, ADR-0082): it checks Ubuntu 24.04 or 26.04 on x86-64 (anything
-  else is refused by name), installs a published **Cloudgate version** (the latest, or the one
+  or built on the server (0.3.0, ADR-0082): it checks the Ubuntu version (above) and x86-64, installs a published **Cloudgate version** (the latest, or the one
   `CLOUDGATE_VERSION=vX.Y.Z` names; never an older one than installed), downloads its prebuilt
   tarball from the GitHub Release, checks it against the published sha256, and runs that
   version's `deploy/install.sh`. `CLOUDGATE_PUBLIC_HOST` (the host alone, no scheme or port) comes
@@ -373,7 +395,12 @@ and 4 GB of memory, the size Cloudgate needs.
   never offered by the install or the update notice, never on the Hosted instance;
   `CLOUDGATE_VERSION=v0.3.14-rc.1` installs one on a test box; ordered before the version it
   becomes; promoted to `vX.Y.Z` on the same commit.
-- The latest Instance (server) version is **0.3.17** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026, 0.3.15 on 30 November 2026, 0.3.16 and 0.3.17 on 4 December 2026). 0.3.1 was the first version with a published
+- **Console domain** (0.3.18, spec #232, ADR-0098): saving it is the whole job, no license: its origin is
+  trusted for sign-in while saved, and Traefik routes the six live-screen socket paths on it to the
+  backend, so logs, shells and stats stream there; the CLI streams on the address it logged in to. The
+  install address keeps working. One saved earlier gets its routes when the backend starts. Another
+  address (own reverse proxy) still needs `TRUSTED_ORIGINS` and `CLOUDGATE_API_URL`.
+- The latest Instance (server) version is **0.3.19** (0.3.13 on 26 November 2026, 0.3.14 on 28 November 2026, 0.3.15 on 30 November 2026, 0.3.16 and 0.3.17 on 4 December 2026, 0.3.18 and 0.3.19 on 29 December 2026). 0.3.1 was the first version with a published
   tarball (0.3.0 has none); 0.3.3, 0.3.4 and 0.3.7 were tagged but never published.
 
 - **Support line** (0.3.17): "Need help? Email support@octabyte.io." at the foot of the Getting

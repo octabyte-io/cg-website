@@ -5,6 +5,7 @@ seoTitle: Cloudgate WebSockets for live logs, stats and terminals
 description: Stream Deployment logs, container logs, live container stats and a Server's setup, or open a shell, over Cloudgate's six WebSocket paths with a Personal key.
 lede: Anything that streams, such as a Deployment log, container stats or a shell, runs over WebSockets rather than REST. The sockets take the same Personal key as the API.
 section: api
+updated: '2026-12-29'
 order: 4
 badges: ['Hosted and self-hosted']
 faq:
@@ -21,7 +22,10 @@ which the instance publishes as `apiUrl`:
 curl https://cloudgate.octabyte.app/backend/settings/about
 ```
 
-Use the `apiUrl` from the answer with `wss://` in place of `https://`. When `apiUrl` is null, the instance
+Use the `apiUrl` from the answer with `wss://` in place of `https://` (`ws://` for `http://`). Ask on
+the address you will connect to: from 0.3.18, a self-hosted instance asked on its saved **Console
+domain** answers with that domain, and asked anywhere else with the API address it was installed
+with. When `apiUrl` is null, the instance
 does not publish its sockets; follow a Deployment over REST instead (see the questions below).
 
 ## Authenticate the socket

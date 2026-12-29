@@ -1,18 +1,18 @@
 ---
 title: Sign in, sign up and manage your account
 navTitle: Sign-in and account
-seoTitle: 'Sign in, sign up and two-factor in Cloudgate'
+seoTitle: 'Sign in, sign up and set up two-factor in Cloudgate'
 description: Create a Cloudgate account or claim a new instance, sign in with two-factor or SSO, reset a password, accept an invitation, approve the CLI and manage sessions.
 lede: Your Cloudgate account is the email address and password, or single sign-on, that you sign in with, and it is managed under Settings, Account. Sign up or claim a self-hosted instance, sign in, turn on two-factor, reset a forgotten password, accept an invitation, log in the CLI, and see where your account is signed in.
 section: guide
 group: Account
 order: 0
-updated: '2026-11-27'
+updated: '2026-12-29'
 badges: ['Every member', 'Hosted and self-hosted']
 howto:
   name: Turn on two-factor sign-in
   steps:
-    - { name: 'Open your account', text: 'Open your avatar menu and choose Profile, or open Settings and then Account.' }
+    - { name: 'Open your account', text: 'Open your avatar menu and choose Profile, or open Settings and then Account. Then open the Security tab.' }
     - { name: 'Start', text: 'On the Two-factor card, press Turn on and enter your password, then press Continue.' }
     - { name: 'Scan the code', text: 'Scan the QR code with an authenticator app, or type the setup key into it by hand.' }
     - { name: 'Save the backup codes', text: 'Copy the ten backup codes somewhere safe. They are shown only this once.' }
@@ -21,13 +21,13 @@ faq:
   - { q: 'Who owns a new self-hosted Cloudgate instance?', a: 'The first person to sign up. The sign-up screen says Set up this instance and the button is Create owner account. After that the instance is closed to sign-ups, and everyone else joins by invitation.' }
   - { q: 'I lost my authenticator app and my backup codes. How do I get back in?', a: 'You cannot turn two-factor off from the sign-in screen. Only whoever manages the machine Cloudgate runs on can turn it off for your account. On the Hosted instance, email support@octabyte.io.' }
   - { q: 'Why does the password reset say it is not set up?', a: 'Password reset sends an email, and the instance has no email sender configured. Whoever runs the instance sets one up and restarts the backend; then request the link again.' }
-  - { q: 'How long does a sign-in last?', a: 'A session lasts three days and is renewed each day you use it. Settings, Account, Sessions lists every session with when it expires, and you can sign out any of them.' }
+  - { q: 'How long does a sign-in last?', a: 'A session lasts three days and is renewed each day you use it. The Sessions card on the Security tab of Settings, Account lists every session with when it expires, and you can sign out any of them.' }
   - { q: 'How do I log in the Cloudgate CLI?', a: 'Run cloudgate login. It prints your console''s address with /device and a code. Open that page, enter the code, check it matches your terminal and press Approve. The CLI gets a personal key in your name that lasts 90 days.' }
-  - { q: 'Can I change the email address I sign in with?', a: 'Yes, on the Profile card, with your current password. On the Hosted instance a link goes to the new address and you keep the old one until you open it. On a self-hosted instance the change is immediate.' }
+  - { q: 'Can I change the email address I sign in with?', a: 'Yes, on the Profile tab, with your current password. On the Hosted instance a link goes to the new address and you keep the old one until you open it. On a self-hosted instance the change is immediate.' }
 ---
 
-These screens sit outside the console frame: a single card on a plain page, with the instance's name
-and logo above it. The console's own account screen is **Settings** > **Account**, which the avatar
+These screens sit outside the console frame: a single card in front of a line drawing, with the instance's
+name and logo above it. The console's own account screen is **Settings** > **Account**, which the avatar
 menu's **Profile** opens. On a self-hosted instance with its own branding, the name you see is the
 operator's, not Cloudgate's.
 
@@ -227,7 +227,16 @@ or it has expired"; run `cloudgate login` again. See [`cloudgate login`](/docs/c
 
 ## Manage your account
 
-**Settings** > **Account** (`/settings/account`, which `/account` also opens) holds five cards.
+**Settings** > **Account** (`/settings/account`, which `/account` also opens) has three tabs:
+
+| Tab | Address | Cards |
+|---|---|---|
+| **Profile** | `/settings/account#profile` | **Profile** |
+| **Security** | `/settings/account#security` | **Password**, **Two-factor**, **Sessions** |
+| **Personal keys** | `/settings/account#personal-keys` | **Personal keys** |
+
+[Quick search](/docs/guide/console-tour#quick-search) opens a card directly: press **Ctrl+K** or
+**⌘K** and type `2fa`, `password` or `sessions`.
 
 ### Profile
 
@@ -245,13 +254,13 @@ nothing is sent to either address.
 
 ### Password
 
-Enter your **Current password**, a **New password** (at least 8 characters) and **New password again**,
+On the **Security** tab, enter your **Current password**, a **New password** (at least 8 characters) and **New password again**,
 then press **Change password**. **Sign out every other session** is on by default: everywhere else this
 account is signed in stops working, and this session keeps going.
 
 ### Two-factor
 
-The card shows **On** or **Off**.
+The **Two-factor** card, on the **Security** tab, shows **On** or **Off**.
 
 - **Turn on** opens **Turn on two-factor** in two steps. First **Confirm it is you**: type your
   password and press **Continue**. Then **Scan, save and confirm**: scan the QR code with an
@@ -270,7 +279,7 @@ and every remaining backup code; turning it on again means a new scan and a new 
 
 ### Sessions
 
-The **Sessions** card lists every place your account is signed in, with its **Device**,
+The **Sessions** card, on the **Security** tab, lists every place your account is signed in, with its **Device**,
 **Address**, **Started** and **Expires**. **Device** is the browser's User-Agent string exactly as
 it was sent, such as `Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0`;
 Cloudgate does not turn it into a browser name. Hover a cut-off string to read it whole. Your

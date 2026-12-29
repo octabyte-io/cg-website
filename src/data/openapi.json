@@ -13911,6 +13911,30 @@
     "summary": "List Environments for a Project"
    }
   },
+  "/environments/services": {
+   "get": {
+    "operationId": "EnvironmentsController_listServices",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Environments"
+    ],
+    "summary": "List the Organization's Services",
+    "description": "Every Service in the active Organization you may see, each naming its Environment.",
+    "x-cloudgate-permission": [
+     {
+      "resource": "service",
+      "actions": [
+       "read"
+      ]
+     }
+    ]
+   }
+  },
   "/environments/{id}": {
    "get": {
     "operationId": "EnvironmentsController_findOne",
@@ -20056,7 +20080,7 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": "Public. Names this as a Cloudgate, its server version, the API's own origin for WebSockets (null when CLOUDGATE_API_URL is unset), and whether this is the Hosted instance or a Self-hosted one.",
+      "description": "Public. Names this as a Cloudgate, its server version, the API's origin for WebSockets on the host asked (the console domain's own origin there, CLOUDGATE_API_URL elsewhere, null when that is unset), the saved console domain's origin (null when none is saved or it cannot be read), and whether this is the Hosted instance or a Self-hosted one.",
       "content": {
        "application/json": {
         "schema": {
@@ -21537,6 +21561,10 @@
       "type": "string"
      },
      "apiUrl": {
+      "type": "string",
+      "nullable": true
+     },
+     "consoleOrigin": {
       "type": "string",
       "nullable": true
      },

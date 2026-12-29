@@ -5,7 +5,7 @@ description: "Cloudgate's November 2026 releases, 0.2.0 to 0.3.15 and CLI 0.1: a
 lede: "November 2026 took Cloudgate from its first numbered release, 0.2.0, to 0.3.15 in seventeen days, and the command-line tool to its first stable version. Here is what changed, grouped by what it means for you, and the two steps to take when you upgrade."
 author: azeem
 published: '2026-11-26'
-updated: '2026-12-10'
+updated: '2026-12-29'
 topic: releases
 related:
   - { href: '/changelog', title: 'The full changelog, release by release' }
@@ -14,11 +14,11 @@ related:
   - { href: '/cli', title: 'The Cloudgate CLI' }
   - { href: '/docs/self-host/install', title: 'Install and upgrade a self-hosted Cloudgate' }
 faq:
-  - { q: 'What is the latest version of Cloudgate?', a: 'November ended at Cloudgate 0.3.15, released on 30 November 2026. The latest platform version is 0.3.17, released on 4 December 2026; the <a href="/changelog">changelog</a> lists every release. The Cloudgate CLI is at 0.1.3, released on 30 November, on npm''s <code>latest</code> tag.' }
+  - { q: 'What is the latest version of Cloudgate?', a: 'November ended at Cloudgate 0.3.15, released on 30 November 2026. The latest platform version is 0.3.19, released on 29 December 2026; the <a href="/changelog">changelog</a> lists every release. The Cloudgate CLI is at 0.1.4, released on 29 December 2026, on npm''s <code>latest</code> tag.' }
   - { q: 'How do I upgrade a self-hosted Cloudgate?', a: 'Run the same install command again. It installs the newest signed version, saves the database first and keeps the old version until the new one answers its health check. On the Hosted instance upgrades happen by themselves.' }
   - { q: 'Do I need to do anything after upgrading to 0.3.9 or later?', a: 'Yes, once: on each Server you added, press <strong>Run setup again</strong> on its <strong>Infrastructure</strong> tab. It adds the unit that brings Traefik and Compose stacks back after a reboot, and changes nothing already set up.' }
   - { q: 'Do I need to do anything before backing up a Compose stack?', a: 'Yes, once: redeploy the stack on 0.3.13 or later. A deploy records the named volumes each of its services mounts, and the Volume backups tab offers them from that record.' }
-  - { q: 'Is the Cloudgate CLI stable?', a: 'Yes. 0.1.0, released on 14 November 2026, is the first stable release, and 0.1.3 is current. Install it with <code>npm install -g @octabyte-io/cloudgate</code> on Node 22 or newer.' }
+  - { q: 'Is the Cloudgate CLI stable?', a: 'Yes. 0.1.0, released on 14 November 2026, is the first stable release, and 0.1.4 is current. Install it with <code>npm install -g @octabyte-io/cloudgate</code> on Node 22 or newer.' }
 ---
 
 In short: Cloudgate's source is public, self-hosting is one signed command, the CLI is stable, and someone who has never deployed anything can now go from sign-up to a running app over HTTPS, with the steps shown as they happen. The [changelog](/changelog) has every detail; this is the month in one read.

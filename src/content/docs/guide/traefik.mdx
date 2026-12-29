@@ -1,16 +1,16 @@
 ---
 title: Configure Traefik on the platform host
-seoTitle: Edit Traefik config and DNS-01 in Cloudgate
+seoTitle: Edit Traefik config and DNS-01 certificates in Cloudgate
 description: Edit traefik.yml and its dynamic files, change Traefik's environment and ports, and set up DNS-01 wildcard certificates on the machine Cloudgate runs on.
 lede: Traefik is the ingress every request to the machine Cloudgate runs on arrives through, the console's own and every Domain's. The Traefik screen edits its files, its container's environment and ports, and turns on wildcard certificates and request metrics.
 section: guide
-updated: '2026-11-28'
+updated: '2026-12-29'
 group: Operate
 order: 6
 navTitle: Traefik
 badges: ['Self-hosted', 'Owner or Admin of the Instance organization']
 faq:
-  - { q: Why did my edit to traefik.yml do nothing?, a: 'traefik.yml is the static configuration, which Traefik reads once at start. Save it, then press Restart Traefik in the Danger zone. Files under dynamic/ are watched and take effect within seconds.' }
+  - { q: Why did my edit to traefik.yml do nothing?, a: 'traefik.yml is the static configuration, which Traefik reads once at start. Save it, then press Restart Traefik on the Danger zone tab. Files under dynamic/ are watched and take effect within seconds.' }
   - { q: Why can I not save an empty Traefik file?, a: 'Saving an empty file is refused so a stray select-all and delete cannot remove a configuration. Delete the file on the machine itself if you really mean to.' }
   - { q: How do I wrap long lines in a Traefik file?, a: 'Turn on the Wrap lines switch under the editor. Editors scroll sideways by default so YAML indentation and column numbers read as written; the switch is remembered by this browser for every editor.' }
   - { q: Is it safe to publish the Traefik dashboard?, a: 'Not on a public machine. Traefik''s dashboard has no password, and publishing it on port 8080 shows every host, Service and middleware to anyone who can reach the machine.' }
@@ -36,12 +36,24 @@ see [Install Cloudgate](/docs/self-host/install).
   organization.**
 </Callout>
 
-The screen, top to bottom: three file cards, **Files**, **Traefik's container**, **DNS-01
-certificates**, **Request metrics** and a **Danger zone** with **Restart Traefik**.
+## What is on the Traefik screen?
+
+The Traefik screen has five tabs. The open tab is in the page's address, so you can link to one:
+
+| Tab | Address | What it holds |
+|---|---|---|
+| **Files** | `/settings/traefik#files` | The three main files, and every other file in Traefik's directory |
+| **Container** | `/settings/traefik#container` | The dashboard switch, environment variables and ports |
+| **DNS-01 certificates** | `/settings/traefik#dns-challenge` | Wildcard certificates through your DNS provider |
+| **Request metrics** | `/settings/traefik#request-metrics` | Whether Traefik counts the requests it serves |
+| **Danger zone** | `/settings/traefik#danger-zone` | **Restart Traefik** |
+
+Tabs that do not fit the window sit under **More**, and an unsaved edit is still there when you come
+back from another tab.
 
 ## Edit Traefik's three main files
 
-Each card shows one file in an editor, with **Save** (named after the file, such as **Save main
+The first three cards on the **Files** tab each show one file in an editor, with **Save** (named after the file, such as **Save main
 configuration**), **Discard changes** once you have edited, and an expand button that opens the
 file filling the window. A save is refused when the YAML would not load, with the line and column,
 and the draft stays for you to fix. A file cannot be saved empty.
@@ -53,7 +65,7 @@ them; this browser remembers the choice for every file editor in the console.
 | Card | File | When a save takes effect |
 |---|---|---|
 | **Main configuration** | `traefik.yml`: entry points, providers, certificate resolvers and the access log. | Only after **Restart Traefik**. It is the static configuration, read once at start. |
-| **This console's router** | `dynamic/cloudgate.yml`: how the console's own address is routed. | Within seconds. It is rewritten by the **Console domain** card on the Instance screen and deleted when that host is cleared, so a hand edit lasts until the next save there. |
+| **This console's router** | `dynamic/cloudgate.yml`: how the console's own address is routed. | Within seconds. It is rewritten by the **Console domain** form on the Instance screen's **Address and domain** tab and deleted when that host is cleared, so a hand edit lasts until the next save there. |
 | **Shared middlewares** | `dynamic/middlewares.yml`: middlewares any router can name. | Within seconds. |
 
 <Callout type="warn" title="Keep redirect-to-https">
@@ -72,7 +84,7 @@ the old file before a large change.
 
 ## Browse every Traefik file
 
-**Files** lists everything under Traefik's directory on the platform host in a tree. Choose a file
+Under them, **Files** lists everything under Traefik's directory on the platform host in a tree. Choose a file
 to read or edit it, then **Save file** or **Discard changes**.
 
 - Files Cloudgate writes for a Service carry a warning: **Cloudgate writes this file.** It is
@@ -87,7 +99,7 @@ An empty tree reads **Traefik's directory is empty, or it is not on this host.**
 
 ## Change Traefik's container: dashboard, environment and ports
 
-**Traefik's container** shows what the container was started with. Every change here saves by
+**Traefik's container**, on the **Container** tab, shows what the container was started with. Every change here saves by
 **recreating the container in the background**, so every connection on ports 80 and 443 drops
 when it happens. The card says **Recreating…** until it can read the new container. If after a
 minute it still reads as before, it says so; the reason is in Cloudgate's own log.
@@ -99,7 +111,7 @@ minute it still reads as before, it says so; the reason is in Cloudgate's own lo
 | **Ports** | Extra ports Traefik binds, beyond 80 and 443. Each row has **On the host**, **In the container** and its protocol; **Add a port** adds `8080` to `8080` over TCP, **Remove** takes a row out, then **Save ports**. With none, it reads **Traefik publishes only 80 and 443 on this host.** |
 
 If Traefik is not running, the card shows the error instead: these three are read from the
-running container. The files above are on disk and stay readable.
+running container. The files on the **Files** tab are on disk and stay readable.
 
 ## Get wildcard certificates with DNS-01
 
@@ -155,7 +167,7 @@ the counters are kept inside Traefik's own container, where no other container c
 
 ## Restart Traefik
 
-The **Danger zone** has **Restart Traefik**, needed after editing `traefik.yml`. Its confirmation
+The **Danger zone** tab has **Restart Traefik**, needed after editing `traefik.yml`. Its confirmation
 says it drops every connection Traefik is serving, including the console's if the console is
 served through Traefik. Cloudgate asks Docker to restart the container and answers at once, so it
 cannot report whether Traefik came back: check the Health card on

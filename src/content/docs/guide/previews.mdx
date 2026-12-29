@@ -1,6 +1,6 @@
 ---
 title: Preview deployments
-seoTitle: Preview deployments for pull requests and branches
+seoTitle: Preview deployments for PRs and branches
 description: Get a running copy of an Application for each GitHub pull request, or a requested preview of a branch that expires on its own. Set up, extend, tear down.
 lede: A preview deployment is a running copy of one git-sourced Application, built from another branch and served on its own host under a wildcard. Use it to see a change running before it reaches production, for every pull request or on request.
 section: guide
@@ -62,7 +62,7 @@ Open the Application and its **Previews** tab. **Preview settings** sits at the 
 |---|---|---|
 | **Build a preview for every pull request** | Pull requests against the tracked branch get a preview. | Off. |
 | **Wildcard host** | Each preview gets its own host under it. | Required to turn previews on. |
-| **Issue the wildcard certificate through DNS-01 (Let's Encrypt)** | Gets one wildcard certificate for every preview host. | Off. Needs a wildcard and a DNS-01 setup on the Server (its Settings tab, or the platform host's Traefik settings). |
+| **Issue the wildcard certificate through DNS-01 (Let's Encrypt)** | Gets one wildcard certificate for every preview host. | Off. Needs a wildcard and a DNS-01 setup on the Server (its Settings tab, or **Settings** > **Traefik** > **DNS-01 certificates** for the platform host). |
 | **Most previews at once** | Pull-request previews only. A pull request opened when this many run is refused, not queued. Zero turns them off. | 3. |
 | **Container port** | Where the preview's container listens. | 3000. |
 | **Preview variables** | One `KEY=value` per line; replaces the Application's own variables for previews. | Empty: previews use production's. |
@@ -120,7 +120,7 @@ The **Requested previews** card lists **Branch**, **Host**, **Status**, **Reques
 
 A requested preview lives 60 minutes by default. The longest a request may ask for is the
 instance's **Requested preview lifetime**, 24 hours unless the operator changed it (self-hosted,
-Settings > Instance). With requested previews off, **Extend** and **Redeploy** are greyed out;
+**Settings** > **Instance** > **Builds and previews**). With requested previews off, **Extend** and **Redeploy** are greyed out;
 **Expire now** stays.
 
 ## What you cannot do
