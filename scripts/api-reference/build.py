@@ -41,7 +41,12 @@ ACRONYM = {'ip': 'IP', 'gpu': 'GPU', 'ssh': 'SSH', 'sso': 'SSO', 'scim': 'SCIM',
            'v1': 'v1', 'github': 'GitHub', 'gitlab': 'GitLab', 'gitea': 'Gitea', 'traefik': 'Traefik', 'docker': 'Docker', 'swarm': 'Swarm', 'slack': 'Slack', 'telegram': 'Telegram',
            'discord': 'Discord', 'resend': 'Resend', 'gotify': 'Gotify', 'ntfy': 'ntfy', 'mattermost': 'Mattermost', 'lark': 'Lark', 'pushover': 'Pushover', 'teams': 'Teams',
            'elasti': 'Elasti', 'elasticache': 'ElastiCache', 'memorystore': 'Memorystore', 'stripe': 'Stripe', 'whitelabeling': 'white-labeling', 'cdn': 'CDN', 'acme': 'ACME'}
+# Descriptions written by hand, where the controller's own comment is about the console or the code.
+DESCRIBE = {
+ 'EnvironmentsController_listServices': 'Every Service in the active Organization you may see, each naming its Environment.',
+}
 OVERRIDE = {
+ 'EnvironmentsController_listServices': "List the Organization's Services",
  'UsersController_getProfile': 'Get your profile', 'UsersController_updateProfile': 'Update your profile', 'UsersController_whoami': 'Show who a key belongs to',
  'UsersController_createApiKey': 'Create a Personal key', 'UsersController_listApiKeys': 'List your Personal keys', 'UsersController_deleteApiKey': 'Delete a Personal key',
  'UsersController_listSessions': 'List your sessions', 'UsersController_revokeSession': 'Revoke a session',
@@ -149,6 +154,7 @@ for path, ops in d['paths'].items():
         tag = o['tags'][0]
         o['summary'] = summary(o['operationId'], tag, method, path)
         desc = clean(x['doc']).replace('; instance authority only.', '; owners and admins of the instance organization only.').replace('; instance authority', '; owners and admins of the instance organization only').replace('instance authority', 'the instance organization’s owners and admins')
+        desc = DESCRIBE.get(o.get('operationId'), desc)
         if desc: o['description'] = desc
         if x['perm']:
             o['x-cloudgate-permission'] = [{'resource': p[0], 'actions': p[1:]} for p in x['perm']]

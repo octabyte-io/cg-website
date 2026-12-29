@@ -5,6 +5,7 @@ seoTitle: Authenticate to the Cloudgate API with a Personal key
 description: Make a Personal key, send it in the x-api-key header with x-organization-id, see what each role may call, and revoke keys. Agent keys are refused here.
 lede: Every REST request carries a Personal key in the x-api-key header. The key acts as you, with your role in the Organization the request names.
 section: api
+updated: '2026-12-29'
 order: 2
 badges: ['Hosted and self-hosted']
 howto:
@@ -99,7 +100,7 @@ A few routes answer anyone, so a tool can check an address before it sends a key
 
 | Route | Answers |
 |---|---|
-| `GET /settings/about` | That this is Cloudgate, its version, whether it is the Hosted instance, and the address for WebSockets. |
+| `GET /settings/about` | That this is Cloudgate, its version, whether it is the Hosted instance, the address for WebSockets, and the saved Console domain's address, if there is one. |
 | `GET /settings/health` | `{ "status": "ok" }` once the database answers. |
 | `GET /auth/sign-up-open` | Whether sign-up is open. |
 | `POST /auth/device/code`, `POST /auth/device/token` | The device login the CLI uses. |
