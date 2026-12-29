@@ -13,7 +13,7 @@ const licenseMail = `mailto:${site.support}?subject=${encodeURIComponent('Cloudg
 const sourceUrl = site.sourceUrl;
 
 const requirements = [
-  { name: 'Operating system', value: 'Ubuntu 24.04 or 26.04, freshly installed' },
+  { name: 'Operating system', value: 'Ubuntu 24.04 or 26.04, freshly installed; any other Ubuntu from 24.04 up installs with a warning' },
   { name: 'Processor', value: 'x86-64 (amd64)' },
   { name: 'Size', value: '2 vCPU, 4 GB memory, 40 GB disk' },
   { name: 'Access', value: 'root over SSH' },
@@ -317,15 +317,16 @@ const description =
               It downloads the latest published Cloudgate version, already built, checks the signature
               on its checksum and the checksum itself, finds the server's public IP address and
               installs everything.
-              Nothing is compiled on the server. It stops early on anything but Ubuntu 24.04 or 26.04
-              on x86-64, and warns first about busy ports, low disk or memory. Each run leaves a log
+              Nothing is compiled on the server. It needs x86-64, warns on an Ubuntu newer than the
+              tested 24.04 and 26.04, and stops early on an older one or another distribution. It
+              also warns first about busy ports, low disk or memory. Each run leaves a log
               in <code>/var/log/cloudgate</code>.
             </p>
             <pre class="code"><code><span class="k">curl</span> -fsSL {installUrl} <span class="d">|</span> <span class="k">sudo sh</span></code></pre>
             <p>
               Using a hostname, or a different address? Name it with
               {" "}<code>CLOUDGATE_PUBLIC_HOST</code>, the host alone. To pin a version, add
-              {" "}<code>CLOUDGATE_VERSION=v0.3.17</code> the same way. A release candidate such as
+              {" "}<code>CLOUDGATE_VERSION=v0.3.19</code> the same way. A release candidate such as
               {" "}<code>v0.3.14-rc.1</code> installs only when named like this, for a test box; the
               plain command never picks one.
             </p>
