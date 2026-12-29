@@ -1,8 +1,9 @@
 // The docs sidebar: sections in order, and inside the user guide the groups in order. Pages place
-// themselves with `section`, `group` and `order` in their frontmatter; generated pages (the API
-// reference groups) are added in getDocsNav().
+// themselves with `section`, `group` and `order` in their frontmatter; the deploy guides take their
+// groups and order from guides.ts; generated pages (the API reference groups) are added in getDocsNav().
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { apiGroups } from './api-reference';
+import { deployGuides, guideHref } from './guides';
 
 export const sections = [
   { id: 'start', title: 'Start here' },
@@ -40,6 +41,20 @@ export async function getDocsNav(): Promise<NavSection[]> {
         (a, b) => (guideGroups.indexOf(a) + 1 || 99) - (guideGroups.indexOf(b) + 1 || 99),
       );
       groups = names.map((g) => ({ title: g, links: entries.filter((e) => (e.data.group ?? 'More') === g).map(link) }));
+    } else if (s.id === 'guides') {
+      // The hub first, then each group. The build stops on a guide nobody could find from the docs home.
+      const left = new Map(entries.map((e) => [docHref(e.id), link(e)]));
+      const take = (href: string): NavLink => {
+        const l = left.get(href);
+        if (!l) throw new Error(`src/data/guides.ts lists ${href}, which is listed twice or has no page`);
+        left.delete(href);
+        return l;
+      };
+      groups = [
+        { links: [take('/docs/guides')] },
+        ...deployGuides.map((g) => ({ title: g.title, links: g.guides.map((d) => take(guideHref(d.id))) })),
+      ];
+      if (left.size) throw new Error(`Add ${[...left.keys()].join(', ')} to src/data/guides.ts`);
     } else {
       groups = [{ links: entries.map(link) }];
     }
