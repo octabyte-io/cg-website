@@ -222,7 +222,7 @@ const faq = [
   },
   {
     q: 'How much does it cost?',
-    a: `Your plan plus your server. The Starter plan is $${starter.price} a month on the Hosted instance, after a ${trialDays}-day free trial. A server you buy from us is billed on top at the price shown before you buy; your own server costs whatever your provider charges. See <a href="/pricing">Cloudgate pricing</a>.`,
+    a: `Cloudgate is $0 when you <a href="/self-hosted">self-host it</a>: it is free under the Elastic License 2.0, and you pay only for your server, which needs at least 2 vCPU and 4 GB of memory. If you would rather not run Cloudgate yourself, the Hosted instance we run is optional: the Starter plan is $${starter.price} a month after a ${trialDays}-day free trial, plus your server. A server you buy from us is billed at the price shown before you buy. See <a href="/pricing">Cloudgate pricing</a>.`,
   },
   {
     q: 'Can my AI tool deploy for me?',
@@ -605,26 +605,28 @@ const faq = [
         <h2 id="cost">What will it cost me?</h2>
         <div class="prose">
           <p>
-            Two things: your Cloudgate plan and your server. The Starter plan is
-            ${starter.price} a month and covers up to 3 Servers, with a {trialDays}-day free trial
-            (a card is needed to start it).
+            Cloudgate is $0 when you host it yourself. It is free under the Elastic License 2.0, for
+            one Organization and one build at a time per Server, and you pay only for your server. That server needs at least
+            2 vCPU and 4 GB of memory, and one command installs Cloudgate on it.
           </p>
           <p>
-            A server you buy in the console is billed on the same invoice, monthly, at a price shown
-            before you buy. A server you already have costs whatever you pay for it now. Members,
-            Projects and Environments are not counted.
+            Rather not run Cloudgate yourself? We run a Hosted instance. Its Starter plan is
+            ${starter.price} a month and covers up to 3 Servers, after a {trialDays}-day free trial
+            (a card is needed to start it). You can buy a server there, at a price shown before you
+            buy, or connect one you already have.
           </p>
+          <p><a class="text-link" href="/self-hosted">Self-host Cloudgate for free</a></p>
           <p><a class="text-link" href="/pricing">Compare Cloudgate plans</a></p>
           <p><a class="text-link" href="/blog/how-much-does-it-cost-to-host-a-vibe-coded-app">What hosting a vibe-coded app costs, host by host</a></p>
         </div>
       </div>
       <div class="panel bill" aria-hidden="true" data-reveal data-reveal-delay="120" data-spotlight>
         <p class="bill-title">Your monthly bill</p>
-        <div class="line"><span><span class="slice"></span>Cloudgate Starter plan</span><strong>${starter.price}</strong></div>
-        <div class="line"><span><span class="slice slice--2"></span>A server you buy from us</span><span class="muted">Price shown before you buy</span></div>
-        <div class="line or"><span><span class="slice slice--3"></span>Or a server you already have</span><span class="muted">Paid to your provider</span></div>
+        <div class="line"><span><span class="slice"></span>Cloudgate, self-hosted</span><strong>$0</strong></div>
+        <div class="line"><span><span class="slice slice--2"></span>Your server</span><span class="muted">Paid to your provider</span></div>
+        <div class="line or"><span><span class="slice slice--3"></span>Optional: we host Cloudgate for you</span><span class="muted">${starter.price} a month, Starter plan</span></div>
         <div class="line free"><span>Members, Projects, Environments</span><span>Not counted</span></div>
-        <p class="trial">First {trialDays} days free</p>
+        <p class="trial">Hosted by us: first {trialDays} days free</p>
       </div>
     </div>
   </section>
