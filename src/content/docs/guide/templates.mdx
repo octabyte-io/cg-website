@@ -4,7 +4,7 @@ seoTitle: Set up apps from the template catalogue
 description: Set up a ready-made app such as Ghost, n8n or Plausible from the template catalogue in a Project, review its Plan and Apply it. What templates can't do.
 lede: A Template is a ready-made Project config for a known app. Setting one up adds its Services to an Environment you choose, through a Plan you review before anything runs.
 section: guide
-updated: '2026-11-30'
+updated: '2026-12-29'
 group: Deploy
 order: 9
 badges: ['People only, not Agents']
@@ -73,7 +73,7 @@ Each card has:
 |---|---|---|
 | **Templates are off** | A self-hosted operator turned the catalogue off | See [Instance settings](/docs/self-host/instance-settings#mirror-or-turn-off-the-template-catalogue) |
 | **The catalogue is empty** | It has no template this instance can read | **Try again** |
-| A note with "Showing the copy fetched" and a time | The newest catalogue could not be read, so the last good copy is shown | Nothing; it is retried |
+| A note with "Showing the copy fetched" and a time | The newest catalogue could not be read, so the last good copy is shown | Nothing; Cloudgate tries again when someone opens Templates a day or more later |
 | An error with **Try again** | The catalogue could not be read | **Try again** |
 
 ## Set up a Template
@@ -132,7 +132,7 @@ Compose stack and starts its first Deployment.
   up** back: "DNS changes can take a while to spread, and Set up does not wait for them." Fix the
   record, then check again here or on the stack's Domains tab.
 - On the platform host the record points at the Cloudgate host; for its address and an sslip.io
-  host, set its public IP under **Settings** > **Instance**.
+  host, set its public IP under **Settings** > **Instance** > **Address and domain**.
 - In a Cloud Environment there is no generated host: type your own. The setup lists the record to
   make (a CNAME, an ALIAS for a bare domain, or an A record), pointing at the Environment network's
   load balancer. After Apply has made the Stack VM, the stack's Domains tab lists the certificate's
@@ -196,10 +196,18 @@ Environment, and to create a Project or an Environment when it makes one.
 From the public repository [octabyte-io/cg-templates](https://github.com/octabyte-io/cg-templates).
 Each release publishes one `catalogue.zip`, a folder per template: its `cloudgate.yaml`, a
 `template.yaml` with what only a template has (the values it asks for or generates, its Domains and
-files), at most one compose file, the config files it ships and a logo. Cloudgate reads the newest
+files), at most one compose file and the config files it ships. The logo is in the folder too, or, from
+Cloudgate 0.3.18, only named in the zip and published beside it. Cloudgate reads the newest
 release it can use, checks the zip whole, and hides a single template it cannot read while listing
 the rest. From Cloudgate 0.3.13 an Instance reads a folder's `template`, `cloudgate`, compose and
-test-values files spelled `.yaml` or `.yml`, but not both spellings of one file in the same folder. Logos load on their own, so the list appears at once even for a large catalogue.
+test-values files spelled `.yaml` or `.yml`, but not both spellings of one file in the same folder.
+
+Logos load on their own, so the list appears at once even for a large catalogue. Your browser only ever
+asks your own Cloudgate for them: when the catalogue only names its logos, the backend fetches each
+one once, checks it is the one named, and keeps it. A logo it cannot fetch shows as a generic icon and
+is tried again after ten minutes. A mirror or private catalogue may need its own
+[logo address](/docs/self-host/instance-settings#where-do-template-logos-come-from). Cloudgate looks for a newer catalogue at most once a day, when someone opens the
+**Templates** page.
 
 ## Write or test a template
 
@@ -212,7 +220,8 @@ login:
 - `cloudgate template try <folder>` starts the template's compose part on your own Docker, checks
   each Domain answers, and removes everything. A `test-values.yaml` (or `test-values.yml`) in the
   folder gives its asked values.
-- `cloudgate template pack <folder> <out>` builds the `catalogue.zip` a release publishes.
+- `cloudgate template pack <folder> <out>` builds the `catalogue.zip` a release publishes,
+  and from CLI 0.1.4 a `logos/` folder beside it.
 
 From CLI 0.1.2, all three commands find a template's YAML files spelled `.yaml` or `.yml`, as the
 catalogue does, and refuse a folder holding both spellings of one file. CLI 0.1.1 and older check

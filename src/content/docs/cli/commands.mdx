@@ -4,7 +4,7 @@ seoTitle: 'Cloudgate CLI commands, flags and exit codes reference'
 description: Every Cloudgate CLI command with its usage line, arguments, flags and defaults, environment variables and JSON output, from login and deploy to templates.
 lede: Every command the cloudgate CLI has, what it prints and how it exits. Run cloudgate <command> --help for the same usage lines in your terminal.
 section: cli
-updated: '2026-11-30'
+updated: '2026-12-29'
 order: 2
 navTitle: Command reference
 badges: ['Hosted and self-hosted']
@@ -17,7 +17,7 @@ faq:
 ---
 
 The CLI groups its commands by what they act on: your login, the folder you are in, and templates.
-This page matches CLI 0.1.3, the current stable release, on npm's `latest` tag. For a walk-through
+This page matches CLI 0.1.4, the current stable release, on npm's `latest` tag. For a walk-through
 in order, read the [CLI guide](/docs/cli); for automation, see
 [CI recipes](/docs/cli/ci); for exit codes and error messages, see
 [troubleshooting](/docs/cli/troubleshooting).
@@ -38,7 +38,7 @@ in order, read the [CLI guide](/docs/cli); for automation, see
 | [`logs`](#cloudgate-logs) | Show the Service's logs |
 | [`vars`](#cloudgate-vars) | List, set and unset the Service's variables |
 | [`template check`](#cloudgate-template-check) | Check templates as Cloudgate will read them |
-| [`template pack`](#cloudgate-template-pack) | Build the catalogue.zip a release publishes |
+| [`template pack`](#cloudgate-template-pack) | Build the catalogue.zip and logos a release publishes |
 | [`template try`](#cloudgate-template-try) | Start a template's compose part on local Docker |
 
 ## Global flags
@@ -622,9 +622,14 @@ JavaScript module; other scripts (`.sh`, `.py`, `.mjs`, `.cjs`, `.ts`) are refus
 A template's YAML files may be spelled `.yaml` or `.yml` (CLI 0.1.2), as the catalogue reads them:
 `template.yaml`, `cloudgate.yaml`, the compose file and `test-values.yaml`. A folder that holds both
 spellings of one file is refused, and every reason names a file as the folder spells it. Each CLI
-release carries the check of the Cloudgate release it was built with: CLI 0.1.3 checks as Cloudgate
-0.3.15 does, so it takes a template that names `cloudgate: "0.3.15"` or older (CLI 0.1.2 stops at
-`"0.3.14"`).
+release carries the check of the Cloudgate release it was built with: CLI 0.1.4 checks as Cloudgate
+0.3.18 does, so it takes a template that names `cloudgate: "0.3.18"` or older (CLI 0.1.3 stops at
+`"0.3.15"`).
+
+Each template needs exactly one logo, `logo.svg` or `logo.png`: square and at most 100 KB. Checking a
+folder applies those rules. From CLI 0.1.4 a zip that `template pack` wrote holds no logos, so
+checking that zip cannot apply them, and one that does hold a logo is refused; check the folder
+instead. A zip in the older form, with its logos inside, is still read.
 
 #### How a template says to sign in: `signIn`
 
@@ -661,8 +666,22 @@ cloudgate template pack <folder> <out> [--revision <sha>]
 ```
 
 Checks the templates exactly as `template check` does, then writes the `catalogue.zip` to `<out>`,
-leaving `index.md`, `screenshots/` and `test-values.yaml` out. If any template would be hidden, or
-the folder holds no template, it writes nothing and exits 1.
+leaving `index.md`, `screenshots/`, `test-values.yaml` and the logos out. If any template would be
+hidden, or the folder holds no template, it writes nothing and exits 1.
+
+From CLI 0.1.4 the zip names each logo by its SHA-256, size and type, and the logos go in a `logos/`
+folder beside `<out>`, each distinct one once:
+
+```text
+dist/catalogue.zip
+dist/logos/<sha256>.svg
+dist/logos/<sha256>.png
+```
+
+Publish both. An Instance fetches each logo from the address its `CLOUDGATE_TEMPLATES_LOGOS_URL`
+names, which must end in `/`; see
+[Where do Template logos come from?](/docs/self-host/instance-settings#where-do-template-logos-come-from).
+An Instance older than 0.3.18 cannot read a zip in this form and keeps its last good copy.
 
 | Flag | Default | What it does |
 |---|---|---|
@@ -709,6 +728,6 @@ admin_email: owner@northwind.example
 `template check` skips the file and `template pack` leaves it out of `catalogue.zip`.
 
 `template check` and `template pack` arrived in 0.0.2-beta.2, `template try` and `test-values.yaml`
-in 0.0.2-beta.3, the `.js` config file in 0.1.0, `signIn` in 0.1.1, and `.yml` file names in
-0.1.2. An Instance older than 0.3.0 refuses a
-catalogue that holds a `.js` config file.
+in 0.0.2-beta.3, the `.js` config file in 0.1.0, `signIn` in 0.1.1, `.yml` file names in
+0.1.2, and logos beside the zip in 0.1.4. An Instance older than 0.3.0 refuses a catalogue that holds
+a `.js` config file.

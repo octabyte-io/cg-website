@@ -4,7 +4,7 @@ seoTitle: 'Troubleshoot Cloudgate builds, Servers, domains'
 description: 'Fixes for common Cloudgate problems: failed builds, queued Deployments, Server setup, reboots, certificates, backups and restores, CLI exit codes and 429s.'
 lede: Each problem below is a question you might type into search, with what causes it and how to fix it. Start with the Deployment log or the error text; most answers are in one of them.
 section: help
-updated: '2026-11-30'
+updated: '2026-12-29'
 order: 2
 navTitle: Troubleshooting
 badges: ['Hosted and self-hosted']
@@ -57,7 +57,8 @@ Other reasons a Deployment does not start:
 - **The Organization is frozen.** A lapsed or suspended Hosted plan starts no new work. A banner says
   so; pay or choose a plan in **Settings** > **Billing**.
 - **It is behind a stuck build.** Press **Cancel** on the running Deployment. On a self-hosted
-  instance, **Settings** > **Instance** > **Empty the build queue** drops every waiting Deployment.
+  instance, **Empty the build queue** in the **Danger zone** tab of **Settings** > **Instance** drops every
+  waiting Deployment.
 
 Deploys from the console or a git push are never merged: each press queues its own Deployment.
 
@@ -300,11 +301,35 @@ restarts Traefik. The Requests screen also offers **Turn on request logging** fo
 
 ## Self-hosted: why is sign-in refused on my console domain?
 
-A stock install trusts only the address it was installed with, so sign-in on a new console domain is
-refused with `INVALID_ORIGIN`. Add the origin under **Settings** > **Single sign-on** >
-**Trusted origins** (licensed), or to `TRUSTED_ORIGINS` in `/etc/default/cloudgate-backend` and restart
-`cloudgate-backend`. If sign-in then works but logs and shells stay blank, the API is on a different
-hostname from the console; see [Instance settings](/docs/self-host/instance-settings#serve-the-console-on-a-domain).
+The instance is older than 0.3.18, or the address is not the one saved as the **Console domain**.
+
+- **Older than 0.3.18:** a new console domain was refused with `INVALID_ORIGIN` until its origin was
+  trusted by hand, and logs and shells stayed blank. [Upgrade](/docs/self-host/install#upgrade-an-instance);
+  a domain you already saved then works for sign-in and live screens on any plan, with nothing to save
+  again.
+- **Another address**, such as your own reverse proxy: only the address you installed on and the saved
+  **Console domain** are trusted by themselves. Save that name as the Console domain, or add its origin
+  to `TRUSTED_ORIGINS` in `/etc/default/cloudgate-backend` and restart `cloudgate-backend`.
+
+Until it is fixed, sign in at `http://<host>:3000`, which keeps working whatever the domain does. See
+[Serve the console on a domain](/docs/self-host/instance-settings#serve-the-console-on-a-domain).
+
+## Self-hosted: why does the install refuse my operating system?
+
+"Cloudgate installs on Ubuntu 24.04 or 26.04; this platform host is …" means the server runs an Ubuntu
+older than 24.04 or another distribution. Use a server on Ubuntu 24.04 or 26.04. To install anyway,
+untested and at your own risk, add `CLOUDGATE_SKIP_OS_CHECK=1` after `sudo`.
+
+A newer Ubuntu, such as 26.10, is not refused: the install prints a warning that it is not tested and
+carries on. Versions before 0.3.18 refused those too. See
+[Which Ubuntu versions can run Cloudgate?](/docs/self-host/install#which-ubuntu-versions-can-run-cloudgate).
+
+## Self-hosted: why do Templates show a generic icon instead of their logo?
+
+The backend could not fetch the logo from `cgt.octabyte.io`, or your catalogue is a mirror with no
+address for its logos. The Template still sets up as usual. Allow `cgt.octabyte.io` outbound, or set
+`CLOUDGATE_TEMPLATES_LOGOS_URL` for a mirror; a logo is tried again after ten minutes. See
+[Where do Template logos come from?](/docs/self-host/instance-settings#where-do-template-logos-come-from).
 
 ## Self-hosted: why does the install refuse my CLOUDGATE_VERSION?
 

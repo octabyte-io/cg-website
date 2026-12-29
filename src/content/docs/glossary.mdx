@@ -4,7 +4,7 @@ seoTitle: 'Cloudgate glossary: every product term defined'
 description: Every term Cloudgate uses, from Access log to Worker, with a one-line definition each, plus the words Cloudgate avoids and what it says instead.
 lede: Cloudgate uses one word for each thing, the same in the console, the CLI, the API and these docs. Each term here has its own link, so you can point someone straight at it.
 section: start
-updated: '2026-11-30'
+updated: '2026-12-29'
 order: 3
 navTitle: Glossary
 badges: ['Hosted and self-hosted']
@@ -111,6 +111,10 @@ A Service's fixed name in its Project config: lower-case letters, digits and hyp
 ### Config version
 
 A counter on a Project config that every Apply moves. A Plan sent from an older version is refused, so a working copy never undoes a teammate's change.
+
+### Console domain
+
+The hostname a self-hosted Instance's console is served on, saved under **Settings** > **Instance** > **Address and domain**. Sign-in and live screens work there on any plan, and the address the Instance was installed on keeps working too.
 
 ### Console-managed
 
@@ -446,7 +450,7 @@ A ready-made starting point for a Project's Services, from the Template catalogu
 
 ### Template catalogue
 
-The published list of Templates an Instance offers: by default the newest release of the public `octabyte-io/cg-templates` repository, read as one `catalogue.zip`.
+The published list of Templates an Instance offers: by default the newest release of the public `octabyte-io/cg-templates` repository, read as one `catalogue.zip`. It can name each logo instead of holding it; the Instance then fetches the logo itself.
 
 ### Token spend
 
@@ -458,7 +462,7 @@ One Service's own store of OpenTelemetry traces, on its Server.
 
 ### Trusted origin
 
-A web address single sign-on may sign people in from.
+A web address single sign-on may sign people in from. The Console domain is trusted without being one.
 
 ## U
 

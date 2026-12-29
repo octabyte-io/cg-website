@@ -3,14 +3,14 @@ title: A tour of the Cloudgate console
 navTitle: Console tour
 seoTitle: 'Cloudgate console tour: rail, search, settings'
 description: How the Cloudgate console is laid out, from the rail, masthead and quick search to the Getting started checklist on the home, the Dock, Help and Settings.
-lede: The console is one frame around every screen. The rail on the left takes you anywhere in the Organization, the masthead says where you are, and quick search with Ctrl+K or ⌘K jumps straight to a Project, Environment, Server or page.
+lede: The console is one frame around every screen. The rail on the left takes you anywhere in the Organization, the masthead says where you are, and quick search with Ctrl+K or ⌘K jumps straight to a Project, Service, Server, Template, setting or page.
 section: guide
 group: Deploy
 order: 1
-updated: '2026-12-10'
+updated: '2026-12-29'
 badges: ['Every member', 'Hosted and self-hosted']
 faq:
-  - { q: 'How do I search the Cloudgate console?', a: 'Press Ctrl+K (⌘K on a Mac), or press Quick search at the top of the rail. Type to search Projects, Environments, Servers and pages, or start with proj:, env:, srv: or go: to search one kind. A Service is found inside its Environment.' }
+  - { q: 'How do I search the Cloudgate console?', a: 'Press Ctrl+K (⌘K on a Mac), or press Quick search at the top of the rail. Type to search Projects, Environments, Services, Servers, Templates, settings and pages, or start with proj:, env:, svc:, srv:, tpl:, set: or go: to search one kind.' }
   - { q: 'Where do Recents and Starred come from?', a: 'From this browser. Recents keeps the last five Servers, Projects and Environments you opened in this Organization, and Starred keeps what you marked with the star beside a name in the masthead. Neither is shared with other people or other browsers.' }
   - { q: 'How do I switch between light and dark mode?', a: 'Open your avatar menu at the top right and choose Light, Dark or System under Appearance. The console opens light on a first visit and remembers your choice in this browser.' }
   - { q: 'What does the page "That page is not here" mean?', a: 'The address names nothing this Organization has: it is mistyped, or the Project, Server or tab it points at is gone or was never there. Press Go to Organization home, or pick a screen from the rail.' }
@@ -130,7 +130,8 @@ browser. A starred item that is deleted drops off the list.
 
 ## Quick search
 
-Quick search finds a Project, an Environment, a Server or a console page by name. Open it with
+Quick search finds a Project, an Environment, a Service, a Server, a Template, a setting or a
+console page. It covers what you can see in the Organization you are in. Open it with
 **Ctrl+K** (**⌘K** on a Mac), with **Quick search…** at the top of the rail, or with the search box
 on Organization home.
 
@@ -139,8 +140,10 @@ on Organization home.
 Press **Ctrl+K** or **⌘K** anywhere in the console. With nothing typed, it shows **Search tips**.
 </Step>
 <Step title="Type">
-Type part of a name. Results list the kind (Project, Environment, Server or page), the name and a
-hint, such as a Server's address or a Project's description. Up to 40 results show at once.
+Type part of a name, or several words in any order. Results sit under a heading per kind, the kind
+with the best match first, up to five each; when there are more, the heading says how many and the
+prefix that lists them. A Service shows its Project and Environment in front of its name, since each
+Environment may have a `web`.
 </Step>
 <Step title="Choose">
 Move with the arrow keys and press **Enter**, or click a result. **Esc** closes it without going
@@ -154,16 +157,28 @@ To search one kind only, start with a prefix:
 |---|---|
 | `proj:` | Projects |
 | `env:` | Environments, shown as `Project / Environment` |
+| `svc:` | Services: Applications, databases, Compose stacks and buckets, shown as `Project / Environment / Service` |
 | `srv:` | Servers |
+| `tpl:` | Templates in the catalogue, by name or tag |
+| `set:` | Settings, by name or by what is on them |
 | `go:` | Console pages, such as Deployments or Settings |
 
+A prefix lists up to 40 results of its kind.
+
+### Find a setting by what it does
+
+Settings answer to the words for what is on them, not only to their names. Type `2fa` for
+**Two-factor**, `invite` for **Members**, `slack` for **Notifications**, `console domain` for the
+Instance screen's **Address and domain** tab or `wildcard` for Traefik's **DNS-01 certificates**. The
+result opens on the right tab, and on the card itself for your password, two-factor and sessions.
+Only the settings sections you are shown are searched.
+
 <Callout type="limit" title="What quick search does not find">
-It searches names of Projects, Environments, Servers and pages. A Service is not listed on its
-own: open its Environment and find it there. If a list could not be loaded, the search says which
-one, for example "Servers could not be loaded".
+A single Deployment: find it on **Deployments**. Nor does it look inside logs, variables or files. If
+a list could not be loaded, the search says which one, for example "Servers could not be loaded".
 </Callout>
 
-<Screenshot name="console-command-palette" alt="The quick search dialog with env: typed and four Environment results: ai-lab / production, analytics / production, storefront / production and storefront / staging" caption="A prefix narrows the search to one kind." />
+<Screenshot name="console-command-palette" alt="Quick search with web typed: under Services, storefront / staging / web, analytics / production / web and storefront / production / web; under Servers, web-1; under Templates, Weblate, Websurfx, Webtor and webtrees, with 111 more behind tpl:" caption="One search, a heading per kind. The path in front of a Service says which web it is." />
 
 ## The Dock
 
@@ -227,7 +242,7 @@ deploy something.** is a search box that opens quick search. An Owner or Admin t
 | **Recents** | Where you were last, newest first | "Open a Server, a Project or an Environment and it shows up here." |
 | **Starred** | What you starred in a masthead | "Star a Server, a Project or an Environment beside its name to keep it here." |
 
-<Screenshot name="home" alt="Organization home for Northwind Labs: the search box under Time to deploy something, the Getting started checklist at 1 of 7 done, then cards for the Servers web-1, build-1, nyc-edge and fra-1, the Projects storefront, analytics and ai-lab, and empty Recents and Starred" caption="The checklist sits above the cards until it is done or dismissed. The Servers card counts how many Servers are reachable." />
+<Screenshot name="home" alt="Organization home for Northwind Labs: the Search Projects, Services, Servers, Templates and settings box under Time to deploy something, the Getting started checklist at 1 of 7 done, then cards for the Servers fra-1, nyc-edge, build-1 and web-1, the Projects ai-lab, analytics and storefront, and empty Recents and Starred" caption="The checklist sits above the cards until it is done or dismissed. The Servers card counts how many Servers are reachable." />
 
 If your role cannot add a Server or create a Project, the button on an empty card is off and says
 why when you hover it: ask an owner or an admin. See [Members and roles](/docs/guide/members-and-roles).
@@ -249,7 +264,7 @@ does the step.
 |---|---|---|
 | **Get a Server** | On the Hosted instance, an offer in place (below). Self-hosted: done from the start | The Organization has a Server it can deploy onto (a Bought Server once it is Ready), or a Cloud account |
 | **Deploy your first app** | Three tabs in place (below) once it is the next step; before that, **Deploy an app**, which opens Templates | Any Service in the Organization has a Deployment that succeeded, within seconds of it |
-| **Set the console domain and HTTPS** | Self-hosted only: **Open Instance settings** | The console has a domain of its own and serves it over HTTPS |
+| **Set the console domain and HTTPS** | Self-hosted only: **Open Instance settings**, on its **Address and domain** tab | The console has a domain of its own and serves it over HTTPS |
 | **Set up email** | Self-hosted only: the mail settings to add | The instance can send email |
 | **Add your own domain** | **Add a domain**, which opens Projects | A Service has a Domain that is not a generated sslip.io host |
 | **Invite a teammate** | **Invite**, which opens Members | A second person is a member, or an invitation is waiting and has not expired. An Agent does not count |
@@ -347,6 +362,10 @@ a section links back to this index instead.
 | **Integrations** | **Git providers**, **Registries**, **Cloud accounts**, **Destinations**, **Notifications**, **AI** |
 | **Platform** | **Traefik**, **Instance**, **Maintenance**, **Operator** |
 | **Enterprise** | **License**, **Audit log**, **Roles**, **Single sign-on**, **Forward auth**, **Branding** |
+
+The longest sections, **Account**, **Traefik** and **Instance**, are split into tabs. Tabs that do not
+fit the window sit under **More**, the open tab is in the page's address, and an unsaved edit is
+still there when you come back from another tab.
 
 <Screenshot name="settings-index" alt="The Settings index with the You, Organization, Integrations, Platform and Enterprise groups as cards, each with a one-line description" caption="Each card says what its section is for. This self-hosted owner also sees the Platform group." />
 

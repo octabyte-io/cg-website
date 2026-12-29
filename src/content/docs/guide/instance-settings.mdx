@@ -1,10 +1,10 @@
 ---
 title: Instance and maintenance settings
-seoTitle: Cloudgate instance settings and disk cleanup
+seoTitle: 'Cloudgate instance settings: domain and disk cleanup'
 description: Check your Cloudgate instance's version and health, upgrade it, serve the console on a domain, set build limits and reclaim Docker disk on the platform host.
 lede: The Instance and Maintenance screens are the settings of the machine Cloudgate itself runs on. Use them to see what version and health the instance is in, serve the console on your own domain, set how many builds and Cloud runs run at once, and free disk Docker is holding.
 section: guide
-updated: '2026-11-27'
+updated: '2026-12-29'
 group: Operate
 order: 7
 navTitle: Instance settings
@@ -13,13 +13,12 @@ howto:
   name: Serve the Cloudgate console on your own domain
   steps:
     - { name: Point DNS at the machine, text: 'Create an A record for a host such as console.northwind.example that points at the machine Cloudgate runs on.' }
-    - { name: Fill in Console domain, text: 'Open Settings, Instance. In Console domain type the Host, keep Serve it over HTTPS on, choose Let''s Encrypt and give a Let''s Encrypt email.' }
+    - { name: Fill in Console domain, text: 'Open Settings, Instance, and its Address and domain tab. In Console domain type the Host, keep Serve it over HTTPS on, choose Let''s Encrypt and give a Let''s Encrypt email.' }
     - { name: Save, text: 'Press Save changes. Cloudgate writes the console''s router into Traefik, which picks it up within seconds.' }
-    - { name: Trust the origin, text: 'Add https://console.northwind.example under Settings, Single sign-on, Trusted origins, or to TRUSTED_ORIGINS in /etc/default/cloudgate-backend and restart cloudgate-backend.' }
-    - { name: Check Console routing, text: 'Read the Console routing card under it: it says whether the origin is trusted and whether Traefik refused the router.' }
+    - { name: Sign in there, text: 'Once the DNS record resolves and the certificate is issued, open https://console.northwind.example and sign in. If it does not answer, the Console routing card says whether Traefik refused the router.' }
 faq:
   - { q: How do I upgrade a self-hosted Cloudgate?, a: 'Press Check for updates on Settings, Instance. When a newer version is published, the card shows the command to run on the machine as root: the same install script with CLOUDGATE_VERSION set. Update and restart only works when Cloudgate runs as a Docker service, which a native install does not.' }
-  - { q: Why can nobody sign in on the console's new domain?, a: 'Saving the Console domain does not trust its origin. Add the origin under Single sign-on, Trusted origins (licensed), or to TRUSTED_ORIGINS in the backend''s environment and restart the backend.' }
+  - { q: Do I need a license to serve the console on my own domain?, a: 'No. From Cloudgate 0.3.18, saving the Console domain is enough on any plan: sign-in, logs and shells work there once its DNS resolves and its certificate is issued. The address you installed on keeps working too.' }
   - { q: I raised Concurrent builds. Why does it still build one at a time?, a: 'Building more than one Deployment at a time needs an Enterprise license. The value is saved and takes effect as soon as a license is active.' }
   - { q: Is it safe to run Remove unused volumes?, a: 'Only if you know every unused volume is disposable. It deletes every volume no container uses, including the data of a database you stopped, and cannot be undone. The nightly prune never touches volumes.' }
   - { q: Can I see these settings on the Hosted instance?, a: 'No. The Hosted instance''s machine belongs to Octabyte, so Traefik, Instance, Maintenance and Branding are only shown to its operators.' }
@@ -50,12 +49,21 @@ Octabyte's own staff, so customers do not see these pages.
 
 ## The Instance screen
 
-Top to bottom: **This instance**, **What this host is running**, **Health**, **Public address**,
-**Concurrent builds**, **Cloud runs**, **Requested preview lifetime**, **Console domain**,
-**Console routing**, **GPU support** and a **Danger zone**. If the instance's settings cannot be
-read, the screen shows only that refusal, since every card depends on it.
+The Instance screen has five tabs. The open tab is in the page's address, so you can link to one:
 
-<Screenshot name="settings-instance" alt="The This instance card on Settings, Instance, showing version 0.3.15, Self-hosted mode, version tag latest and Newest published reading Not checked yet" caption="Check for updates asks GitHub only when you press it." />
+| Tab | Address | Cards |
+|---|---|---|
+| **Overview** | `/settings/instance#overview` | **This instance**, **What this host is running**, **Health** |
+| **Address and domain** | `/settings/instance#address` | **Public address**, **Console domain**, **Console routing** |
+| **Builds and previews** | `/settings/instance#builds` | **Concurrent builds**, **Cloud runs**, **Requested preview lifetime** |
+| **GPU** | `/settings/instance#gpu` | **GPU support** |
+| **Danger zone** | `/settings/instance#danger-zone` | **Update this instance**, **Restart this instance**, **Empty the build queue** |
+
+Tabs that do not fit the window sit under **More** at the end of the strip. An unsaved edit is still
+there when you come back from another tab. If the instance's settings cannot be read, the screen
+shows only that refusal, since every card depends on it.
+
+<Screenshot name="settings-instance" alt="Settings, Instance with its tabs Overview, Address and domain, Builds and previews, GPU and Danger zone, open on Overview: the This instance card shows version 0.3.19, Self-hosted mode, version tag latest and Newest published reading Not checked yet" caption="Overview opens first. Check for updates asks GitHub only when you press it." />
 
 ### Check the instance's version and health
 
@@ -67,10 +75,10 @@ updates**, which asks GitHub Releases for the latest Cloudgate version. The answ
   host as root, with a copy button:
 
   ```bash
-  curl -fsSL https://cloudgate.octabyte.io/install.sh | sudo CLOUDGATE_VERSION=v0.3.17 sh
+  curl -fsSL https://cloudgate.octabyte.io/install.sh | sudo CLOUDGATE_VERSION=v0.3.19 sh
   ```
 
-- `v0.3.17 — this instance is up to date`, or **Nothing newer was found**.
+- `v0.3.19 — this instance is up to date`, or **Nothing newer was found**.
 - **The check did not complete** with the reason, or **GitHub did not answer**.
 
 On the Hosted instance there is no command: it upgrades itself to each version once published.
@@ -91,7 +99,7 @@ the two things the instance cannot run without.
 
 ### Set the public address
 
-**Public address** is this machine's public IP. The free sslip.io addresses for what runs on the
+**Public address**, on the **Address and domain** tab, is this machine's public IP. The free sslip.io addresses for what runs on the
 platform host are made from it, and the install fills it in while it has never been set.
 
 | Field | What it does |
@@ -101,7 +109,54 @@ platform host are made from it, and the install fills it in while it has never b
 
 Press **Save changes**: **The public address is saved.** The install never replaces one you save.
 
+### Serve the console on your own domain
+
+**Console domain**, on the **Address and domain** tab, serves the console on a hostname of yours.
+Point its DNS at the machine, turn on **Serve it over HTTPS** and save: once the name resolves and the certificate is
+issued, sign-in and every live screen work there. It needs no license, no file to edit and no
+restart.
+
+<Screenshot name="instance-console-domain" alt="The Console domain card with host console.northwind.example, HTTPS on, Let's Encrypt and an email, saying that once the DNS record resolves the console is ready there, sign-in included" caption="Saving is the whole job once DNS resolves." />
+
+| Field | What it does | Notes |
+|---|---|---|
+| **Host** | The console's hostname, such as `console.northwind.example`. | Point a DNS record at this machine first. Empty removes the router. |
+| **Serve it over HTTPS** | Serves the host over HTTPS. Off until you turn it on. | HTTPS needs a certificate other than **None**. |
+| **Certificate** | **None**, **Let's Encrypt**, or **One of your own certificates**. | The last picks a matching certificate from [Settings > Certificates](/docs/guide/certificates). |
+| **Let's Encrypt email** | Where expiry warnings go, stored in Traefik's ACME configuration. | Required with Let's Encrypt. |
+
+**Save changes** rewrites `dynamic/cloudgate.yml`, which Traefik picks up within seconds. Saving
+with **Host** empty deletes that file, and the console is no longer served on a name.
+
+What a saved console domain gives you:
+
+- **Sign-in works there**, on any plan. Cloudgate trusts the domain for as long as it is saved, so
+  you never add it to **Trusted origins**. Changing or clearing it stops trusting the old one at once,
+  unless you had also added that one to **Trusted origins** yourself.
+- **Live screens stream there**: Deployment and container logs, terminals and stats use the address
+  you opened the console on. The [CLI](/docs/cli) streams on whichever address it logged in to.
+- **The install address keeps working**, `http://<host>:3000` with its live screens, so a DNS
+  mistake never locks you out.
+
+<Callout type="note" title="On a version before 0.3.18?">
+There, sign-in on a new console domain was refused until its origin was trusted, and logs and shells
+stayed blank. [Upgrade](/docs/self-host/install#upgrade-an-instance): a domain you already saved
+starts working when the backend starts, with nothing to save again.
+</Callout>
+
+**Console routing**, under it, says what Traefik made of the console's routers:
+
+- **Traefik logged nothing** about the console's routers. This is not a health check: Traefik says
+  nothing about a configuration it accepted.
+- **Traefik refused a router that serves this console.** with Traefik's own words, and whether the
+  router came from the **Console domain** form or the **Shared middlewares** file on Traefik's
+  **Files** tab. Requests to the console's host then fall through to Traefik's catch-all; the console
+  still answers on the machine's own address and port.
+- **Could not ask Traefik**, with the reason.
+
 ### Set build and Cloud run limits
+
+These three cards are on the **Builds and previews** tab.
 
 | Card | Field | Default and range |
 |---|---|---|
@@ -116,46 +171,9 @@ one Deployment and runs one Cloud run at a time; the rest wait. The value takes 
 a license does.
 </Callout>
 
-### Serve the console on your own domain
-
-**Console domain** routes a hostname to the console through Traefik.
-
-<Screenshot name="instance-console-domain" alt="The Console domain card with host console.northwind.example, HTTPS on, Let's Encrypt and an email, and the Console routing card under it" caption="Console routing says whether Traefik is serving the console on its domain." />
-
-| Field | What it does | Notes |
-|---|---|---|
-| **Host** | The console's hostname, such as `console.northwind.example`. | Point a DNS record at this machine first. Empty removes the router. |
-| **Serve it over HTTPS** | Serves the host over HTTPS. | HTTPS needs a certificate other than **None**. |
-| **Certificate** | **None**, **Let's Encrypt**, or **One of your own certificates**. | The last picks a matching certificate from [Settings > Certificates](/docs/guide/certificates). |
-| **Let's Encrypt email** | Where expiry warnings go, stored in Traefik's ACME configuration. | Required with Let's Encrypt. |
-
-**Save changes** rewrites `dynamic/cloudgate.yml`, which Traefik picks up within seconds. Saving
-with **Host** empty deletes that file, and the console is no longer served on a name.
-
-<Callout type="warn" title="Sign-in is refused until the origin is trusted">
-Saving does not trust the new origin, so every sign-in there is refused. Trust it under
-**Settings** > **Single sign-on** > **Trusted origins** (needs an Enterprise license; takes effect
-at once), or add it to `TRUSTED_ORIGINS` in `/etc/default/cloudgate-backend` and restart
-`cloudgate-backend`. Live screens (Deployment and container logs, terminals, stats) also need the
-API on the same hostname: set `CLOUDGATE_API_URL` in `/etc/default/cloudgate-console` and restart
-the console. Until then those screens stay blank on the new domain.
-</Callout>
-
-**Console routing**, under it, says what Traefik made of the console's routers:
-
-- **Sign-in on this console's domain will be refused.** when the origin is not trusted, with the
-  same two remedies.
-- **Traefik logged nothing** about the console's routers. This is not a health check: Traefik says
-  nothing about a configuration it accepted.
-- **Traefik refused a router that serves this console.** with Traefik's own words, and whether the
-  router came from **Console domain** or the Traefik middlewares file. Requests to the console's
-  host then fall through to Traefik's catch-all; the console still answers on the machine's own
-  address and port.
-- **Could not ask Traefik**, with the reason.
-
 ### Set up GPU support on the platform host
 
-**GPU support** says whether a Deployment on this machine can be given a GPU. Press **Check this
+**GPU support**, on the **GPU** tab, says whether a Deployment on this machine can be given a GPU. Press **Check this
 host** to read **NVIDIA driver**, **GPU**, **Container runtime installed**, **Docker configured to
 use it**, **CUDA** and **Advertised to Swarm**. When the driver and runtime are there, **Set up GPU
 support** (or **Set up GPU support again**) points Docker at the NVIDIA runtime and lists each GPU
@@ -168,8 +186,8 @@ for a moment. A check that could not run reads like a machine with no GPU. See
 <Callout type="warn" title="These stop work in progress">
 - **Update and restart** (Update this instance): moves Cloudgate's Docker service onto the newest
   version. The console stops mid-request and comes back on the new version with its database
-  migrations; there is no way back from here. Off until **Check for updates** finds a newer
-  version, and off on an install that is not a Docker service (every native install): run the
+  migrations; there is no way back from here. Off until **Check for updates** on the **Overview**
+  tab finds a newer version, and off on an install that is not a Docker service (every native install): run the
   upgrade command instead.
 - **Restart Cloudgate** (Restart this instance): restarts the Cloudgate service on its current
   version. Nothing saved is lost and waiting Deployments are queued again, but a build in progress

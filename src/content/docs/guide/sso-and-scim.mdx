@@ -8,7 +8,7 @@ group: Team and access
 order: 5
 navTitle: SSO and SCIM
 badges: ['Owner or Admin', 'Business plan or Enterprise license']
-updated: '2026-11-27'
+updated: '2026-12-29'
 howto:
   name: Set up single sign-on with an OIDC provider
   steps:
@@ -108,7 +108,9 @@ in, including you.
 origins a browser may sign in from. No identity provider can be reached until its origin is listed.
 Type an origin (scheme and host, such as `https://login.northwind.example`) in **Add an origin**
 and press **Trust it**. The cross beside an origin stops trusting it. On the Hosted instance it
-must be a public address.
+must be a public address. The instance's own
+[console domain](/docs/guide/instance-settings#serve-the-console-on-your-own-domain) is trusted by
+itself once saved, so it is not listed here.
 
 ## Require single sign-on
 
