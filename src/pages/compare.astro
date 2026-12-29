@@ -35,11 +35,11 @@ const faq = [
   },
   {
     q: 'What makes Cloudgate different from other deployment platforms?',
-    a: 'Three things together: your apps run on your own Servers, AWS or Google Cloud; the hosted price is flat and counts Servers and Cloud Environments, not apps or members; and AI agents connect over MCP as members with their own role, grant, keys and audit trail.',
+    a: 'Three things together: your apps run on your own Servers, AWS or Google Cloud; the platform is free to self-host, with no price per app or member; and AI agents connect over MCP as members with their own role, grant, keys and audit trail.',
   },
   {
     q: 'Is Cloudgate cheaper than Heroku, Vercel, Render or Railway?',
-    a: `It depends on how much you run. Cloudgate’s hosted plans are $${starter.price} or $${business.price} a month, and you pay your server or cloud provider for the machines. Many apps on a few servers usually cost less than a price per app; one small app may not. Self-hosting Cloudgate is free.`,
+    a: `Cloudgate itself is $0 when you <a href="/self-hosted">self-host it</a>, so your bill is only your server or cloud provider. Many apps on a few servers usually cost less than a price per app; one small app may not. If you would rather have us run Cloudgate for you, <a href="/pricing">the hosted plans</a> are $${starter.price} or $${business.price} a month.`,
   },
   {
     q: 'Is Cloudgate open source?',
@@ -49,7 +49,7 @@ const faq = [
 
 const title = 'Compare Cloudgate with Heroku, Vercel, Railway and more';
 const description =
-  'Cloudgate compared with Heroku, Vercel, Render, Railway, Fly.io, Netlify, Coolify, Dokploy, Kamal and CapRover: where apps run, pricing and AI agents.';
+  'Cloudgate compared with Heroku, Vercel, Render, Railway, Fly.io, Netlify, Coolify, Dokploy, Kamal and CapRover: where apps run, what each costs and AI agents. Free to self-host.';
 ---
 
 <Base title={title} description={description} schema={[faqSchema(faq), breadcrumbSchema(trail), itemList]}>

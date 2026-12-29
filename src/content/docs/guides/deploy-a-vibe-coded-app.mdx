@@ -23,7 +23,7 @@ faq:
   - { q: 'Can Claude Code or Cursor deploy my app for me?', a: 'Yes, in two ways. The agent can run <code>cloudgate deploy</code> in its terminal once you have logged in. Or you give it its own Agent in Cloudgate and connect it over MCP: it can deploy a Service, read the build log, check health and open previews, only for what you granted it, with stored secrets masked in everything it reads.' }
   - { q: 'Will my .env file or API keys be uploaded?', a: 'No. <code>cloudgate deploy</code> leaves out <code>.env</code> and <code>.env.*</code> (except <code>.env.example</code>), <code>.git/</code> and anything your <code>.gitignore</code> lists. Put each key in with <code>cloudgate vars set</code>, which asks for the value without showing it. Cloudgate encrypts it at rest.' }
   - { q: 'My app was made with Lovable or Bolt. Can I deploy it?', a: 'Yes, once its code is in a folder or a git repository. Sync it to GitHub from the builder and connect the repository in the console, then choose the <strong>Railpack</strong> builder and set <code>PORT=3000</code>: Railpack runs <code>npm run build</code> and serves the app. <a href="/docs/guides/deploy-lovable-and-bolt-apps">Deploy a Lovable or Bolt app</a> has every step.' }
-  - { q: 'How much does it cost to host a vibe-coded app on Cloudgate?', a: 'Your plan plus your server. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial, and covers 3 Servers. A server bought from Cloudgate is billed on top at the price shown before you buy; your own server costs what your provider charges. Self-hosting Cloudgate is free.' }
+  - { q: 'How much does it cost to host a vibe-coded app on Cloudgate?', a: 'Cloudgate itself is $0 when you self-host it, so you pay only for your server. If you would rather have Cloudgate run for you, the Hosted Starter plan is $15 a month after a 30-day free trial and covers 3 Servers; a server bought from Cloudgate is billed on top at the price shown before you buy.' }
 ---
 
 You built something with Cursor, Claude Code, Lovable, Bolt, v0 or Replit, and it works on your
@@ -327,11 +327,11 @@ A failed build shows in red on the **Deployments** tab, with its log. See
 
 ## What does it cost to host it?
 
-Your plan plus your server, nothing per request. On the Hosted instance the **Starter** plan is $15
-a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
-counted. A server you buy in the console is billed on top at the price shown before you buy, and a
-VPS you already have costs what your provider charges. Self-hosting Cloudgate on your own machine is
-free under the Elastic License 2.0. See [Cloudgate pricing](/pricing), and
+Cloudgate itself is **$0** when you [self-host it](/docs/self-host) under the Elastic License 2.0, so
+you pay only for your server, nothing per request. If you would rather have Cloudgate run for you,
+the **Starter** plan on the Hosted instance is $15 a month, for 3 Servers, after a 30-day free trial;
+members, Projects and Environments are not counted. A server you buy in the console is billed on top
+at the price shown before you buy, and a VPS you already have costs what your provider charges. See [Cloudgate pricing](/pricing), and
 [how much it costs to host a vibe-coded app](/blog/how-much-does-it-cost-to-host-a-vibe-coded-app)
 for the same app priced on Vercel, Netlify, Railway, Render, Fly.io and your own server.
 

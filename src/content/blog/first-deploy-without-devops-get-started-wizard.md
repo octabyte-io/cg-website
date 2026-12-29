@@ -180,8 +180,8 @@ None of these is automatic, and it is better to know that now than after the fir
 ## How is this different from a platform that hosts the app for you?
 
 On a platform such as Heroku, Render or Railway, the app runs on the platform's machines. With
-Cloudgate it runs on a server you own or rent, the plan is a flat monthly price per team, and the
-server is yours to keep or move. The trade-off is that the server, its disk and its backups are your
+Cloudgate it runs on a server you own or rent, Cloudgate itself is free to self-host or a flat
+monthly price on the Hosted instance, and the server is yours to keep or move. The trade-off is that the server, its disk and its backups are your
 responsibility. [How Cloudgate compares](/compare) weighs it against each platform, and
 [pricing](/pricing) has the plans.
 
