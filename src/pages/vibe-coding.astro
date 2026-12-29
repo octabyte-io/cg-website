@@ -9,9 +9,9 @@ import { faqSchema, breadcrumbSchema, howToSchema } from '../data/schema';
 
 const trail = [{ name: 'Vibe coding', path: '/vibe-coding' }];
 
-const title = 'Put your AI-built app online in three steps | Cloudgate';
+const title = 'Host your vibe-coded app on your own server | Cloudgate';
 const description =
-  'Built an app with Lovable, Bolt, Cursor or Claude? Put it online without learning servers: sign up, get a server, deploy in one step and share the address.';
+  'Host your vibe-coded app without learning servers. Built it with Lovable, Bolt, Cursor or Claude? Sign up, get a server, deploy and share the address.';
 
 const starter = plans.find((p) => p.id === 'starter')!;
 
@@ -240,8 +240,8 @@ const faq = [
   breadcrumbSchema(trail),
 ]}>
   <PageHero
-    title="Put the app you built with AI online"
-    lede="You made something with Lovable, Bolt, Cursor, Claude, v0 or Replit, and now it needs a home on the internet. Cloudgate gives it one, on a server that is yours, with an address you can send to people. No server knowledge needed."
+    title="Put the app you vibe coded online"
+    lede="You built an app with AI, in Lovable, Bolt, Cursor, Claude, v0 or Replit, and now it needs a home on the internet. Cloudgate gives it one, on a server that is yours, with an address you can send to people. No server knowledge needed."
     trail={trail}
   >
     <a class="btn btn--primary" href={site.getStarted}>Get started</a>
@@ -635,7 +635,7 @@ const faq = [
 
   <CtaBand
     title="Your app deserves an address"
-    text={`Sign up, get a server and press Deploy. Every plan starts with a ${trialDays}-day free trial.`}
+    text={`Sign up, get a server and press Deploy. Every hosted plan starts with a ${trialDays}-day free trial, or run Cloudgate yourself for $0.`}
   />
 </Base>
 

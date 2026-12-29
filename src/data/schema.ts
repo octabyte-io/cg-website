@@ -35,14 +35,6 @@ export const softwareSchema = () => ({
   description: site.description,
   publisher: { '@id': `${site.url}/#organization` },
   offers: [
-    ...plans.map((p) => ({
-      '@type': 'Offer',
-      name: `${p.name} (hosted)`,
-      price: p.price,
-      priceCurrency: 'USD',
-      url: `${site.url}/pricing`,
-      description: `${p.blurb} Monthly, with a ${trialDays}-day free trial.`,
-    })),
     {
       '@type': 'Offer',
       name: 'Self-hosted',
@@ -51,6 +43,14 @@ export const softwareSchema = () => ({
       url: `${site.url}/self-hosted`,
       description: 'Free to self-host under the Elastic License 2.0.',
     },
+    ...plans.map((p) => ({
+      '@type': 'Offer',
+      name: `${p.name} (hosted)`,
+      price: p.price,
+      priceCurrency: 'USD',
+      url: `${site.url}/pricing`,
+      description: `${p.blurb} Monthly, with a ${trialDays}-day free trial.`,
+    })),
   ],
 });
 
