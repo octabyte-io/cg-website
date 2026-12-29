@@ -1,12 +1,14 @@
 ---
-// The docs home: the three ways in (console, agent, terminal) as the three slices, then the tasks
-// people come for, then reference and help. The hero window shows one deploy, said three ways.
+// The docs home: every deploy guide by its own link, the three ways in (console, agent, terminal) as
+// the three slices, the tasks people come for, every user guide page, then reference and help. The hero window shows one deploy, said three ways.
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import DocsSearch from '../../components/docs/DocsSearch.astro';
+import { getCollection } from 'astro:content';
 import { breadcrumbSchema, faqSchema } from '../../data/schema';
-import { getDocsNav } from '../../data/docs-nav';
+import { docHref, getDocsNav } from '../../data/docs-nav';
+import { deployGuides, guideHref } from '../../data/guides';
 import { apiGroups } from '../../data/api-reference';
 import { site } from '../../data/site';
 import '../../styles/docs.css';
@@ -14,6 +16,8 @@ import '../../styles/docs.css';
 const trail = [{ name: 'Docs', path: '/docs' }];
 const nav = await getDocsNav();
 const has = new Set(nav.flatMap((s) => s.groups.flatMap((g) => g.links.map((l) => l.href))));
+const titles = new Map((await getCollection('docs')).map((e) => [docHref(e.id), e.data.title]));
+const guideGroups = nav.find((s) => s.id === 'guide')?.groups ?? [];
 // A link only shows once its page exists, so the home never points at a missing page.
 const only = <T extends { href: string }>(links: T[]) => links.filter((l) => !l.href.startsWith('/docs/') || has.has(l.href) || l.href.startsWith('/docs/api/'));
 
@@ -43,8 +47,6 @@ const lanes = only([
 
 const tasks = only([
   { href: '/docs/quickstart', title: 'Deploy your first app', text: 'Sign up, get a Server, press Deploy.' },
-  { href: '/docs/guides', title: 'Deploy your framework', text: 'Next.js, Django, Rails, Laravel, FastAPI, Express.' },
-  { href: '/docs/guides#move-from-another-platform', title: 'Move from another platform', text: 'Heroku, Render, Vercel, Railway or Fly.io.' },
   { href: '/docs/guide/servers', title: 'Add your own Server', text: 'Connect an Ubuntu machine over SSH.' },
   { href: '/docs/guide/cloud-accounts', title: 'Connect AWS or Google Cloud', text: 'Deploy into an account you own.' },
   { href: '/docs/guide/applications', title: 'Deploy from GitHub', text: 'Or GitLab, Bitbucket, Gitea, an image or a folder.' },
@@ -55,7 +57,6 @@ const tasks = only([
   { href: '/docs/guide/deployments', title: 'Roll back a bad release', text: 'Return to an earlier Deployment.' },
   { href: '/docs/guide/members-and-roles', title: 'Invite your team', text: 'Roles, grants and invitations.' },
   { href: '/docs/guide/git-providers', title: 'Connect GitHub or GitLab', text: 'A GitHub App, or GitLab, Bitbucket and Gitea tokens.' },
-  { href: '/docs/guide/console-tour', title: 'Find your way around the console', text: 'The rail, search, settings and help.' },
   { href: '/docs/mcp/connect', title: 'Connect an AI agent', text: 'Claude Code, Cursor, VS Code, Codex.' },
   { href: '/docs/cli/ci', title: 'Deploy from CI', text: 'GitHub Actions and GitLab CI.' },
 ]);
@@ -97,8 +98,8 @@ const faq = [
 ---
 
 <Base
-  title="Cloudgate docs: user guide, API, CLI and MCP reference"
-  description="Learn Cloudgate step by step: deploy apps, databases and AI models to your own servers or cloud, then go deeper with the REST API, CLI and MCP references."
+  title="Cloudgate docs: deploy guides, user guide, API and CLI"
+  description="Step-by-step guides to deploy Next.js, Django, Rails or an app you built with AI to your own server, plus the Cloudgate user guide, API, CLI and MCP docs."
   schema={[breadcrumbSchema(trail), faqSchema(faq)]}
 >
   <PageHero
@@ -123,7 +124,34 @@ const faq = [
     </div>
   </PageHero>
 
-  <section class="section" aria-labelledby="ways-title">
+  <section class="section" id="guides" aria-labelledby="guides-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="guides-title">Find your deploy guide</h2>
+        <p class="lede">Step-by-step guides to get an app live on your own server or cloud account, and keep it there. New to Cloudgate? Start with the <a href="/docs/quickstart">quickstart</a>, or read <a href="/docs/guides#what-every-guide-assumes">what every guide assumes</a>.</p>
+      </div>
+      <div class="guides" data-reveal-stagger>
+        {deployGuides.map((g) => (
+          <div class="guide-group">
+            <h3>{g.title}</h3>
+            <p class="guide-lede">{g.lede}</p>
+            <ul class="tasks">
+              {g.guides.map((d) => (
+                <li>
+                  <a href={guideHref(d.id)}>
+                    <span class="task-title">{titles.get(guideHref(d.id))}</span>
+                    <span class="task-text">{d.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="ways-title">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2 id="ways-title">Pick the way you work</h2>
@@ -161,7 +189,26 @@ const faq = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="ref-title">
+  <section class="section" aria-labelledby="ug-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 id="ug-title">The user guide, page by page</h2>
+        <p class="lede">One page for each part of the console, from your first deploy to billing.</p>
+      </div>
+      <div class="ug" data-reveal-stagger="40">
+        {guideGroups.map((g) => (
+          <div class="ug-group">
+            <h3>{g.title}</h3>
+            <ul>
+              {g.links.map((l) => <li><a href={l.href}>{l.title}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="ref-title">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <h2 id="ref-title">Reference and background</h2>
@@ -374,6 +421,64 @@ const faq = [
   @media (max-width: 560px) {
     .tasks {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Three columns of guides, one per starting point; each stacks to a two-column list, then one. */
+  .guides {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+  .guide-group h3,
+  .ug-group h3 {
+    font-size: var(--text-lg);
+  }
+  .guide-lede {
+    margin: var(--space-2) 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+  .guide-group .tasks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (max-width: 1000px) {
+    .guides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .guide-group .tasks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .guide-group .tasks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Groups of different lengths pack into columns, so no row waits for its longest list. */
+  .ug {
+    columns: 4 13rem;
+    column-gap: var(--space-7);
+  }
+  .ug-group {
+    break-inside: avoid;
+    padding-bottom: var(--space-6);
+  }
+  .ug-group ul {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+  }
+  .ug-group a {
+    display: block;
+    padding: 0.35rem 0;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ug-group a:hover {
+      color: var(--brand);
     }
   }
   .facts dt a {
