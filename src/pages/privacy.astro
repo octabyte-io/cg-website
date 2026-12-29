@@ -22,7 +22,12 @@ const sections: LegalSection[] = [
     title: 'What this policy covers',
     html: `
       <p>This policy covers the Hosted instance, the Cloudgate command-line tool and MCP endpoint when used with it, the emails we send, and this website.</p>
-      <p>It does not cover a self-hosted Cloudgate install: whoever runs that install controls its data, and Cloudgate sends us nothing from it. It does not cover the apps you deploy, which have their own policies.</p>`,
+      <p>It does not cover a self-hosted Cloudgate install: whoever runs that install controls its data. It sends us no accounts, Projects, logs or usage data. It contacts us in two cases, and like any request these show the server's IP address:</p>
+      <ul>
+        <li><strong>Template logos.</strong> Unless its catalogue is turned off or pointed elsewhere, it downloads the logos of its Templates from our website cgt.octabyte.io, which GitHub Pages serves.</li>
+        <li><strong>An Enterprise license.</strong> If someone adds a license key, it sends the key and the server's public IP address to our license server when the key is activated, checked or released.</li>
+      </ul>
+      <p>It does not cover the apps you deploy, which have their own policies.</p>`,
   },
   {
     id: 'console-data',
@@ -33,6 +38,7 @@ const sections: LegalSection[] = [
         <li>Your name, email address and password. The password is stored as a hash, never as you typed it.</li>
         <li>Two-step verification settings, and, if your Organization uses single sign-on, the details your identity provider sends.</li>
         <li>For each signed-in session: your IP address, your browser's user agent and the session's times. You can see and end your sessions in the console.</li>
+        <li>The time you last signed in.</li>
       </ul>
       <h3>Your Organization</h3>
       <ul>
@@ -83,6 +89,7 @@ const sections: LegalSection[] = [
         <li><strong>To provide the Service you signed up for</strong> (contract): your account, sign-in, Organizations, Deployments, billing and support.</li>
         <li><strong>To keep the Service secure and prevent fraud</strong> (legitimate interests): sessions, the audit log, rate limits, one trial per person and per card, and handling abuse reports.</li>
         <li><strong>To meet our legal duties</strong> (legal obligation): invoices, tax and accounting records, and answering lawful requests.</li>
+        <li><strong>To run the Hosted instance and support its customers</strong> (legitimate interests): the account details our staff see, including last sign-in, which tells us whether an Organization is still in use.</li>
         <li><strong>To improve the Service</strong> (legitimate interests): reading your feedback and support requests.</li>
       </ul>
       <p>We do not sell personal data, share it for advertising, or use it to profile you. We do not send marketing emails today. If we start, we will ask first or let you opt out, as the law requires.</p>`,
@@ -110,7 +117,14 @@ const sections: LegalSection[] = [
         <li><strong>The law.</strong> We disclose data when the law requires it, or to protect people, the Service or our rights. Where we may, we tell you first.</li>
         <li><strong>A change of owner.</strong> If ${co}'s business is sold or merged, data may pass to the new owner under this policy.</li>
       </ul>
-      <p>Our staff who run the Hosted instance see an Organization's account details, such as its plan and state, but not what is inside its Projects. To help inside a Project, they need you to invite them as a Member.</p>`,
+      <h3>What our staff can see</h3>
+      <p>Our staff who run the Hosted instance see each Organization's account details:</p>
+      <ul>
+        <li>its name, plan, state, billing dates and ${legal.paymentProcessor.name} customer record;</li>
+        <li>how many Projects and cloud accounts it has, and its Bought Servers;</li>
+        <li>for each person in it: name, email address and whether it is confirmed, role, how they sign in, whether two-step verification is on, when they joined and when they last signed in.</li>
+      </ul>
+      <p>They do not see what is inside its Projects. To help inside a Project, they need you to invite them as a Member.</p>`,
   },
   {
     id: 'transfers',
@@ -124,7 +138,7 @@ const sections: LegalSection[] = [
     title: 'How long we keep it',
     html: `
       <ul>
-        <li><strong>Your account</strong> while it exists. To delete your account, email ${mail(legal.emails.privacy)}.</li>
+        <li><strong>Your account</strong>, including the time you last signed in, while it exists. To delete your account, email ${mail(legal.emails.privacy)}.</li>
         <li><strong>A signed-in session</strong> lasts three days and is extended while you use it.</li>
         <li><strong>Deployment logs and per-call token records</strong>: 90 days.</li>
         <li><strong>An Organization's data</strong> until you delete the Organization, or 30 days after its plan lapses. Deleting an Organization removes its secrets, keys, cloud credentials, configs and logs.</li>
@@ -183,6 +197,7 @@ const sections: LegalSection[] = [
   lede="What personal data the hosted Cloudgate console and this website collect, why we collect it, and what you can ask us to do with it."
   path="/privacy"
   name="Privacy Policy"
+  updated={legal.privacyUpdatedDate}
   sections={sections}
 >
   <p><strong>In short.</strong> We collect what we need to run your account, your Organization and your billing, and we never sell it. Secrets are encrypted and masked. Your apps' data stays on your own Servers and cloud accounts. This website sets no cookies and runs no analytics. You can ask us to see, correct or delete your data at <a href={`mailto:${legal.emails.privacy}`}>{legal.emails.privacy}</a>.</p>

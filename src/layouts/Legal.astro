@@ -29,8 +29,10 @@ interface Props {
   /** Its breadcrumb name. */
   name: string;
   sections: LegalSection[];
+  /** ISO date this document last changed, when it differs from the others' shared date. */
+  updated?: string;
 }
-const { title, description, heading, lede, path, name, sections } = Astro.props;
+const { title, description, heading, lede, path, name, sections, updated = legal.updatedDate } = Astro.props;
 const trail = [
   { name: 'Legal', path: '/legal' },
   { name, path },
@@ -41,7 +43,7 @@ const hasIntro = Astro.slots.has('default');
 <Base title={title} description={description} schema={[breadcrumbSchema(trail)]}>
   <PageHero title={heading} lede={lede} trail={trail}>
     <p class="updated">
-      Last updated <time datetime={legal.updatedDate}>{formatLegalDate(legal.updatedDate)}</time>
+      Last updated <time datetime={updated}>{formatLegalDate(updated)}</time>
     </p>
   </PageHero>
 
