@@ -35,6 +35,8 @@ export const legal = {
   effectiveDate: '2026-11-11',
   /** When they were last changed, ISO date. */
   updatedDate: '2026-11-11',
+  /** When the Privacy Policy alone was last changed, ISO date. */
+  privacyUpdatedDate: '2026-12-29',
 } as const;
 
 /** "11 November 2026" from an ISO date, the same on every page and in every time zone. */
