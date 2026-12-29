@@ -305,8 +305,8 @@ uptime alerts (12), error rate (13), HTTPS (14) and limited AI access (16). The 
 validation, spending limits, packages and legal pages (2 to 5 and 15) live in your code and your
 accounts, and no hosting platform can do them for you.
 
-Cloudgate runs your app on a server you own, at a flat price: the
-[Starter plan](/pricing) is $15 a month for 3 Servers after a 30-day free trial, with nothing charged
-per request, or self-host Cloudgate for free. [Cloudgate for vibe coding](/vibe-coding) shows the
+Cloudgate runs your app on a server you own, with nothing charged per request. It is $0 when you
+[self-host it](/self-hosted), or $15 a month for the hosted [Starter plan](/pricing), after a 30-day
+free trial, if you would rather have it run for you. [Cloudgate for vibe coding](/vibe-coding) shows the
 whole picture, and [how to deploy a vibe-coded app](/docs/guides/deploy-a-vibe-coded-app) takes you
 from a folder to a live address, step by step.

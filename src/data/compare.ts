@@ -23,7 +23,7 @@ export const cloudgateRow: Record<RowKey, string> = {
   runs: 'Your own Servers over SSH, your AWS or Google Cloud account, or a server bought from Cloudgate',
   owns: 'You do. Apps and data stay on your machines and in your cloud accounts',
   what: 'Long-running containers: web apps, workers, private services, cron jobs, static sites, Compose stacks and AI models',
-  pricing: `Hosted: $${starter.price} or $${business.price} a month, counting Servers and Cloud Environments, never members. Servers and cloud usage are billed by their provider`,
+  pricing: `$0: free to self-host; you pay only your server or cloud provider. Optional: we host the console for you, from $${starter.price} a month, never per member or app`,
   mcp: 'Built in. Each Agent is a member with its own role, grant and keys; it reads build logs, health and container metrics, and runtime logs once allowed; every call is audited, stored secrets are masked, and it gets 120 reads and 10 writes a minute',
   selfHost: 'Yes, free under the Elastic License 2.0 (source-available)',
   databases: 'PostgreSQL, MySQL, MariaDB, MongoDB, Redis and libSQL on your Servers; RDS, Cloud SQL, ElastiCache and Memorystore in your cloud',
@@ -76,11 +76,11 @@ export const competitors: Competitor[] = [
     summary: 'A long-running platform as a service that runs your apps on its own infrastructure.',
     title: 'Cloudgate vs Heroku: a self-hosted Heroku alternative',
     description:
-      'Cloudgate vs Heroku: the same push-to-deploy workflow, but on your own servers, AWS or Google Cloud, with flat monthly pricing and AI agents over MCP.',
+      'Cloudgate vs Heroku: the same push-to-deploy workflow, but on your own servers, AWS or Google Cloud, free to self-host, with AI agents over MCP.',
     h1: 'Cloudgate vs Heroku',
     lede: 'Both turn a git push into a running app with logs, domains and a database beside it. The difference is whose machines it runs on and how you pay for them.',
     answer: [
-      'Choose Cloudgate if you want Heroku-style deploys on servers and cloud accounts you own, with a flat monthly price that does not grow with each app.',
+      'Choose Cloudgate if you want Heroku-style deploys on servers and cloud accounts you own, free when you self-host it, and with no price per app either way.',
       'Choose Heroku if you never want to think about a server at all and are happy to pay per dyno and add-on for that.',
       'Cloudgate even builds with Heroku buildpacks, so many apps move across without a Dockerfile.',
     ],
@@ -104,7 +104,7 @@ export const competitors: Competitor[] = [
       'You want the apps and the data on machines or cloud accounts you control.',
       'Your bill grows with each app and worker, and you would rather pay for servers once and fill them.',
       'You want an AI agent to deploy and read logs with its own role, grant and audit trail.',
-      'You may want to self-host the platform itself later.',
+      'You want the platform itself to be free: self-hosting Cloudgate costs nothing beyond your server.',
     ],
     faq: [
       {
@@ -117,7 +117,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How is Cloudgate priced compared with Heroku?',
-        a: `Cloudgate’s hosted plans are a flat $${starter.price} or $${business.price} a month that counts Servers and Cloud Environments, not apps or members. You pay your server or cloud provider for the machines. See ${pricingLink}.`,
+        a: `Cloudgate is $0 when you ${selfLink}: you pay only your server or cloud provider, however many apps you run, where Heroku charges per dyno and add-on. If you would rather not run Cloudgate yourself, ${pricingLink} are a flat $${starter.price} or $${business.price} a month.`,
       },
       {
         q: 'Is Heroku still adding new features?',
@@ -140,12 +140,12 @@ export const competitors: Competitor[] = [
     summary: 'A frontend cloud built around Next.js, serverless functions and a preview for every push.',
     title: 'Cloudgate vs Vercel: a self-hosted Vercel alternative',
     description:
-      'Cloudgate vs Vercel: run whole apps, workers, cron jobs and databases on your own servers or cloud for a flat price, with previews and AI agents over MCP.',
+      'Cloudgate vs Vercel: run whole apps, workers, cron jobs and databases on your own servers or cloud, free to self-host, with previews and AI agents.',
     h1: 'Cloudgate vs Vercel',
     lede: 'Vercel is built for frontends and serverless functions on its own network. Cloudgate runs whole apps as long-running containers, with their databases, on machines you own.',
     answer: [
       'Choose Vercel for a Next.js or frontend-heavy site that wants global edge delivery and a preview for every push, with no servers.',
-      'Choose Cloudgate when your app is more than a frontend: a long-running backend, workers, cron jobs and a database, on your own servers or cloud account for a flat monthly price.',
+      'Choose Cloudgate when your app is more than a frontend: a long-running backend, workers, cron jobs and a database, on your own servers or cloud account, with a platform that is free to self-host.',
       'Many teams use both: the frontend on Vercel and the backend and data on Cloudgate.',
     ],
     theirPlace: 'Vercel’s network',
@@ -185,7 +185,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How does pricing differ?',
-        a: `Cloudgate’s hosted plans are a flat monthly price that counts Servers and Cloud Environments, not members or traffic. Your server or cloud provider bills you for the machines. Or ${selfLink} for free.`,
+        a: `Vercel charges per deploying team member, plus usage past an included credit. Cloudgate is $0 when you ${selfLink}, with no charge for members or traffic: you pay only your server or cloud provider. If you would rather have us run it, ${pricingLink} start at $${starter.price} a month.`,
       },
       {
         q: 'Can I use Vercel and Cloudgate together?',
@@ -200,12 +200,12 @@ export const competitors: Competitor[] = [
     summary: 'A cloud platform for web services, workers, cron jobs and managed databases on its own cloud.',
     title: 'Cloudgate vs Render: a self-hosted Render alternative',
     description:
-      'Cloudgate vs Render: web services, workers, cron jobs and databases on your own servers, AWS or Google Cloud, for a flat price, with AI agents over MCP.',
+      'Cloudgate vs Render: web services, workers, cron jobs and databases on your own servers, AWS or Google Cloud, free to self-host, with AI agents.',
     h1: 'Cloudgate vs Render',
     lede: 'Render and Cloudgate offer much the same building blocks: web services, workers, cron jobs, databases and previews. Render runs them on its cloud; Cloudgate runs them on yours.',
     answer: [
       'Choose Render if you want those building blocks fully managed on its cloud, with no servers or cloud accounts of your own.',
-      'Choose Cloudgate if you want the same kinds of Service on servers you own or in your own AWS or Google Cloud account, for a flat monthly price, or self-hosted for free.',
+      'Choose Cloudgate if you want the same kinds of Service on servers you own or in your own AWS or Google Cloud account, with a platform that is free to self-host.',
     ],
     theirPlace: 'Render’s cloud',
     row: {
@@ -244,7 +244,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How does pricing differ?',
-        a: `Render prices each service by its size. Cloudgate’s hosted plans are a flat monthly price that counts Servers and Cloud Environments, so a Server can hold as many Services as fit. See ${pricingLink}.`,
+        a: `Render prices each service by its size. Cloudgate is $0 when you ${selfLink}: you pay only for your server, and it can hold as many Services as fit. If you would rather have us run it, ${pricingLink} start at $${starter.price} a month.`,
       },
       {
         q: 'Can an AI agent manage my Cloudgate services?',
@@ -307,7 +307,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'Is there a hosted version of Cloudgate?',
-        a: `Yes. The hosted console at ${site.console.replace('https://', '')} is run by Octabyte and deploys to your Servers and cloud accounts, from $${starter.price} a month with a 30-day free trial.`,
+        a: `Yes, and it is optional. Self-hosting Cloudgate is free. If you would rather not run it yourself, the hosted console at ${site.console.replace('https://', '')} is run by Octabyte and deploys to your Servers and cloud accounts, from $${starter.price} a month with a 30-day free trial.`,
       },
     ],
   },
@@ -318,12 +318,12 @@ export const competitors: Competitor[] = [
     summary: 'A hosted platform that runs services, databases and cron jobs on its own infrastructure, billed by usage.',
     title: 'Cloudgate vs Railway: a self-hosted Railway alternative',
     description:
-      'Cloudgate vs Railway: web services, workers, cron jobs and databases on your own servers, AWS or Google Cloud, for a flat price, with AI agents over MCP.',
+      'Cloudgate vs Railway: web services, workers, cron jobs and databases on your own servers, AWS or Google Cloud, free to self-host, with AI agents.',
     h1: 'Cloudgate vs Railway',
     lede: 'Railway and Cloudgate both turn a repository into running services with a database beside them. Railway runs them on its infrastructure and bills by usage; Cloudgate runs them on yours.',
     answer: [
       'Choose Railway if you want a polished hosted platform where usage is the bill and there is no server or cloud account of your own to look after.',
-      'Choose Cloudgate if you want the same kinds of Service on servers you own or in your own AWS or Google Cloud account, for a flat monthly price that does not follow CPU and memory, or self-hosted for free.',
+      'Choose Cloudgate if you want the same kinds of Service on servers you own or in your own AWS or Google Cloud account, with a platform that is free to self-host and no bill that follows CPU and memory.',
     ],
     theirPlace: 'Railway’s infrastructure',
     row: {
@@ -354,7 +354,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How is Cloudgate priced compared with Railway?',
-        a: `Railway bills by the CPU, memory and other resources your services use. Cloudgate’s hosted plans are a flat $${starter.price} or $${business.price} a month that counts Servers and Cloud Environments, not usage, apps or members, and your server or cloud provider bills you for the machines. See ${pricingLink}.`,
+        a: `Railway bills by the CPU, memory and other resources your services use. Cloudgate is $0 when you ${selfLink}, with no charge for usage, apps or members: you pay only your server or cloud provider. If you would rather have us run it, ${pricingLink} are a flat $${starter.price} or $${business.price} a month.`,
       },
       {
         q: 'Can Cloudgate build the same apps Railway does?',
@@ -377,12 +377,12 @@ export const competitors: Competitor[] = [
     summary: 'A public cloud that runs your Docker images as fast-starting virtual machines in regions around the world.',
     title: 'Cloudgate vs Fly.io: a Fly.io alternative on your servers',
     description:
-      'Cloudgate vs Fly.io: run Docker apps, workers and databases on your own servers, AWS or Google Cloud for a flat price, with previews and AI agents over MCP.',
+      'Cloudgate vs Fly.io: run Docker apps, workers and databases on your own servers, AWS or Google Cloud, free to self-host, with previews and AI agents.',
     h1: 'Cloudgate vs Fly.io',
     lede: 'Fly.io runs your Docker image as virtual machines on its own hardware in many regions. Cloudgate runs your app as containers on servers and cloud accounts you own, with the platform around it.',
     answer: [
       'Choose Fly.io if you want your app close to users in many regions, on machines that start in moments, and you are happy to work mostly from its command line.',
-      'Choose Cloudgate if you want your apps, databases and backups on servers or cloud accounts you own, run from a console with roles, previews and an audit log, for a flat monthly price.',
+      'Choose Cloudgate if you want your apps, databases and backups on servers or cloud accounts you own, run from a console with roles, previews and an audit log, on a platform that is free to self-host.',
     ],
     theirPlace: 'Fly.io’s machines',
     row: {
@@ -421,7 +421,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How does pricing differ?',
-        a: `Fly.io bills for the machines, storage and network you use. Cloudgate’s hosted plans are a flat monthly price that counts Servers and Cloud Environments, and your server or cloud provider bills you for the machines. Or ${selfLink} for free.`,
+        a: `Fly.io bills for the machines, storage and network you use. Cloudgate is $0 when you ${selfLink}: you pay only your server or cloud provider for the machines. If you would rather have us run it, ${pricingLink} start at $${starter.price} a month.`,
       },
       {
         q: 'Can an AI agent deploy to Cloudgate?',
@@ -436,12 +436,12 @@ export const competitors: Competitor[] = [
     summary: 'A web platform for static sites and frontends, with serverless functions and a preview for every pull request.',
     title: 'Cloudgate vs Netlify: a Netlify alternative for full apps',
     description:
-      'Cloudgate vs Netlify: deploy static sites and whole apps, with workers, cron jobs and databases, on your own servers or cloud for a flat price, with AI agents.',
+      'Cloudgate vs Netlify: deploy static sites and whole apps, with workers, cron jobs and databases, on your own servers or cloud, free to self-host, with AI agents.',
     h1: 'Cloudgate vs Netlify',
     lede: 'Netlify is built for static sites and frontends, served from its own network with functions beside them. Cloudgate runs static sites too, and the long-running backends and databases behind them, on machines you own.',
     answer: [
       'Choose Netlify for a static site or frontend that wants a global network, a preview for every pull request and no servers at all.',
-      'Choose Cloudgate when the site is part of a bigger app: a long-running backend, workers, cron jobs and a database, on your own servers or cloud account for a flat monthly price.',
+      'Choose Cloudgate when the site is part of a bigger app: a long-running backend, workers, cron jobs and a database, on your own servers or cloud account, with a platform that is free to self-host.',
       'The two work together: the frontend on Netlify, the API and data on Cloudgate.',
     ],
     theirPlace: 'Netlify’s network',
@@ -481,7 +481,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'How does pricing differ?',
-        a: `Cloudgate’s hosted plans are a flat $${starter.price} or $${business.price} a month that counts Servers and Cloud Environments, not members or traffic. Your server or cloud provider bills you for the machines. See ${pricingLink}.`,
+        a: `Netlify’s plans come with a monthly allowance of credits that traffic and deploys spend. Cloudgate is $0 when you ${selfLink}, with no charge for members or traffic: you pay only your server or cloud provider. If you would rather have us run it, ${pricingLink} are a flat $${starter.price} or $${business.price} a month.`,
       },
       {
         q: 'Can I use Netlify and Cloudgate together?',
@@ -544,7 +544,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'Is there a hosted version of Cloudgate?',
-        a: `Yes. The hosted console at ${site.console.replace('https://', '')} is run by Octabyte and deploys to your Servers and cloud accounts, from $${starter.price} a month with a 30-day free trial.`,
+        a: `Yes, and it is optional. Self-hosting Cloudgate is free. If you would rather not run it yourself, the hosted console at ${site.console.replace('https://', '')} is run by Octabyte and deploys to your Servers and cloud accounts, from $${starter.price} a month with a 30-day free trial.`,
       },
     ],
   },
@@ -603,7 +603,7 @@ export const competitors: Competitor[] = [
       },
       {
         q: 'Is Cloudgate free like Kamal?',
-        a: `Self-hosting Cloudgate is free under the Elastic License 2.0, which is source-available rather than open source; Kamal is open source under the MIT License. The hosted console is $${starter.price} or $${business.price} a month. Read how to ${selfLink} or see ${pricingLink}.`,
+        a: `Yes. Self-hosting Cloudgate is $0 under the Elastic License 2.0, which is source-available rather than open source; Kamal is open source under the MIT License. A hosted console is there if you would rather not run it yourself, from $${starter.price} a month. Read how to ${selfLink} or see ${pricingLink}.`,
       },
     ],
   },

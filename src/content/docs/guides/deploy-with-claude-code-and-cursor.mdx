@@ -23,7 +23,7 @@ faq:
   - { q: 'How do I connect Cursor to Cloudgate over MCP?', a: 'Create an Agent under Settings, Agents, set <code>CLOUDGATE_AGENT_KEY</code> to its key, and add a <code>cloudgate</code> server to <code>~/.cursor/mcp.json</code> with your console address plus <code>/mcp</code> and the header <code>Authorization: Bearer ${env:CLOUDGATE_AGENT_KEY}</code>. The console''s Connect panel gives you the exact block.' }
   - { q: 'Can the agent read my API keys or change my environment variables?', a: 'No. No MCP tool changes variables, settings, domains or access, and every answer, logs included, passes through a mask that replaces each stored secret of 6 characters or more with <code>••••••</code>. The mask cannot hide what your app prints that Cloudgate never stored.' }
   - { q: 'Can the agent create a new app or server for me?', a: 'Not over MCP: there an Agent works with Services that already exist and that you granted, and cannot create or delete a Service, add a Server or upload a folder. Running the CLI in its terminal with your login, it can make the first one: <code>cloudgate deploy --new-project my-app --no-input</code> makes a Project and a <code>web</code> Application from the folder and deploys it, acting as you. Neither way adds a Server.' }
-  - { q: 'Does an AI agent cost extra on Cloudgate?', a: 'No. Agents and the MCP endpoint are included on every plan, Hosted and self-hosted. You pay for the plan and your server, as without an agent; the AI tool''s own subscription is separate.' }
+  - { q: 'Does an AI agent cost extra on Cloudgate?', a: 'No. Agents and the MCP endpoint are included on every plan, Hosted and self-hosted. Self-hosted, Cloudgate is free and you pay only for your server; Hosted, you pay the plan and your server, as without an agent; the AI tool''s own subscription is separate.' }
 ---
 
 You build with Claude Code or Cursor, and the agent already writes, runs and fixes your code. This
@@ -332,9 +332,9 @@ first-deploy mistakes, such as a wrong port or a missing key, in
 ## What does it cost?
 
 Nothing extra. Agents and the MCP endpoint are included on every plan, Hosted and self-hosted, and
-members are not counted. On the Hosted instance you pay the plan, **Starter** at $15 a month after
-a 30-day free trial, plus your server; self-hosting Cloudgate is free. Your Claude or Cursor
-subscription is billed by them, as before. See [Cloudgate pricing](/pricing).
+members are not counted. [Self-hosting Cloudgate](/docs/self-host) is **$0**, so you pay only for your
+server. If you would rather have Cloudgate run for you, the Hosted **Starter** plan is $15 a month
+after a 30-day free trial, plus your server. Your Claude or Cursor subscription is billed by them, as before. See [Cloudgate pricing](/pricing).
 
 ## Where to go next
 

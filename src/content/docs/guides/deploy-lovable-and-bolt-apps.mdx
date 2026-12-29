@@ -25,7 +25,7 @@ faq:
   - { q: 'Why does my Lovable app show a blank page on my own server?', a: 'Usually because the build did not have its <code>VITE_</code> values. Vite writes them into the JavaScript when it builds, so <code>VITE_SUPABASE_URL</code> and the publishable key must be on the Variables tab, or in a committed <code>.env</code>, before the build runs. Add them and deploy again.' }
   - { q: 'Why do links in my app return 404 when I refresh the page?', a: 'A single-page app has one real file, <code>index.html</code>, and every other path must fall back to it. Railpack serves a Vite app with that fallback. If you serve already-built files with the <strong>Static files</strong> builder, turn on <strong>Single-page app</strong>.' }
   - { q: 'Does my Supabase or Bolt database move to my server?', a: 'No, not by moving the app. The app on your server keeps calling the same backend with the same keys. Moving the database itself is a separate step: Lovable supports moving its built-in backend to your own Supabase project, and Bolt lets you claim its database into your Supabase account.' }
-  - { q: 'How much does it cost to host a Lovable or Bolt app with Cloudgate?', a: 'Your plan plus your server. The Starter plan is $15 a month on the Hosted instance after a 30-day free trial and covers 3 Servers. A server bought in the console is billed on top at the price shown before you buy, and a VPS you already rent costs what your provider charges. Self-hosting Cloudgate is free.' }
+  - { q: 'How much does it cost to host a Lovable or Bolt app with Cloudgate?', a: 'Cloudgate itself is $0 when you self-host it, so you pay only for your server. If you would rather have Cloudgate run for you, the Hosted Starter plan is $15 a month after a 30-day free trial and covers 3 Servers. A VPS you already rent costs what your provider charges.' }
 ---
 
 Lovable and Bolt get an idea to a working app faster than anything else, and both host it for you
@@ -315,12 +315,12 @@ until a new one succeeds. See [troubleshooting](/docs/help/troubleshooting) for 
 
 ## What does it cost to host a Lovable or Bolt app?
 
-Your plan plus your server, nothing per request. On the Hosted instance the **Starter** plan is $15
-a month, for 3 Servers, after a 30-day free trial; members, Projects and Environments are not
-counted. A server you buy in the console is billed on top at the price shown before you buy, and a
-VPS you already rent costs what your provider charges. One small server runs several apps like
-this side by side. Self-hosting Cloudgate on your own machine is free under the Elastic License 2.0.
-See [Cloudgate pricing](/pricing). Your Lovable or Bolt plan, and your backend's, are billed by them
+Cloudgate itself is **$0** when you [self-host it](/docs/self-host) under the Elastic License 2.0, so
+you pay only for your server, nothing per request, and one small server runs several apps like this
+side by side. If you would rather have Cloudgate run for you, the **Starter** plan on the Hosted
+instance is $15 a month, for 3 Servers, after a 30-day free trial; members, Projects and
+Environments are not counted. A server you buy in the console is billed on top at the price shown
+before you buy, and a VPS you already rent costs what your provider charges. See [Cloudgate pricing](/pricing). Your Lovable or Bolt plan, and your backend's, are billed by them
 as before.
 
 ## Where to go next

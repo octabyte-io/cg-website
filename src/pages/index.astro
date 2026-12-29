@@ -57,7 +57,7 @@ const faq = [
   },
   {
     q: 'How much does Cloudgate cost?',
-    a: `The hosted plans are $${plans[0].price} a month (Starter) or $${plans[1].price} a month (Business, with SSO and SCIM), each with 3 Servers and 3 Cloud Environments and a ${trialDays}-day free trial. An Add-on is $${addOn.price} a month for ${addOn.what}. Self-hosting is free. <a href="/pricing">See pricing</a>.`,
+    a: `$0 if you self-host it: Cloudgate is free under the Elastic License 2.0, and you pay only for your server. If you would rather have us run it, the hosted plans are $${plans[0].price} a month (Starter) or $${plans[1].price} a month (Business, with SSO and SCIM), each with 3 Servers and 3 Cloud Environments and a ${trialDays}-day free trial. An Add-on is $${addOn.price} a month for ${addOn.what}. <a href="/pricing">See pricing</a>.`,
   },
   {
     q: 'Is Cloudgate open source?',
@@ -360,7 +360,7 @@ const latestRelease = changelogHeadings().find((h) => h.depth === 2);
         ))}
         <article class="plan plan--self" data-spotlight>
           <h3>Self-hosted</h3>
-          <p class="price"><strong>Free</strong> under the Elastic License 2.0</p>
+          <p class="price"><strong>$0</strong> under the Elastic License 2.0</p>
           <p class="blurb">Run Cloudgate on your own machine.</p>
           <ul>
             <li>Install on one Ubuntu 24.04 or 26.04 server</li>

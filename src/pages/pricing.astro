@@ -51,7 +51,7 @@ const compare: { group: string; rows: { label: string; cells: [Cell, Cell, Cell,
   {
     group: 'Price and counts',
     rows: [
-      { label: 'Price', cells: [`$${starter.price} a month`, `$${business.price} a month`, 'Free', 'Agreed with you'] },
+      { label: 'Price', cells: [`$${starter.price} a month`, `$${business.price} a month`, '$0', 'Agreed with you'] },
       { label: 'Free trial', cells: [`${trialDays} days, card needed`, `${trialDays} days, card needed`, 'Not needed', '30-day trial key on request'] },
       { label: 'Servers', cells: ['3, then $5 per Add-on', '3, then $5 per Add-on', 'Not counted', 'Not counted'] },
       { label: 'Cloud Environments', cells: ['3, then $5 per Add-on', '3, then $5 per Add-on', 'Not counted', 'Not counted'] },
@@ -145,9 +145,9 @@ const uncounted = [
 ];
 const slots = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-const title = 'Cloudgate pricing: plans from $15 a month, 30-day trial';
+const title = 'Cloudgate pricing: $0 self-hosted, or hosted from $15';
 const description =
-  'Cloudgate hosted plans are $15 or $35 a month with a 30-day free trial, counted by servers and cloud environments, never by seats. Self-host free under ELv2.';
+  'Self-host Cloudgate for $0 on your own server, or let us run it for $15 or $35 a month with a 30-day free trial. Priced by servers, never by seats or apps.';
 ---
 
 <Base
@@ -157,7 +157,7 @@ const description =
 >
   <PageHero
     title="Cloudgate pricing: pay for servers, not seats"
-    lede={`Two monthly plans for the hosted console, each with a ${trialDays}-day free trial, and a free way to run Cloudgate yourself. Invite as many people and make as many Projects as you like: only Servers and Cloud Environments are counted.`}
+    lede={`Cloudgate is $0 when you run it on your own server. If you would rather have us run it, there are two monthly plans, each with a ${trialDays}-day free trial. Invite as many people and make as many Projects as you like: hosted plans count only Servers and Cloud Environments.`}
     trail={trail}
   />
 
