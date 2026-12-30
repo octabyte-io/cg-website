@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import ogImages from './src/og/og.mjs';
+import slashRedirects from './src/data/slash-redirects.mjs';
 import { createLastmod } from './src/data/lastmod.mjs';
 
 // Each page's last change, from git (src/data/lastmod.mjs).
@@ -29,5 +30,7 @@ export default defineConfig({
     }),
     // Each page's share card, drawn from its built HTML into dist/og/ (src/og/og.mjs).
     ogImages(),
+    // /pricing/ redirects to /pricing, for every page. After the cards, which read the built pages.
+    slashRedirects(),
   ],
 });
